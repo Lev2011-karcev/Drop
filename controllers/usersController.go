@@ -94,3 +94,28 @@ func Validate(c *gin.Context) {
 		"msg": user,
 	})
 }
+
+func GetPublicKey(c *gin.Context) {
+	var body struct {
+		Email string
+	}
+	if c.Bind(&body) != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body",
+		})
+		return
+	}
+	var PubKey []byte
+	err := initializers.DB.Model(&models.User{}).
+		Where("email = ?", body.Email).
+		Pluck("public_key", &PubKey).Error
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Not found public key for this Email",
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"PublicKey": PubKey,
+	})
+}
