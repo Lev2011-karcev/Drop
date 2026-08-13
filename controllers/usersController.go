@@ -43,10 +43,18 @@ func SignUp(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{})
 }
 
+type Role string
+
+const (
+	RoleSite Role = "site"
+	RoleUser Role = "user"
+)
+
 func Login(c *gin.Context) {
 	var body struct {
 		Email    string
 		Password string
+		Role     string
 	}
 	if c.Bind(&body) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -71,8 +79,10 @@ func Login(c *gin.Context) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": user.ID,
-		"exp": time.Now().Add(time.Hour * 24 * 30).Unix(),
+		"userID": user.ID,
+		"role":   body.Role,
+		"sub":    user.ID,
+		"exp":    time.Now().Add(time.Hour * 24 * 30).Unix(),
 	})
 	tokenString, err := token.SignedString([]byte(os.Getenv("SecretJWT")))
 	if err != nil {

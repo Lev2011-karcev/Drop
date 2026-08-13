@@ -4,8 +4,10 @@ import (
 	"drop/controllers"
 	"drop/initializers"
 	"drop/middleware"
+	"encoding/json"
 	"net/http"
 
+	"github.com/centrifugal/centrifuge"
 	"github.com/gin-gonic/gin"
 )
 
@@ -17,16 +19,115 @@ func init() {
 
 func main() {
 	router := gin.Default()
+
+	node, err := centrifuge.New(centrifuge.Config{})
+	if err != nil {
+		panic(err)
+	}
+
+	node.OnConnect(func(client *centrifuge.Client) {
+
+		// Получаем роль клиента.
+		// Middleware при подключении должен уже
+		// положить role в connection info.
+		role := ""
+
+		if info := client.Info(); len(info) > 0 {
+			var data map[string]string
+
+			if err := json.Unmarshal(info, &data); err == nil {
+				role = data["role"]
+			}
+		}
+
+		client.OnSubscribe(func(
+			e centrifuge.SubscribeEvent,
+			cb centrifuge.SubscribeCallback,
+		) {
+			var expectedChannel string
+
+			switch role {
+			case "site":
+				expectedChannel = "site:" + client.UserID()
+
+			case "user":
+				expectedChannel = "user:" + client.UserID()
+
+			default:
+				cb(
+					centrifuge.SubscribeReply{},
+					centrifuge.ErrorPermissionDenied,
+				)
+				return
+			}
+
+			// Клиент может подписаться только
+			// на собственный канал.
+			if e.Channel != expectedChannel {
+				cb(
+					centrifuge.SubscribeReply{},
+					centrifuge.ErrorPermissionDenied,
+				)
+				return
+			}
+
+			cb(centrifuge.SubscribeReply{}, nil)
+		})
+	})
+
+	if err := node.Run(); err != nil {
+		panic(err)
+	}
+
+	wsHandler := centrifuge.NewWebsocketHandler(
+		node,
+		centrifuge.WebsocketConfig{
+			CheckOrigin: func(r *http.Request) bool {
+				return true
+			},
+		},
+	)
+
+	router.GET(
+		"/ws",
+		middleware.WsAuthMiddleware,
+		gin.WrapH(wsHandler),
+	)
+	router.POST("/request-data", func(c *gin.Context) {
+		controllers.RequestData(c, node)
+	})
+
+	router.POST("/provide-data", func(c *gin.Context) {
+		controllers.ProvideData(c, node)
+	})
 	router.LoadHTMLGlob("templates/*")
+
 	router.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{})
 	})
 
 	router.POST("/signup", controllers.SignUp)
 	router.POST("/login", controllers.Login)
-	router.GET("/validate", middleware.RequireAuth, controllers.Validate)
+	router.GET(
+		"/validate",
+		middleware.RequireAuth,
+		controllers.Validate,
+	)
+
 	authorized := router.Group("/api")
 	authorized.Use(middleware.RequireAuth)
 
-	router.Run()
+	authorized.POST(
+		"/newSiteConnection",
+		controllers.NewSite,
+	)
+
+	authorized.GET(
+		"/getPublicKey",
+		controllers.GetPublicKey,
+	)
+
+	if err := router.Run(); err != nil {
+		panic(err)
+	}
 }

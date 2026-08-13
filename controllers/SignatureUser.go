@@ -17,6 +17,8 @@ func SignatureObj(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{
-		"string_to_sign": body.Text,
+		"st	ring_to_sign": body.Text,
 	})
 }
+
+// пока не нужен
