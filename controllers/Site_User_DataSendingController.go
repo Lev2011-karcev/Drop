@@ -1,8 +1,10 @@
 package controllers
 
 import (
+	"crypto/ed25519"
 	"drop/initializers"
 	"drop/models"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 
@@ -65,6 +67,60 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
+	var request_mel models.Request
+	res := initializers.DB.First(&request_mel, "id = ?", req.RequestID)
+	if res.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request not found",
+		})
+		return
+	}
+	var site models.Site
+	res = initializers.DB.First(&site, "public_site_key = ?", request_mel.SitePublicKey)
+
+	if res.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site not found",
+		})
+		return
+	}
+	var user models.User
+	res = initializers.DB.First(&user, "id = ?", site.UserID)
+	if res.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "User not found",
+		})
+		return
+	}
+
+	signature, err := base64.StdEncoding.DecodeString(req.Signature)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Signature is invalid",
+		})
+		return
+	}
+
+	messageToSign := map[string]any{
+		"requestId":     req.RequestID,
+		"sitePublicKey": req.SitePublicKey,
+		"payload":       req.Payload,
+	}
+
+	messageBytes, err := json.Marshal(messageToSign)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to create message",
+		})
+		return
+	}
+	if !ed25519.Verify(user.PublicKey, messageBytes, signature) {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid signature",
+		})
+		return
+	}
+
 	message := map[string]any{
 		"type":          "data_response",
 		"requestId":     req.RequestID,

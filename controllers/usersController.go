@@ -3,7 +3,6 @@ package controllers
 import (
 	"drop/initializers"
 	"drop/models"
-	"drop/services"
 	"net/http"
 	"os"
 	"time"
@@ -15,8 +14,9 @@ import (
 
 func SignUp(c *gin.Context) {
 	var body struct {
-		Email    string
-		Password string
+		Email     string
+		Password  string
+		PublicKey []byte
 	}
 	if c.Bind(&body) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -31,7 +31,7 @@ func SignUp(c *gin.Context) {
 		})
 		return
 	}
-	user := models.User{Email: body.Email, Password: string(hash), PublicKey: services.CreateKeys()}
+	user := models.User{Email: body.Email, Password: string(hash), PublicKey: body.PublicKey}
 	result := initializers.DB.Create(&user)
 	if result.Error != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -54,7 +54,6 @@ func Login(c *gin.Context) {
 	var body struct {
 		Email    string
 		Password string
-		Role     string
 	}
 	if c.Bind(&body) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -73,14 +72,13 @@ func Login(c *gin.Context) {
 	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(body.Password))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to compare password",
+			"error": "Invalid email or password",
 		})
 		return
 	}
-
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"userID": user.ID,
-		"role":   body.Role,
+		"role":   user.Role,
 		"sub":    user.ID,
 		"exp":    time.Now().Add(time.Hour * 24 * 30).Unix(),
 	})
