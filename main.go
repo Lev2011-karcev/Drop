@@ -102,6 +102,7 @@ func main() {
 	})
 	router.LoadHTMLGlob("templates/*")
 
+	router.Static("/static", "./static")
 	router.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{})
 	})
@@ -121,6 +122,7 @@ func main() {
 		"/newSiteConnection",
 		controllers.NewSite,
 	)
+	authorized.GET("/getPublicKey", controllers.GetPublicKey)
 
 	if err := router.Run(); err != nil {
 		panic(err)
