@@ -17,6 +17,7 @@ func SignUp(c *gin.Context) {
 		Email     string
 		Password  string
 		PublicKey []byte
+		Role      models.Role_us
 	}
 	if c.Bind(&body) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -31,7 +32,7 @@ func SignUp(c *gin.Context) {
 		})
 		return
 	}
-	user := models.User{Email: body.Email, Password: string(hash), PublicKey: body.PublicKey}
+	user := models.User{Email: body.Email, Password: string(hash), PublicKey: body.PublicKey, Role: body.Role}
 	result := initializers.DB.Create(&user)
 	if result.Error != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -92,22 +93,35 @@ func Login(c *gin.Context) {
 
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie("Authorization", tokenString, 3600*24*30, "", "", false, true)
-	c.JSON(http.StatusOK, gin.H{})
+	c.JSON(http.StatusOK, gin.H{
+		"email":  user.Email,
+		"PubKey": user.PublicKey,
+		"role":   user.Role,
+	})
 }
 
 func Validate(c *gin.Context) {
-	user, _ := c.Get("user")
-
+	rawUser, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found in context"})
+		return
+	}
+	user, ok := rawUser.(models.User)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type"})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{
-		"msg": user,
+		"id":     user.ID,
+		"email":  user.Email,
+		"role":   user.Role,
+		"pubKey": user.PublicKey,
 	})
 }
 
 func GetPublicKey(c *gin.Context) {
-	var body struct {
-		Email string
-	}
-	if c.Bind(&body) != nil {
+	email := c.Query("email")
+	if email == "" {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Failed to read body",
 		})
@@ -115,7 +129,7 @@ func GetPublicKey(c *gin.Context) {
 	}
 	var PubKey []byte
 	err := initializers.DB.Model(&models.User{}).
-		Where("email = ?", body.Email).
+		Where("email = ?", email).
 		Pluck("public_key", &PubKey).Error
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{

@@ -122,11 +122,6 @@ func main() {
 		controllers.NewSite,
 	)
 
-	authorized.GET(
-		"/getPublicKey",
-		controllers.GetPublicKey,
-	)
-
 	if err := router.Run(); err != nil {
 		panic(err)
 	}

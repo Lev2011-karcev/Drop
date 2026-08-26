@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"drop/initializers"
 	"drop/models"
@@ -72,6 +73,12 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 	if res.Error != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Request not found",
+		})
+		return
+	}
+	if bytes.Equal(req.SitePublicKey, request_mel.SitePublicKey) {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site Public key wrong",
 		})
 		return
 	}
