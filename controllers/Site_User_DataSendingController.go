@@ -76,7 +76,7 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	if bytes.Equal(req.SitePublicKey, request_mel.SitePublicKey) {
+	if !bytes.Equal(req.SitePublicKey, request_mel.SitePublicKey) {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Site Public key wrong",
 		})
