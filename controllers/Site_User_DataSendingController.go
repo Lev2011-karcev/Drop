@@ -39,7 +39,7 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 	_, err = node.Publish(
-		"user:"+string(req.SitePublicKey),
+		"user:"+base64.StdEncoding.EncodeToString(req.SitePublicKey),
 		payload,
 	)
 
@@ -144,7 +144,7 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 	_, err = node.Publish(
-		"site:"+string(req.SitePublicKey),
+		"site:"+base64.StdEncoding.EncodeToString(req.SitePublicKey),
 		payload,
 	)
 
