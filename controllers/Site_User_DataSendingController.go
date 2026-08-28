@@ -7,6 +7,7 @@ import (
 	"drop/models"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/centrifugal/centrifuge"
@@ -21,6 +22,17 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		Site_Title    string `json:"SiteTitle" binding:"required"`
 		//RequestID     string   `json:"requestId" binding:"required"`
 		Fields []string `json:"fields" binding:"required"`
+	}
+	var check_povtorka models.Request
+	err := initializers.DB.First(&check_povtorka, "sitepublickey = ? AND fields = ?", req.SitePublicKey, req.Fields).Error
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request is already pending",
+		})
+	} else if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Error with database",
+		})
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -89,6 +101,25 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 			"error": "Request not found",
 		})
 		return
+	}
+	var payloadMap map[string]any
+	if err := json.Unmarshal(req.Payload, &payloadMap); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid payload format",
+		})
+		return
+	}
+	allowedFields := make(map[string]bool)
+	for _, field := range request_mel.Fields {
+		allowedFields[field] = true
+	}
+	for key := range payloadMap {
+		if !allowedFields[key] {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Invalid payload too much info",
+			})
+			return
+		}
 	}
 	if !bytes.Equal(req.SitePublicKey, request_mel.SitePublicKey) {
 		c.JSON(http.StatusBadRequest, gin.H{
