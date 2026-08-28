@@ -11,6 +11,7 @@ import (
 
 	"github.com/centrifugal/centrifuge"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func RequestData(c *gin.Context, node *centrifuge.Node) {
@@ -28,7 +29,7 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields}
+	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
 	initializers.DB.Create(&Rreq)
 
 	payload, err := json.Marshal(Rreq)
@@ -53,6 +54,19 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 	c.JSON(http.StatusOK, gin.H{
 		"status": "ok",
 	})
+}
+
+func CompleteReq(db *gorm.DB, id uint) error {
+	res := db.Model(&models.Request{}).
+		Where("id = ? AND state = ?", id, models.Pending).
+		Update("state", models.Fulfilled)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
 }
 
 func ProvideData(c *gin.Context, node *centrifuge.Node) {
@@ -154,16 +168,12 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	// Надо добввить проверку на наличие такого req_id в таблице
-	result := initializers.DB.
-		Where("id = ? AND site_public_key = ?",
-			req.RequestID,
-			req.SitePublicKey,
-		).Delete(&models.Request{})
-	if result.Error != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": result.Error,
+	err = CompleteReq(initializers.DB, req.RequestID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update request status: " + err.Error(),
 		})
+		return
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"status": "ok",

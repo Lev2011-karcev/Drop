@@ -4,11 +4,14 @@ import (
 	"drop/controllers"
 	"drop/initializers"
 	"drop/middleware"
+	"drop/models"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/centrifugal/centrifuge"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -17,7 +20,24 @@ func init() {
 	initializers.SyncDatabse()
 }
 
+func ClearOldFulfilledReq(db *gorm.DB) {
+	oneMonthAgo := time.Now().AddDate(0, 0, -30)
+	res := db.Where("state = ? AND updated_at <= ?", models.Fulfilled, oneMonthAgo).Delete(&models.Request{})
+	if res.Error != nil {
+		return
+	}
+
+}
+
 func main() {
+	go func() {
+		ClearOldFulfilledReq(initializers.DB)
+		ticker := time.NewTicker(24 * time.Hour)
+		defer ticker.Stop()
+		for range ticker.C {
+			ClearOldFulfilledReq(initializers.DB)
+		}
+	}()
 	router := gin.Default()
 
 	node, err := centrifuge.New(centrifuge.Config{})
