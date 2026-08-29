@@ -6,17 +6,26 @@ const ws = {
     if (wsClient) return;
     wsClient = new Centrifuge('ws://' + location.host + '/ws?pubKey=' + encodeURIComponent(pubKey));
     wsClient.on('connect', ctx => {
-      $('wsStatus').textContent = '● Online';
-      $('wsStatus').className = 'status-online';
+      const status = $('wsStatus');
+      if (status) {
+        status.textContent = '● Online';
+        status.className = 'status-online';
+      }
     });
     wsClient.on('disconnect', ctx => {
-      $('wsStatus').textContent = '● Offline';
-      $('wsStatus').className = 'status-offline';
+      const status = $('wsStatus');
+      if (status) {
+        status.textContent = '● Offline';
+        status.className = 'status-offline';
+      }
     });
     wsSub = wsClient.newSubscription('user:' + pubKey);
     wsSub.on('publication', ctx => {
       toast('New request received');
-      console.log(ctx.data);
+      console.log('WS publication:', ctx.data);
+      if (dashboardUI && dashboardUI.addRequest) {
+        dashboardUI.addRequest(ctx.data);
+      }
     });
     wsSub.subscribe();
     wsClient.connect();

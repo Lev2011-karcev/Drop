@@ -126,7 +126,7 @@
     </div>
   </div>
 
-  <div id="view-dashboard" class="view-wrap" style="display:none">
+    <div id="view-dashboard" class="view-wrap" style="display:none">
     <div class="dash-window">
       <div class="dash-nav">
         <h2>DROP Dashboard</h2>
@@ -144,6 +144,10 @@
         <div class="dash-card">
           <h3>Your sites</h3>
           <p id="sitesCount">0 registered</p>
+        </div>
+        <div class="dash-card" id="requestsCard">
+          <h3>Incoming Requests</h3>
+          <div id="requestsList"><p class="empty">No pending requests</p></div>
         </div>
       </div>
     </div>
@@ -171,7 +175,7 @@
 <script src="/static/js/ui/login.js"></script>
 <script src="/static/js/ui/signup.js"></script>
 <script src="/static/js/ui/dashboard.js"></script>
-<script src="/static/js/spiral.js"></script>
+<script src="/static/js/background.js"></script>
 <script src="/static/js/app.js"></script>
 
 </body>
