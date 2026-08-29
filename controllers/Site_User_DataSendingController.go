@@ -31,18 +31,19 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	var check_povtorka models.Request
-	err := initializers.DB.First(&check_povtorka, "site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).Error
+	var checkPovtorka models.Request
+	err := initializers.DB.Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).First(&checkPovtorka).Error
+	if err == nil {
+	    c.JSON(http.StatusBadRequest, gin.H{
+	        "error": "Request is already pending",
+	    })
+	    return
+	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Request is already pending",
-		})
-		return
-	} else if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Error with database",
-		})
-		return
+	    c.JSON(http.StatusInternalServerError, gin.H{
+	        "error": err.Error(),
+	    })
+	    return
 	}
 
 	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
