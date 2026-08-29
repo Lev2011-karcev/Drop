@@ -23,6 +23,14 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		//RequestID     string   `json:"requestId" binding:"required"`
 		Fields []string `json:"fields" binding:"required"`
 	}
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
 	var check_povtorka models.Request
 	err := initializers.DB.First(&check_povtorka, "sitepublickey = ? AND fields = ?", req.SitePublicKey, req.Fields).Error
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -35,12 +43,6 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		})
 	}
 
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": err.Error(),
-		})
-		return
-	}
 	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
 	initializers.DB.Create(&Rreq)
 
