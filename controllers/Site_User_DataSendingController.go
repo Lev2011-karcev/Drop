@@ -32,7 +32,7 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 	}
 
 	var check_povtorka models.Request
-	err := initializers.DB.First(&check_povtorka, "sitepublickey = ? AND fields = ?", req.SitePublicKey, req.Fields).Error
+	err := initializers.DB.First(&check_povtorka, "site_public_key = ? AND fields = ?", req.SitePublicKey, req.Fields).Error
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Request is already pending",
