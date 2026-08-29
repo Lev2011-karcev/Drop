@@ -37,10 +37,12 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Request is already pending",
 		})
+		return
 	} else if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Error with database",
 		})
+		return
 	}
 
 	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
