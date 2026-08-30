@@ -141,3 +141,9 @@ func GetPublicKey(c *gin.Context) {
 		"PublicKey": PubKey,
 	})
 }
+
+func LogOut(c *gin.Context) {
+	c.SetCookie("session_token", "", -1, "/", "", false, true)
+
+	c.Redirect(http.StatusSeeOther, "/login")
+}
