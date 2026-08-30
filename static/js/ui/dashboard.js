@@ -85,9 +85,14 @@ const dashboardUI = {
       payload: payload
     };
     
+    if (!crypto.hasKeys()) {
+      toast('✗ Keys not found. Log out → Sign Up to generate keys.');
+      return;
+    }
+    
     const signature = crypto.signMessage(message);
     if (!signature) {
-      toast('✗ Keys not found');
+      toast('✗ Failed to sign message');
       return;
     }
     

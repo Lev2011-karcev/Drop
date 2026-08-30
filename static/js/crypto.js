@@ -15,6 +15,9 @@ const crypto = {
     const pk = nacl.util.decodeBase64(pkB64);
     return { secretKey: sk, publicKey: pk, skBase64: skB64, pkBase64: pkB64 };
   },
+  hasKeys() {
+    return !!localStorage.getItem('drop_sk') && !!localStorage.getItem('drop_pk');
+  },
   clearKeys() {
     localStorage.removeItem('drop_sk');
     localStorage.removeItem('drop_pk');
@@ -22,7 +25,11 @@ const crypto = {
   signMessage(message) {
     const keys = this.getStoredKeys();
     if (!keys) return null;
-    const msgBytes = nacl.util.decodeUTF8(JSON.stringify(message));
+
+    const sorted = {};
+    Object.keys(message).sort().forEach(k => sorted[k] = message[k]);
+
+    const msgBytes = nacl.util.decodeUTF8(JSON.stringify(sorted));
     const sig = nacl.sign.detached(msgBytes, keys.secretKey);
     return nacl.util.encodeBase64(sig);
   }

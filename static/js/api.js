@@ -7,6 +7,11 @@ const apiClient = {
     };
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(`${API_BASE}${endpoint}`, opts);
+    
+    if (res.status === 401 && endpoint === '/validate') {
+      return null;
+    }
+    
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     return data;
