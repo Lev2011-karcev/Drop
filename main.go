@@ -143,6 +143,7 @@ func main() {
 		controllers.NewSite,
 	)
 	authorized.GET("/getPublicKey", controllers.GetPublicKey)
+	authorized.POST("logout", controllers.LogOut)
 
 	if err := router.Run(); err != nil {
 		panic(err)
