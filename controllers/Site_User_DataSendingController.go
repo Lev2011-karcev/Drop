@@ -15,6 +15,12 @@ import (
 	"gorm.io/gorm"
 )
 
+type MessageToVerify struct {
+	Payload       any             `json:"payload"`
+	RequestID     uint            `json:"requestId"`
+	SitePublicKey json.RawMessage `json:"sitePublicKey"`
+}
+
 func RequestData(c *gin.Context, node *centrifuge.Node) {
 
 	var req struct {
@@ -34,16 +40,16 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 	var checkPovtorka models.Request
 	err := initializers.DB.Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).First(&checkPovtorka).Error
 	if err == nil {
-	    c.JSON(http.StatusBadRequest, gin.H{
-	        "error": "Request is already pending",
-	    })
-	    return
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request is already pending",
+		})
+		return
 	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
-	    c.JSON(http.StatusInternalServerError, gin.H{
-	        "error": err.Error(),
-	    })
-	    return
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
 	}
 
 	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
@@ -158,10 +164,10 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	messageToSign := map[string]any{
-		"requestId":     req.RequestID,
-		"sitePublicKey": req.SitePublicKey,
-		"payload":       req.Payload,
+	messageToSign := MessageToVerify{
+		RequestID:     req.RequestID,
+		SitePublicKey: req.SitePublicKey,
+		Payload:       req.Payload,
 	}
 
 	messageBytes, err := json.Marshal(messageToSign)
@@ -193,6 +199,13 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
+	err = CompleteReq(initializers.DB, req.RequestID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update request status: " + err.Error(),
+		})
+		return
+	}
 	_, err = node.Publish(
 		"site:"+base64.StdEncoding.EncodeToString(req.SitePublicKey),
 		payload,
@@ -204,13 +217,7 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	err = CompleteReq(initializers.DB, req.RequestID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to update request status: " + err.Error(),
-		})
-		return
-	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"status": "ok",
 	})
