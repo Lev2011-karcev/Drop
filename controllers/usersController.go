@@ -147,3 +147,49 @@ func LogOut(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "logged out"})
 }
 
+type SRM struct {
+	PSK   []byte
+	Title string
+}
+
+func LastMonthRequests(c *gin.Context) {
+	email := c.Query("email")
+	if email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to read email",
+		})
+		return
+	}
+	var userId uint
+	res := initializers.DB.Model(&models.User{}).Select("id").Where("email = ?", email).Take(&userId).Error
+	if res != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to search user",
+		})
+		return
+	}
+	var UserSites []SRM
+	res = initializers.DB.Model(&models.Site{}).Select("psk, title").Where("userId = ?", userId).Scan(&UserSites).Error
+	if res != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to search site title",
+		})
+		return
+	}
+	var Requests []models.Request
+	for _, title := range UserSites {
+		var req models.Request
+		res = initializers.DB.Model(&models.Request{}).Where("site_title = ? AND sitePublicKey = ?", title.Title, title.PSK).First(&req).Error
+		if res != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "failed to search that site req",
+				"site":  title.Title,
+			})
+		}
+		Requests = append(Requests, req)
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"Requests": Requests,
+	})
+}
