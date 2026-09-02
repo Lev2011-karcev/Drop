@@ -1,15 +1,11 @@
 func GetUserProfile(c *gin.Context) {
-	var body struct {
-		UserID uint
-	}
-	if c.Bind(&body) != nil {
-		c.JOSN(http.StatusBadRequest, gin.H{
-			"error": "Failed to read data",
-		})
+	UserID, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
 		return
 	}
 	var User models.UserProfile
-	err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", body.UserID).Error
+	err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", body.UserID).First(&User).Error
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{})
 		return
