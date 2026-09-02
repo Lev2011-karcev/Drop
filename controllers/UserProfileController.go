@@ -1,3 +1,13 @@
+package controllers
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
 func GetUserProfile(c *gin.Context) {
 	UserID, exists := c.Get("user")
 	if !exists {
@@ -5,7 +15,7 @@ func GetUserProfile(c *gin.Context) {
 		return
 	}
 	var User models.UserProfile
-	err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", body.UserID).First(&User).Error
+	err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", UserID).First(&User).Error
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{})
 		return
