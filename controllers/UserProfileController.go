@@ -9,7 +9,7 @@ import (
 )
 
 func GetUserProfile(c *gin.Context) {
-	UserID, exists := c.Get("user")
+	UserID, exists := c.Get("userId")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
 		return
