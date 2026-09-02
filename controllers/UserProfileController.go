@@ -3,6 +3,7 @@ package controllers
 import (
 	"drop/initializers"
 	"drop/models"
+	"drop/services"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -14,13 +15,61 @@ func GetUserProfile(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
 		return
 	}
-	var User models.UserProfile
-	err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", UserID).First(&User).Error
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{})
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "UserID is not of type uint"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"User Profile": User,
-	})
+	if services.CheckUserProfile(&id) {
+		var User models.UserProfile
+		err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", UserID).First(&User).Error
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"User Profile": User,
+		})
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"User Profile": nil,
+		})
+	}
+
+}
+
+func CreateUserProfile(c *gin.Context) {
+	var profile models.UserProfile
+	if err := c.ShouldBindJSON(&profile); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Cant read data",
+		})
+		return
+	}
+	UserID, exists := c.Get("userId")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
+		return
+	}
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "UserID is not of type uint"})
+		return
+	}
+	if services.CheckUserProfile(&id) {
+		c.JSON(http.StatusConflict, gin.H{
+			"error": "Already have this User",
+		})
+		return
+	} else {
+		profile.UserID = id
+		if err := services.CreateUserProfile(&profile); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to create UserProfile",
+			})
+		}
+		c.JSON(http.StatusCreated, gin.H{
+			"message": "User profile created",
+		})
+	}
 }
