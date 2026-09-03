@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
   loginUI.init();
   signupUI.init();
   dashboardUI.init();
+  profileUI.init();   // если уже есть
+  forgotUI.init();    // ← новое
+  resetUI.init();     // ← новое
   app.init();
   initParallax();
 });
