@@ -1,65 +1,23 @@
 package services
 
 import (
-	"bytes"
-	"encoding/json"
+	"context"
 	"fmt"
-	"net/http"
 	"os"
+
+	"github.com/resend/resend-go/v3"
 )
 
-type BrevoEmail struct {
-	Sender struct {
-		Name  string `json:"name"`
-		Email string `json:"email"`
-	} `json:"sender"`
-	To []struct {
-		Email string `json:"email"`
-	}
-	Subject     string `json:"subject"`
-	TextContent string `json:"textContent"`
-}
+func SendCode(ctx context.Context, email string, code string) error {
+	client := resend.NewClient(os.Getenv("RESEND_API_KEY"))
 
-func SendCode(email string, code string) error {
-	var mail BrevoEmail
-
-	mail.Sender.Name = os.Getenv("BREVO_SENDER_NAME")
-	mail.Sender.Email = os.Getenv("BREVO_SENDER_EMAIL")
-
-	mail.To = []struct {
-		Email string `json:"email"`
-	}{
-		{Email: email},
-	}
-	mail.Subject = "Код восстановления пароля"
-	mail.TextContent = fmt.Sprintf(
-		"Ваш код восстановления пароля: %s\n\nКод действует 10 минут.",
-		code,
-	)
-	body, err := json.Marshal(mail)
-	if err != nil {
-		return err
+	params := &resend.SendEmailRequest{
+		From:    fmt.Sprintf("%s <%s>", os.Getenv("RESEND_SENDER_NAME"), os.Getenv("RESEND_SENDER_EMAIL")),
+		To:      []string{email},
+		Subject: "Код восстановления пароля",
+		Text:    fmt.Sprintf("Ваш код восстановления пароля: %s\n\nКод действует 10 минут.", code),
 	}
 
-	req, err := http.NewRequest(
-		"POST",
-		"https://api.brevo.com/v3/smtp/email",
-		bytes.NewBuffer(body),
-	)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("api-key", os.Getenv("BREVO_API_KEY"))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("brevo returned status %d", resp.StatusCode)
-	}
-	return nil
+	_, err := client.Emails.SendWithContext(ctx, params)
+	return err
 }
