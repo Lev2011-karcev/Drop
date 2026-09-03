@@ -14,14 +14,16 @@ import (
 )
 
 func ForgotPassword(c *gin.Context) {
-	user, ok := c.Get("user")
-	if !ok {
-		c.AbortWithStatus(http.StatusUnauthorized)
+	var requestBody struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+
+	if err := c.BindJSON(&requestBody); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid email format"})
 		return
 	}
-	currUser := user.(models.User)
 
-	userEmail := currUser.Email
+	userEmail := requestBody.Email
 	code, err := rand.Int(rand.Reader, big.NewInt(1000000))
 	if err != nil {
 		c.AbortWithStatus(http.StatusInternalServerError)

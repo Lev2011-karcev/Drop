@@ -126,7 +126,8 @@ func main() {
 	router.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{})
 	})
-
+	router.POST("/forgot-password", controllers.ForgotPassword)
+	router.POST("/reset-password", controllers.CheckEmailCodeAndChangePassword)
 	router.POST("/signup", controllers.SignUp)
 	router.POST("/login", controllers.Login)
 	router.GET(
