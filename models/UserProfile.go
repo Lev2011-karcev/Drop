@@ -4,7 +4,7 @@ import "gorm.io/gorm"
 
 type UserProfile struct {
 	gorm.Model
-	UserID    uint `gorm:"uniqueIndex;not null"`
+	UserID    uint `gorm:"uniqueIndex;not null" json:"-"`
 	FirstName string
 	LastName  string
 	Email     string
