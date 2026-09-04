@@ -14,6 +14,7 @@ const loginUI = {
     $('helpBtn').onclick = () => toast('Demo: help unavailable');
     $('closeBox').onclick = () => toast('Demo: cannot close');
 
+    // === FORGOT PASSWORD ===
     $('forgotLink').onclick = (e) => {
       e.preventDefault();
       $('view-login').style.display = 'none';
@@ -33,50 +34,60 @@ const loginUI = {
       btn.disabled = true;
       btn.innerHTML = '<span class="spin"></span>Sending…';
       try {
-        await apiClient.post('/forgot-password', { Email: email });
-        toast('✓ Check your email for reset link');
-        this.show();
+        await apiClient.post('/forgot-password', { email: email });
+        toast('✓ Check your email for the code');
+        $('resetEmail').value = email;
+        $('view-forgot').style.display = 'none';
+        $('view-reset').style.display = 'flex';
       } catch (err) {
         toast('✗ ' + (err.message || 'Failed to send'));
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send Reset Link';
+        btn.textContent = 'Send Code';
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const resetToken = params.get('token');
-    if (resetToken) {
-      $('view-login').style.display = 'none';
-      $('view-reset').style.display = 'flex';
-    }
+    // === RESET PASSWORD ===
     $('closeBoxReset').onclick = () => toast('Demo: cannot close');
-    [$('resetPass'), $('resetConfirm')].forEach(i =>
+    $('backFromReset').onclick = () => {
+      $('view-reset').style.display = 'none';
+      $('view-forgot').style.display = 'flex';
+    };
+    [$('resetCode'), $('resetPass'), $('resetConfirm')].forEach(i =>
       i.addEventListener('input', () => i.closest('.field').classList.remove('bad'))
     );
     $('resetForm').onsubmit = async (e) => {
       e.preventDefault();
+      const email = $('resetEmail').value.trim();
+      const code = $('resetCode').value.trim();
       const pass = $('resetPass').value;
       const confirm = $('resetConfirm').value;
       let ok = true;
+      if (code.length < 1) { $('fResetCode').classList.add('bad'); ok = false; }
       if (pass.length < 6) { $('fResetPass').classList.add('bad'); ok = false; }
       if (pass !== confirm) { $('fResetConfirm').classList.add('bad'); ok = false; }
       if (!ok) return;
+
       const btn = $('resetBtn');
       btn.disabled = true;
       btn.innerHTML = '<span class="spin"></span>Resetting…';
       try {
-        await apiClient.post('/reset-password', { Token: resetToken, Password: pass });
+        await apiClient.post('/reset-password', { 
+          email: email,
+          code: code,
+          password: pass 
+        });
         toast('✓ Password reset. Sign in now.');
-        window.history.replaceState({}, document.title, '/');
+        $('resetForm').reset();
         this.show();
       } catch (err) {
-        toast('✗ ' + (err.message || 'Invalid or expired token'));
+        toast('✗ ' + (err.message || 'Invalid code or email'));
         btn.disabled = false;
         btn.textContent = 'Reset Password';
       }
     };
 
+    // === LOGIN ===
     $('eyeBtn').onclick = () => {
       const p = $('rPass'), open = p.type === 'password';
       p.type = open ? 'text' : 'password';
