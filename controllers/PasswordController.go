@@ -28,7 +28,7 @@ func ForgotPassword(c *gin.Context) {
 	if err != nil {
 		c.AbortWithStatus(http.StatusInternalServerError)
 	}
-	err = services.SendCode(userEmail, code.String())
+	err = services.SendCode(c, userEmail, code.String())
 	if err != nil {
 		c.JSON(500, gin.H{
 			"error": "failed to send code to email",

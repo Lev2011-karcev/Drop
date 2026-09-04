@@ -146,6 +146,10 @@ func main() {
 	authorized.GET("/getPublicKey", controllers.GetPublicKey)
 	authorized.POST("logout", controllers.LogOut)
 
+	authorized.GET("/profile", controllers.GetUserProfile)
+	authorized.POST("/profile/create", controllers.CreateUserProfile)
+	//authorized.POST("/profile/update", controllers.UpdateUserProfile) пока что нет
+
 	if err := router.Run(); err != nil {
 		panic(err)
 	}
