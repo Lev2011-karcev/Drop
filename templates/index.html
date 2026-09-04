@@ -209,69 +209,106 @@
           <button class="dash-btn" id="btnLogout">Logout</button>
         </div>
       </div>
-      <div class="dash-content">
-        <p>Welcome to your secure data exchange hub.</p>
-        <div class="dash-card">
-          <h3>Connection status</h3>
-          <div id="wsStatus" class="status-offline">● Offline</div>
-        </div>
-        <div class="dash-card">
-          <h3>Your sites</h3>
-          <p id="sitesCount">0 registered</p>
-        </div>
-        <div class="dash-card" id="profileCard">
-          <h3>Your Profile</h3>
-          <div id="profileViewSection">
-            <div id="profileView"><p class="empty">Loading...</p></div>
-            <button class="dash-btn" id="btnEditProfile" style="margin-top:12px">Edit Profile</button>
-          </div>
-          <div id="profileEditSection" style="display:none">
-            <form id="profileForm">
-              <div class="profile-grid">
-                <div class="field">
-                  <label for="pFirstName">FIRST NAME</label>
-                  <input type="text" id="pFirstName" placeholder="John">
-                </div>
-                <div class="field">
-                  <label for="pLastName">LAST NAME</label>
-                  <input type="text" id="pLastName" placeholder="Doe">
-                </div>
-                <div class="field">
-                  <label for="pEmail">EMAIL</label>
-                  <input type="email" id="pEmail" placeholder="john@example.com">
-                </div>
-                <div class="field">
-                  <label for="pPhone">PHONE</label>
-                  <input type="tel" id="pPhone" placeholder="+1 234 567 890">
-                </div>
-                <div class="field">
-                  <label for="pAddress">ADDRESS</label>
-                  <input type="text" id="pAddress" placeholder="123 Main St">
-                </div>
-                <div class="field">
-                  <label for="pCity">CITY</label>
-                  <input type="text" id="pCity" placeholder="New York">
-                </div>
-                <div class="field">
-                  <label for="pCountry">COUNTRY</label>
-                  <input type="text" id="pCountry" placeholder="USA">
-                </div>
-                <div class="field">
-                  <label for="pBirthDate">BIRTH DATE</label>
-                  <input type="date" id="pBirthDate">
-                </div>
-              </div>
-              <div class="profile-actions">
-                <button type="submit" class="dash-btn">Save Profile</button>
-                <button type="button" class="dash-btn" id="btnCancelProfile">Cancel</button>
-              </div>
-            </form>
+
+      <!-- TABS -->
+      <div class="dash-tabs">
+        <button class="dash-tab active" data-tab="requests">
+          Requests
+          <span class="tab-badge" id="reqBadge" style="display:none">!</span>
+        </button>
+        <button class="dash-tab" data-tab="profile">Profile</button>
+        <button class="dash-tab" data-tab="sites">Sites</button>
+        <button class="dash-tab" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- PANELS -->
+      <div class="dash-panels">
+
+        <!-- REQUESTS -->
+        <div class="dash-panel active" data-panel="requests">
+          <div class="dash-card">
+            <h3>Incoming Requests</h3>
+            <div id="requestsList"><p class="empty">No pending requests</p></div>
           </div>
         </div>
-        <div class="dash-card" id="requestsCard">
-          <h3>Incoming Requests</h3>
-          <div id="requestsList"><p class="empty">No pending requests</p></div>
+
+        <!-- PROFILE -->
+        <div class="dash-panel" data-panel="profile">
+          <div class="dash-card" id="profileCard">
+            <h3>Your Profile</h3>
+            <div id="profileViewSection">
+              <div id="profileView"><p class="empty">Loading...</p></div>
+              <button class="dash-btn" id="btnEditProfile" style="margin-top:12px">Edit Profile</button>
+            </div>
+            <div id="profileEditSection" style="display:none">
+              <form id="profileForm">
+                <div class="profile-grid">
+                  <div class="field">
+                    <label for="pFirstName">FIRST NAME</label>
+                    <input type="text" id="pFirstName" placeholder="John">
+                  </div>
+                  <div class="field">
+                    <label for="pLastName">LAST NAME</label>
+                    <input type="text" id="pLastName" placeholder="Doe">
+                  </div>
+                  <div class="field">
+                    <label for="pEmail">EMAIL</label>
+                    <input type="email" id="pEmail" placeholder="john@example.com">
+                  </div>
+                  <div class="field">
+                    <label for="pPhone">PHONE</label>
+                    <input type="tel" id="pPhone" placeholder="+1 234 567 890">
+                  </div>
+                  <div class="field">
+                    <label for="pAddress">ADDRESS</label>
+                    <input type="text" id="pAddress" placeholder="123 Main St">
+                  </div>
+                  <div class="field">
+                    <label for="pCity">CITY</label>
+                    <input type="text" id="pCity" placeholder="New York">
+                  </div>
+                  <div class="field">
+                    <label for="pCountry">COUNTRY</label>
+                    <input type="text" id="pCountry" placeholder="USA">
+                  </div>
+                  <div class="field">
+                    <label for="pBirthDate">BIRTH DATE</label>
+                    <input type="date" id="pBirthDate">
+                  </div>
+                </div>
+                <div class="profile-actions">
+                  <button type="submit" class="dash-btn">Save Profile</button>
+                  <button type="button" class="dash-btn" id="btnCancelProfile">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
+
+        <!-- SITES -->
+        <div class="dash-panel" data-panel="sites">
+          <div class="dash-card">
+            <h3>Your Sites</h3>
+            <p id="sitesCount">0 registered</p>
+            <div id="sitesList" style="margin-top:12px">
+              <p class="empty">No sites connected yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="dash-panel" data-panel="settings">
+          <div class="dash-card">
+            <h3>Connection</h3>
+            <div id="wsStatus" class="status-offline">● Offline</div>
+          </div>
+          <div class="dash-card">
+            <h3>Account</h3>
+            <p style="margin-bottom:10px">Signed in as <b id="settingsEmail">user@drop.local</b></p>
+            <button class="dash-btn" id="btnLogoutSettings">Logout</button>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
