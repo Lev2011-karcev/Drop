@@ -51,6 +51,7 @@ func RequireAuth(c *gin.Context) {
 			return
 		}
 		c.Set("user", user)
+		c.Set("userId", user.ID)
 		c.Next()
 	} else {
 		c.AbortWithStatus(http.StatusUnauthorized)
