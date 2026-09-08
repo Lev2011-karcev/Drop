@@ -24,10 +24,9 @@ type MessageToVerify struct {
 func RequestData(c *gin.Context, node *centrifuge.Node) {
 
 	var req struct {
-		SitePublicKey []byte `json:"SitePublicKey" binding:"required"`
-		Site_Title    string `json:"SiteTitle" binding:"required"`
-		//RequestID     string   `json:"requestId" binding:"required"`
-		Fields []string `json:"fields" binding:"required"`
+		SitePublicKey []byte   `json:"SitePublicKey" binding:"required"`
+		Site_Title    string   `json:"SiteTitle" binding:"required"`
+		Fields        []string `json:"fields" binding:"required"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -62,8 +61,27 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
+
+	var site models.Site
+	err = initializers.DB.Where("public_site_key = ?", req.SitePublicKey).First(&site).Error
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site not found",
+		})
+		return
+	}
+
+	var user models.User
+	err = initializers.DB.First(&user, "id = ?", site.UserID).Error
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "User not found",
+		})
+		return
+	}
+
 	_, err = node.Publish(
-		"user:"+base64.StdEncoding.EncodeToString(req.SitePublicKey),
+		"user:"+base64.StdEncoding.EncodeToString(user.PublicKey),
 		payload,
 	)
 

@@ -8,4 +8,5 @@ func SyncDatabse() {
 	DB.AutoMigrate(&models.Request{})
 	DB.AutoMigrate(&models.UserProfile{})
 	DB.AutoMigrate(&models.EmailCode{})
+	DB.AutoMigrate(&models.SiteOwner{})
 }

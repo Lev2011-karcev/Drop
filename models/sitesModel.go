@@ -3,6 +3,6 @@ package models
 type Site struct {
 	ID            uint   `gorm:"primaryKey"`
 	Title         string `gorm:"unique"`
-	UserID        uint   `gorm:"primaryKey; not null"`
+	UserID        uint   `gorm:"index; not null"`
 	PublicSiteKey []byte `gorm:"type:bytea;not null"`
 }

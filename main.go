@@ -46,19 +46,14 @@ func main() {
 	}
 
 	node.OnConnect(func(client *centrifuge.Client) {
+		var data map[string]string
 
-		// Получаем роль клиента.
-		// Middleware при подключении должен уже
-		// положить role в connection info.
-		role := ""
-
-		if info := client.Info(); len(info) > 0 {
-			var data map[string]string
-
-			if err := json.Unmarshal(info, &data); err == nil {
-				role = data["role"]
-			}
+		if err := json.Unmarshal(client.Info(), &data); err != nil {
+			return
 		}
+
+		role := data["role"]
+		pubKey := data["pubKey"]
 
 		client.OnSubscribe(func(
 			e centrifuge.SubscribeEvent,
@@ -68,10 +63,10 @@ func main() {
 
 			switch role {
 			case "site":
-				expectedChannel = "site:" + client.UserID()
+				expectedChannel = "site:" + pubKey
 
 			case "user":
-				expectedChannel = "user:" + client.UserID()
+				expectedChannel = "user:" + pubKey
 
 			default:
 				cb(
@@ -81,8 +76,6 @@ func main() {
 				return
 			}
 
-			// Клиент может подписаться только
-			// на собственный канал.
 			if e.Channel != expectedChannel {
 				cb(
 					centrifuge.SubscribeReply{},
@@ -113,13 +106,6 @@ func main() {
 		middleware.WsAuthMiddleware,
 		gin.WrapH(wsHandler),
 	)
-	router.POST("/request-data", func(c *gin.Context) {
-		controllers.RequestData(c, node)
-	})
-
-	router.POST("/provide-data", func(c *gin.Context) {
-		controllers.ProvideData(c, node)
-	})
 	router.LoadHTMLGlob("templates/*")
 
 	router.Static("/static", "./static")
@@ -138,7 +124,7 @@ func main() {
 
 	authorized := router.Group("/api")
 	authorized.Use(middleware.RequireAuth)
-
+	authorized.POST("/ws-token", controllers.GetWsToken)
 	authorized.POST(
 		"/newSiteConnection",
 		controllers.NewSite,
@@ -146,6 +132,21 @@ func main() {
 	authorized.GET("/getPublicKey", controllers.GetPublicKey)
 	authorized.POST("logout", controllers.LogOut)
 
+	router.POST(
+		"/request-data",
+		middleware.RequireAuth,
+		func(c *gin.Context) {
+			controllers.RequestData(c, node)
+		},
+	)
+
+	router.POST(
+		"/provide-data",
+		middleware.RequireAuth,
+		func(c *gin.Context) {
+			controllers.ProvideData(c, node)
+		},
+	)
 	authorized.GET("/profile", controllers.GetUserProfile)
 	authorized.POST("/profile/create", controllers.CreateUserProfile)
 	//authorized.POST("/profile/update", controllers.UpdateUserProfile) пока что нет
