@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"drop/initializers"
 	"drop/models"
@@ -16,16 +15,14 @@ import (
 )
 
 type MessageToVerify struct {
-	Payload       any             `json:"payload"`
+	Payload       json.RawMessage `json:"payload"`
 	RequestID     uint            `json:"requestId"`
-	SitePublicKey json.RawMessage `json:"sitePublicKey"`
+	SitePublicKey []byte          `json:"sitePublicKey"`
 }
 
 func RequestData(c *gin.Context, node *centrifuge.Node) {
-
 	var req struct {
 		SitePublicKey []byte   `json:"SitePublicKey" binding:"required"`
-		Site_Title    string   `json:"SiteTitle" binding:"required"`
 		Fields        []string `json:"fields" binding:"required"`
 	}
 
@@ -36,14 +33,30 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
+	var site models.Site
+
+	if err := initializers.DB.
+		Where("public_site_key = ?", req.SitePublicKey).
+		First(&site).Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site not found",
+		})
+		return
+	}
+
 	var checkPovtorka models.Request
-	err := initializers.DB.Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).First(&checkPovtorka).Error
+
+	err := initializers.DB.
+		Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).
+		First(&checkPovtorka).Error
+
 	if err == nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Request is already pending",
 		})
 		return
 	}
+
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
@@ -51,10 +64,21 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	Rreq := models.Request{SitePublicKey: req.SitePublicKey, Site_Title: req.Site_Title, Fields: req.Fields, State: models.Pending}
-	initializers.DB.Create(&Rreq)
+	reqModel := models.Request{
+		SitePublicKey: req.SitePublicKey,
+		Site_Title:    site.Title,
+		Fields:        req.Fields,
+		State:         models.Pending,
+	}
 
-	payload, err := json.Marshal(Rreq)
+	if err := initializers.DB.Create(&reqModel).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to create request",
+		})
+		return
+	}
+
+	payload, err := json.Marshal(reqModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
@@ -62,18 +86,11 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	var site models.Site
-	err = initializers.DB.Where("public_site_key = ?", req.SitePublicKey).First(&site).Error
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Site not found",
-		})
-		return
-	}
-
 	var user models.User
-	err = initializers.DB.First(&user, "id = ?", site.UserID).Error
-	if err != nil {
+
+	if err := initializers.DB.
+		First(&user, "id = ?", site.UserID).
+		Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "User not found",
 		})
@@ -101,63 +118,71 @@ func CompleteReq(db *gorm.DB, id uint) error {
 	res := db.Model(&models.Request{}).
 		Where("id = ? AND state = ?", id, models.Pending).
 		Update("state", models.Fulfilled)
+
 	if res.Error != nil {
 		return res.Error
 	}
+
 	if res.RowsAffected == 0 {
 		return gorm.ErrRecordNotFound
 	}
+
 	return nil
 }
 
 func ProvideData(c *gin.Context, node *centrifuge.Node) {
-	var req struct {
-		SitePublicKey []byte          `json:"sitePublicKey" binding:"required"`
-		RequestID     uint            `json:"requestId" binding:"required"`
-		Payload       json.RawMessage `json:"payload" binding:"required"`
-		Signature     string          `json:"signature" binding:"required"`
+	userRaw, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "unauthorized",
+		})
+		return
 	}
+
+	authUser, ok := userRaw.(models.User)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "invalid user",
+		})
+		return
+	}
+
+	var req struct {
+		RequestID uint            `json:"requestId" binding:"required"`
+		Payload   json.RawMessage `json:"payload" binding:"required"`
+		Signature string          `json:"signature" binding:"required"`
+	}
+
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 		return
 	}
-	var request_mel models.Request
-	res := initializers.DB.First(&request_mel, "id = ?", req.RequestID)
+
+	var requestModel models.Request
+
+	res := initializers.DB.
+		First(&requestModel, "id = ?", req.RequestID)
+
 	if res.Error != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Request not found",
 		})
 		return
 	}
-	var payloadMap map[string]any
-	if err := json.Unmarshal(req.Payload, &payloadMap); err != nil {
+
+	if requestModel.State != models.Pending {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid payload format",
+			"error": "Request is not pending",
 		})
 		return
 	}
-	allowedFields := make(map[string]bool)
-	for _, field := range request_mel.Fields {
-		allowedFields[field] = true
-	}
-	for key := range payloadMap {
-		if !allowedFields[key] {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Invalid payload too much info",
-			})
-			return
-		}
-	}
-	if !bytes.Equal(req.SitePublicKey, request_mel.SitePublicKey) {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Site Public key wrong",
-		})
-		return
-	}
+
 	var site models.Site
-	res = initializers.DB.First(&site, "public_site_key = ?", request_mel.SitePublicKey)
+
+	res = initializers.DB.
+		First(&site, "public_site_key = ?", requestModel.SitePublicKey)
 
 	if res.Error != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -165,13 +190,36 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	var user models.User
-	res = initializers.DB.First(&user, "id = ?", site.UserID)
-	if res.Error != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "User not found",
+
+	if site.UserID != authUser.ID {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error": "access denied",
 		})
 		return
+	}
+
+	var payloadMap map[string]any
+
+	if err := json.Unmarshal(req.Payload, &payloadMap); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid payload format",
+		})
+		return
+	}
+
+	allowedFields := make(map[string]bool)
+
+	for _, field := range requestModel.Fields {
+		allowedFields[field] = true
+	}
+
+	for key := range payloadMap {
+		if !allowedFields[key] {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Invalid payload too much info",
+			})
+			return
+		}
 	}
 
 	signature, err := base64.StdEncoding.DecodeString(req.Signature)
@@ -184,7 +232,7 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 
 	messageToSign := MessageToVerify{
 		RequestID:     req.RequestID,
-		SitePublicKey: req.SitePublicKey,
+		SitePublicKey: requestModel.SitePublicKey,
 		Payload:       req.Payload,
 	}
 
@@ -195,7 +243,8 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	if !ed25519.Verify(user.PublicKey, messageBytes, signature) {
+
+	if !ed25519.Verify(authUser.PublicKey, messageBytes, signature) {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid signature",
 		})
@@ -205,7 +254,7 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 	message := map[string]any{
 		"type":          "data_response",
 		"requestId":     req.RequestID,
-		"sitePublicKey": req.SitePublicKey,
+		"sitePublicKey": requestModel.SitePublicKey,
 		"payload":       req.Payload,
 		"signature":     req.Signature,
 	}
@@ -217,15 +266,16 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		})
 		return
 	}
-	err = CompleteReq(initializers.DB, req.RequestID)
-	if err != nil {
+
+	if err := CompleteReq(initializers.DB, req.RequestID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to update request status: " + err.Error(),
 		})
 		return
 	}
+
 	_, err = node.Publish(
-		"site:"+base64.StdEncoding.EncodeToString(req.SitePublicKey),
+		"site:"+base64.StdEncoding.EncodeToString(requestModel.SitePublicKey),
 		payload,
 	)
 
