@@ -26,7 +26,6 @@
 
 <main>
 
-  <!-- LOGIN -->
   <div id="view-login" class="view-wrap">
     <div class="window">
       <div class="titlebar">
@@ -73,7 +72,6 @@
     </div>
   </div>
 
-  <!-- FORGOT PASSWORD -->
   <div id="view-forgot" class="view-wrap" style="display:none">
     <div class="window">
       <div class="titlebar">
@@ -104,7 +102,6 @@
     </div>
   </div>
 
-  <!-- RESET PASSWORD -->
   <div id="view-reset" class="view-wrap" style="display:none">
     <div class="window">
       <div class="titlebar">
@@ -155,7 +152,6 @@
     </div>
   </div>
 
-  <!-- SIGNUP -->
   <div id="view-signup" class="view-wrap" style="display:none">
     <div class="window">
       <div class="titlebar">
@@ -199,18 +195,9 @@
     </div>
   </div>
 
-  <!-- DASHBOARD -->
   <div id="view-dashboard" class="view-wrap" style="display:none">
     <div class="dash-window">
-      <div class="dash-nav">
-        <h2>DROP Dashboard</h2>
-        <div>
-          <span id="dashEmail" class="dash-user">user@drop.local</span>
-          <button class="dash-btn" id="btnLogout">Logout</button>
-        </div>
-      </div>
 
-      <!-- TABS -->
       <div class="dash-tabs">
         <button class="dash-tab active" data-tab="requests">
           Requests
@@ -221,10 +208,16 @@
         <button class="dash-tab" data-tab="settings">Settings</button>
       </div>
 
-      <!-- PANELS -->
+      <div class="dash-nav">
+        <h2>DROP Dashboard</h2>
+        <div>
+          <span id="dashEmail" class="dash-user">user@drop.local</span>
+          <button class="dash-btn" id="btnLogout">Logout</button>
+        </div>
+      </div>
+
       <div class="dash-panels">
 
-        <!-- REQUESTS -->
         <div class="dash-panel active" data-panel="requests">
           <div class="dash-card">
             <h3>Incoming Requests</h3>
@@ -232,7 +225,6 @@
           </div>
         </div>
 
-        <!-- PROFILE -->
         <div class="dash-panel" data-panel="profile">
           <div class="dash-card" id="profileCard">
             <h3>Your Profile</h3>
@@ -285,7 +277,6 @@
           </div>
         </div>
 
-        <!-- SITES -->
         <div class="dash-panel" data-panel="sites">
           <div class="dash-card">
             <h3>Your Sites</h3>
@@ -296,7 +287,6 @@
           </div>
         </div>
 
-        <!-- SETTINGS -->
         <div class="dash-panel" data-panel="settings">
           <div class="dash-card">
             <h3>Connection</h3>
