@@ -1,82 +1,97 @@
 const profileUI = {
   data: {},
-  exists: false,
 
   init() {
-    this.bind();
+    const form = $('profileForm');
+    if (form) form.onsubmit = async (e) => {
+      e.preventDefault();
+      await this.save();
+    };
+    this.initTilt();
+  },
+
+  /* --- 3D tilt за курсором --- */
+  initTilt() {
+    const scene = $('idScene');
+    const card = $('idCard');
+    if (!scene || !card) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    let rx = 0, ry = 0, tx = 0, ty = 0;
+
+    (function tick() {
+      rx += (tx - rx) * 0.12;
+      ry += (ty - ry) * 0.12;
+      card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      requestAnimationFrame(tick);
+    })();
+
+    scene.addEventListener('mousemove', (e) => {
+      const rect = scene.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      ty = (px - 0.5) * 22;
+      tx = -(py - 0.5) * 22;
+    });
+
+    scene.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
+
+    scene.addEventListener('mousedown', () => {
+      card.style.transition = 'transform .08s';
+    });
+    scene.addEventListener('mouseup', () => {
+      card.style.transition = 'transform .15s ease';
+    });
   },
 
   async load() {
     try {
       const res = await apiClient.get('/api/profile');
-      // Лев возвращает {"User Profile": {...}} или пустой объект
       const raw = res && (res['User Profile'] || res);
-
-      if (raw && typeof raw === 'object' && (raw.ID || raw.FirstName || raw.LastName || raw.Email || raw.Phone || raw.Address || raw.Addres || raw.City || raw.Country || raw.BirthDate)) {
-        this.exists = true;
+      if (raw && typeof raw === 'object') {
         this.data = {
           firstName: raw.FirstName || raw.firstName || '',
-          lastName: raw.LastName || raw.lastName || '',
-          email: raw.Email || raw.email || '',
-          phone: raw.Phone || raw.phone || '',
-          address: raw.Address || raw.address || raw.Addres || raw.addres || '',
-          city: raw.City || raw.city || '',
-          country: raw.Country || raw.country || '',
+          lastName:  raw.LastName  || raw.lastName  || '',
+          email:     raw.Email     || raw.email     || '',
+          phone:     raw.Phone     || raw.phone     || '',
+          address:   raw.Address   || raw.address   || raw.Addres || raw.addres || '',
+          city:      raw.City      || raw.city      || '',
+          country:   raw.Country   || raw.country   || '',
           birthDate: raw.BirthDate || raw.birthDate || '',
         };
       } else {
-        this.exists = false;
         this.data = {};
       }
     } catch (err) {
-      this.exists = false;
       this.data = {};
     }
-    this.render();
+    this.fill();
   },
 
-  bind() {
-    const editBtn = $('btnEditProfile');
-    if (editBtn) editBtn.onclick = () => this.showEditor();
-
-    const cancelBtn = $('btnCancelProfile');
-    if (cancelBtn) cancelBtn.onclick = () => this.showViewer();
-
-    const form = $('profileForm');
-    if (form) {
-      form.onsubmit = async (e) => {
-        e.preventDefault();
-        await this.save();
-      };
+  fill() {
+    const map = {
+      pFirstName: 'firstName',
+      pLastName:  'lastName',
+      pEmail:     'email',
+      pPhone:     'phone',
+      pCity:      'city',
+      pAddress:   'address',
+      pBirthDate: 'birthDate',
+      pCountry:   'country',
+    };
+    for (const [id, key] of Object.entries(map)) {
+      const el = $(id);
+      if (el) el.value = this.data[key] || '';
     }
-  },
 
-  showEditor() {
-    const fields = [
-      { key: 'firstName', id: 'pFirstName' },
-      { key: 'lastName', id: 'pLastName' },
-      { key: 'email', id: 'pEmail' },
-      { key: 'phone', id: 'pPhone' },
-      { key: 'address', id: 'pAddress' },
-      { key: 'city', id: 'pCity' },
-      { key: 'country', id: 'pCountry' },
-      { key: 'birthDate', id: 'pBirthDate' },
-    ];
-    fields.forEach(f => {
-      const el = $(f.id);
-      if (el) el.value = this.data[f.key] || '';
-    });
-    $('profileViewSection').style.display = 'none';
-    $('profileEditSection').style.display = 'block';
-  },
-
-  showViewer() {
-    $('profileViewSection').style.display = 'block';
-    $('profileEditSection').style.display = 'none';
+    const serial = $('cardSerial');
+    if (serial && auth.user && auth.user.id) {
+      serial.textContent = 'ID:' + String(auth.user.id).padStart(6, '0');
+    }
   },
 
   async save() {
-    // Гарантированно строки, никаких null
     const getVal = (id) => {
       const el = $(id);
       return el ? String(el.value || '').trim() : '';
@@ -84,89 +99,50 @@ const profileUI = {
 
     const body = {
       FirstName: getVal('pFirstName'),
-      LastName: getVal('pLastName'),
-      Email: getVal('pEmail'),
-      Phone: getVal('pPhone'),
-      Address: getVal('pAddress'),
-      City: getVal('pCity'),
-      Country: getVal('pCountry'),
+      LastName:  getVal('pLastName'),
+      Email:     getVal('pEmail'),
+      Phone:     getVal('pPhone'),
+      Address:   getVal('pAddress'),
+      City:      getVal('pCity'),
+      Country:   getVal('pCountry'),
       BirthDate: getVal('pBirthDate'),
     };
 
-    // Если Лев ещё не сделал update — пробуем create, даже если exists=true
-    const endpoints = this.exists
-      ? ['/api/profile/update', '/api/profile/create']
-      : ['/api/profile/create', '/api/profile/update'];
+    const btn = $('btnSaveProfile');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
 
-    let lastErr = null;
-
-    for (const endpoint of endpoints) {
-      try {
-        const res = await apiClient.post(endpoint, body);
-        this.exists = true;
-        // Мержим отправленные данные
-        this.data = {
-          firstName: body.FirstName,
-          lastName: body.LastName,
-          email: body.Email,
-          phone: body.Phone,
-          address: body.Address,
-          city: body.City,
-          country: body.Country,
-          birthDate: body.BirthDate,
-        };
-        toast('✓ Profile saved');
-        this.showViewer();
-        this.render();
-        return;
-      } catch (err) {
-        lastErr = err;
-        // Если 404 — пробуем следующий endpoint, иначе вываливаемся
-        if (!err.message.includes('404')) break;
+    try {
+      // update на бэке пока нет — пробуем оба эндпоинта
+      let ok = false;
+      for (const ep of ['/api/profile/update', '/api/profile/create']) {
+        try {
+          await apiClient.post(ep, body);
+          ok = true;
+          break;
+        } catch (err) {
+          if (!err.message.includes('404')) throw err;
+        }
       }
+      if (!ok) throw new Error('Failed to save');
+
+      this.data.firstName = body.FirstName;
+      this.data.lastName  = body.LastName;
+      this.data.email     = body.Email;
+      this.data.phone     = body.Phone;
+      this.data.address   = body.Address;
+      this.data.city      = body.City;
+      this.data.country   = body.Country;
+      this.data.birthDate = body.BirthDate;
+
+      toast('✓ Profile saved');
+    } catch (err) {
+      toast('✗ ' + (err.message || 'Failed to save'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Save Profile'; }
     }
-
-    toast('✗ ' + (lastErr?.message || 'Failed to save'));
   },
 
-  render() {
-    const container = $('profileView');
-    if (!container) return;
-
-    const fields = [
-      { key: 'firstName', label: 'First Name' },
-      { key: 'lastName', label: 'Last Name' },
-      { key: 'email', label: 'Email' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'address', label: 'Address' },
-      { key: 'city', label: 'City' },
-      { key: 'country', label: 'Country' },
-      { key: 'birthDate', label: 'Birth Date' },
-    ];
-
-    const html = fields.map(f => {
-      const val = this.data[f.key];
-      if (!val) return '';
-      return `<div class="profile-field"><span class="pf-label">${f.label}</span><span class="pf-value">${this.escapeHtml(val)}</span></div>`;
-    }).join('');
-
-    container.innerHTML = html || '<p class="empty">No data saved yet. Click Edit to add.</p>';
-
-    const btn = $('btnEditProfile');
-    if (btn) btn.textContent = this.exists ? 'Edit Profile' : 'Create Profile';
-  },
-
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  },
-
-  getValue(key) {
-    return this.data[key] || '';
-  },
-
-  hasValue(key) {
-    return !!this.data[key];
-  }
+  // используется dashboard.js при рендере реквестов
+  getValue(key) { return this.data[key] || ''; },
+  hasValue(key) { return !!this.data[key]; },
 };

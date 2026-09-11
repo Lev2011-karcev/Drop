@@ -12,53 +12,63 @@ const dashboardUI = {
     $('dashEmail').textContent = email;
     $('settingsEmail').textContent = email;
 
-    this.switchTab('requests');
+    this.goHome();
     profileUI.load();
   },
 
   init() {
-    // Logout в шапке
     const btn = $('btnLogout');
     if (btn) btn.addEventListener('click', (e) => {
       e.preventDefault();
       auth.logout();
     });
 
-    // Logout во вкладке Settings
     const btnSet = $('btnLogoutSettings');
     if (btnSet) btnSet.addEventListener('click', (e) => {
       e.preventDefault();
       auth.logout();
     });
 
-    // Табы
     document.querySelectorAll('.dash-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        this.switchTab(tab.dataset.tab);
+        if (tab.dataset.tab) this.switchTab(tab.dataset.tab);
       });
+    });
+
+    const logoTab = $('tabLogo');
+    if (logoTab) logoTab.addEventListener('click', () => {
+      this.goHome();
     });
   },
 
+  goHome() {
+    document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+    if ($('tabLogo')) $('tabLogo').classList.add('active');
+    if ($('dashNav')) $('dashNav').style.display = 'none';
+    if ($('dashHero')) $('dashHero').classList.add('active');
+  },
+
   switchTab(name) {
-    // Переключаем кнопки
+    if ($('tabLogo')) $('tabLogo').classList.remove('active');
+    if ($('dashNav')) $('dashNav').style.display = '';
+    if ($('dashHero')) $('dashHero').classList.remove('active');
+
     document.querySelectorAll('.dash-tab').forEach(t => {
       t.classList.toggle('active', t.dataset.tab === name);
     });
-    // Переключаем панели
     document.querySelectorAll('.dash-panel').forEach(p => {
       p.classList.toggle('active', p.dataset.panel === name);
     });
-    // Если открыли профиль — подгружаем данные
+
     if (name === 'profile') {
       profileUI.load();
     }
-    // Если открыли запросы — скрываем бейдж
     if (name === 'requests') {
       this.hideBadge();
     }
   },
 
-  /* ---------- BADGE ---------- */
   showBadge() {
     const badge = $('reqBadge');
     if (!badge) return;
@@ -72,7 +82,6 @@ const dashboardUI = {
     if (badge) badge.style.display = 'none';
   },
 
-  /* ---------- REQUESTS ---------- */
   addRequest(data) {
     this.requests.push(data);
     this.showBadge();
@@ -140,7 +149,7 @@ const dashboardUI = {
       ? `<div class="req-missing-banner">
            <span>⚠</span>
            <span>Some fields are missing.
-             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); profileUI.showEditor(); return false;">Fill in Profile →</button>
+             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">Fill in Profile →</button>
            </span>
          </div>`
       : '';

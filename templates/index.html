@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/static/images/moon-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Geist+Pixel&family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Geist+Pixel&family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/base.css">
 <link rel="stylesheet" href="/static/css/login.css">
 <link rel="stylesheet" href="/static/css/dashboard.css">
@@ -199,7 +199,10 @@
     <div class="dash-window">
 
       <div class="dash-tabs">
-        <button class="dash-tab active" data-tab="requests">
+        <button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
+          <img src="/static/images/moon-logo.png" alt="DROP">
+        </button>
+        <button class="dash-tab" data-tab="requests">
           Requests
           <span class="tab-badge" id="reqBadge">!</span>
         </button>
@@ -208,12 +211,17 @@
         <button class="dash-tab" data-tab="settings">Settings</button>
       </div>
 
-      <div class="dash-nav">
+      <div class="dash-nav" id="dashNav">
         <h2>DROP Dashboard</h2>
         <div>
           <span id="dashEmail" class="dash-user">user@drop.local</span>
           <button class="dash-btn" id="btnLogout">Logout</button>
         </div>
+      </div>
+
+      <div class="dash-hero" id="dashHero">
+        <div class="dash-hero-title">DROP</div>
+        <div class="dash-hero-sub">change your life</div>
       </div>
 
       <div class="dash-panels">
@@ -226,55 +234,58 @@
         </div>
 
         <div class="dash-panel" data-panel="profile">
-          <div class="dash-card" id="profileCard">
-            <h3>Your Profile</h3>
-            <div id="profileViewSection">
-              <div id="profileView"><p class="empty">Loading...</p></div>
-              <button class="dash-btn" id="btnEditProfile" style="margin-top:12px">Edit Profile</button>
-            </div>
-            <div id="profileEditSection" style="display:none">
-              <form id="profileForm">
-                <div class="profile-grid">
-                  <div class="field">
-                    <label for="pFirstName">FIRST NAME</label>
-                    <input type="text" id="pFirstName" placeholder="John">
-                  </div>
-                  <div class="field">
-                    <label for="pLastName">LAST NAME</label>
-                    <input type="text" id="pLastName" placeholder="Doe">
-                  </div>
-                  <div class="field">
-                    <label for="pEmail">EMAIL</label>
-                    <input type="email" id="pEmail" placeholder="john@example.com">
-                  </div>
-                  <div class="field">
-                    <label for="pPhone">PHONE</label>
-                    <input type="tel" id="pPhone" placeholder="+1 234 567 890">
-                  </div>
-                  <div class="field">
-                    <label for="pAddress">ADDRESS</label>
-                    <input type="text" id="pAddress" placeholder="123 Main St">
-                  </div>
-                  <div class="field">
-                    <label for="pCity">CITY</label>
-                    <input type="text" id="pCity" placeholder="New York">
-                  </div>
-                  <div class="field">
-                    <label for="pCountry">COUNTRY</label>
-                    <input type="text" id="pCountry" placeholder="USA">
-                  </div>
-                  <div class="field">
-                    <label for="pBirthDate">BIRTH DATE</label>
-                    <input type="date" id="pBirthDate">
-                  </div>
+          <form id="profileForm" novalidate>
+            <div class="id-scene" id="idScene">
+              <div class="id-card3d" id="idCard">
+
+                <div class="id3d-field id3d-firstname">
+                  <label for="pFirstName">FIRST NAME</label>
+                  <input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
                 </div>
-                <div class="profile-actions">
-                  <button type="submit" class="dash-btn">Save Profile</button>
-                  <button type="button" class="dash-btn" id="btnCancelProfile">Cancel</button>
+
+                <div class="id3d-field id3d-lastname">
+                  <label for="pLastName">LAST NAME</label>
+                  <input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
                 </div>
-              </form>
+
+                <div class="id3d-field id3d-email">
+                  <label for="pEmail">EMAIL</label>
+                  <input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
+                </div>
+
+                <div class="id3d-field id3d-phone">
+                  <label for="pPhone">PHONE</label>
+                  <input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
+                </div>
+
+                <div class="id3d-field id3d-country">
+                  <label for="pCountry">COUNTRY</label>
+                  <input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
+                </div>
+
+                <div class="id3d-field id3d-city">
+                  <label for="pCity">CITY</label>
+                  <input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
+                </div>
+
+                <div class="id3d-field id3d-birth">
+                  <label for="pBirthDate">BIRTH DATE</label>
+                  <input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
+                </div>
+
+                <div class="id3d-field id3d-address">
+                  <label for="pAddress">ADDRESS</label>
+                  <input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
+                </div>
+
+                <div class="id3d-serial" id="cardSerial">ID:000000</div>
+
+              </div>
             </div>
-          </div>
+            <div class="profile-actions">
+              <button type="submit" class="dash-btn" id="btnSaveProfile">Save Profile</button>
+            </div>
+          </form>
         </div>
 
         <div class="dash-panel" data-panel="sites">
