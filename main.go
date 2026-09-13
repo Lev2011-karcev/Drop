@@ -98,6 +98,13 @@ func main() {
 			CheckOrigin: func(r *http.Request) bool {
 				return true
 			},
+			/*
+				Надо будет при покупке домена добавить провренку ориджина
+				CheckOrigin: func(r *http.Request) bool {
+					return r.Header.Get("Origin") == "https://drop.example"
+				}
+					так примерно
+			*/
 		},
 	)
 
