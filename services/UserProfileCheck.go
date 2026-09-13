@@ -7,7 +7,7 @@ import (
 
 func CheckUserProfile(UserId *uint) bool {
 	var UserProfile models.UserProfile
-	err := initializers.DB.Where("userId = ?", UserId).First(&UserProfile).Error
+	err := initializers.DB.Where("user_id = ?", UserId).First(&UserProfile).Error
 	if err != nil {
 		return false
 	}

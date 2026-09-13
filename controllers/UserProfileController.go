@@ -22,7 +22,7 @@ func GetUserProfile(c *gin.Context) {
 	}
 	if services.CheckUserProfile(&id) {
 		var User models.UserProfile
-		err := initializers.DB.Model(models.UserProfile{}).Where("userId = ?", UserID).First(&User).Error
+		err := initializers.DB.Model(models.UserProfile{}).Where("user_id = ?", UserID).First(&User).Error
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{})
 			return
@@ -67,6 +67,7 @@ func CreateUserProfile(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to create UserProfile",
 			})
+			return
 		}
 		c.JSON(http.StatusCreated, gin.H{
 			"message": "User profile created",
