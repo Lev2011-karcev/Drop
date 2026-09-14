@@ -51,7 +51,6 @@
 }
 .dash-hero.active{display:flex}
 
-
 .dash-hero-title{
   font-family:Georgia,'Times New Roman',serif;
   font-style:italic;
@@ -176,6 +175,16 @@
 }
 .dash-card h3{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;margin-bottom:8px}
 
+/* Заголовок "Incoming Requests" — без рамки */
+.requests-title{
+  font-family:'Geist Mono',monospace;
+  font-size:13px;
+  font-weight:700;
+  color:#000;
+  margin:0 0 18px;
+  letter-spacing:.3px;
+}
+
 .status-offline{color:#c00;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
 .status-online{color:#0a0;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
 
@@ -210,113 +219,128 @@
   100%{transform:rotate(0deg)}
 }
 
+/* =========================================
+   MACINTOSH-STYLE REQUEST CARDS
+   ========================================= */
+
 .req-card{
-  border:2px solid #000;
-  box-shadow:6px 6px 0 #000;
   background:#fff;
-  margin-bottom:18px;
+  border:1px solid #000;
+  box-shadow:10px 10px 0 #000;
+  margin-bottom:26px;
   overflow:hidden;
   animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both;
 }
 
-.req-header{
-  display:flex;
+/* Полосатая titlebar в стиле Macintosh */
+.req-titlebar{
+  height:20px;
+  border-bottom:1px solid #000;
+  background:repeating-linear-gradient(0deg,#000 0 1px,#fff 1px 2px);
+  display:grid;
+  grid-template-columns:12px 1fr 12px;
   align-items:center;
-  gap:12px;
-  padding:14px 16px;
-  background:#f5f5f5;
-  border-bottom:2px solid #000;
+  padding:0 4px;
 }
 
-.req-icon{
-  width:38px;
-  height:38px;
+/* Квадратный close-box слева */
+.req-close-box{
+  width:12px;
+  height:12px;
+  background:#fff;
+  border:1px solid #000;
+  flex-shrink:0;
+  transition:background .1s;
+}
+.req-close-box:hover{
   background:#000;
-  color:#fff;
+}
+
+/* Заголовок по центру */
+.req-title-text{
+  margin:0 auto;
+  background:#fff;
+  padding:0 8px;
+  font-family:'Geist Mono',monospace;
+  font-size:10px;
+  font-weight:500;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:80%;
+  text-align:center;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-family:'Geist Mono',monospace;
-  font-size:10px;
-  font-weight:700;
-  flex-shrink:0;
-  box-shadow:2px 2px 0 rgba(0,0,0,.25);
+  gap:6px;
 }
 
-.req-meta{flex:1}
-
-.req-site-name{
+/* Иконка сайта — квадрат с первой буквой названия */
+.req-site-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:14px;
+  height:14px;
+  background:#000;
+  color:#fff;
   font-family:'Geist Mono',monospace;
-  font-size:10px;
+  font-size:9px;
   font-weight:700;
-  margin-bottom:2px;
+  flex-shrink:0;
+  line-height:1;
   text-transform:uppercase;
 }
 
-.req-id{
-  font-family:var(--mono);
-  font-size:10px;
-  color:#666;
+.req-body{
+  padding:20px;
 }
-
-.req-body{padding:16px}
 
 .req-section-title{
   font-family:'Geist Mono',monospace;
   font-size:9px;
   font-weight:700;
+  letter-spacing:0.8px;
+  color:#555;
   text-transform:uppercase;
-  color:#666;
-  margin-bottom:12px;
-  letter-spacing:.6px;
+  margin-bottom:16px;
 }
 
 .req-field-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:10px 12px;
-  border:1px solid #000;
-  margin-bottom:8px;
+  padding:0 12px;
+  height:44px;
+  border:2px solid #000;
   background:#fff;
-  box-shadow:2px 2px 0 #000;
+  box-shadow:3px 3px 0 #000;
+  margin-bottom:12px;
   cursor:pointer;
-  transition:transform .06s,box-shadow .06s;
+  transition:transform .08s,box-shadow .08s,background .15s;
 }
 
 .req-field-row:hover{
-  transform:translate(1px,1px);
+  transform:translate(2px,2px);
   box-shadow:1px 1px 0 #000;
+  background:#fafafa;
 }
 
 .req-field-row.missing{
-  background:#ffeaea;
+  background:repeating-linear-gradient(45deg,#ffd9d9 0 2px,#fff 2px 4px);
   border-style:dashed;
   cursor:default;
 }
 
 .req-field-row.missing:hover{
   transform:none;
-  box-shadow:2px 2px 0 #000;
+  box-shadow:3px 3px 0 #000;
 }
 
-.req-field-name{
-  font-family:'Geist Mono',monospace;
-  font-size:9px;
-  font-weight:700;
-  text-transform:uppercase;
-  color:#333;
-}
-
-.req-field-value{
-  font-family:'Geist Mono',monospace;
-  font-size:12px;
-  color:#000;
-}
-
-.req-field-value.missing-text{
-  color:#c00;
-  font-size:11px;
+.req-field-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
 
 .req-field-checkbox{
@@ -325,110 +349,103 @@
   border:2px solid #000;
   accent-color:#000;
   cursor:pointer;
-  margin-right:10px;
   flex-shrink:0;
 }
 
+.req-field-name{
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  color:#000;
+}
+
+.req-field-value{
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  color:#000;
+  text-align:right;
+  max-width:50%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.req-field-value.missing-text{
+  color:#c00000;
+  font-size:10px;
+  font-weight:700;
+}
+
+/* Баннер "Some fields are missing" */
 .req-missing-banner{
   display:flex;
   align-items:center;
   gap:10px;
-  padding:10px 12px;
-  background:#ffd9d9;
-  border:1px dashed #c00;
-  margin-bottom:12px;
+  padding:12px;
+  background:#fff;
+  border:1px dashed #c00000;
+  margin-bottom:16px;
   font-family:'Geist Mono',monospace;
-  font-size:11px;
-  color:#c00;
+  font-size:10px;
+  color:#c00000;
+  font-weight:700;
+}
+
+.req-missing-banner .link-btn{
+  color:#c00000;
+  text-decoration:underline;
+  background:none;
+  border:none;
+  font-family:inherit;
+  font-size:inherit;
+  font-weight:inherit;
+  cursor:pointer;
+  padding:0;
+}
+.req-missing-banner .link-btn:hover{
+  background:#c00000;
+  color:#fff;
 }
 
 .req-actions-new{
   display:flex;
-  gap:10px;
-  padding:0 16px 16px;
+  justify-content:flex-end;
+  gap:14px;
+  padding:0 20px 20px;
 }
 
-.req-btn-send{
-  flex:1;
-  height:44px;
-  background:#000;
-  color:#fff;
+.req-btn-decline{
+  height:46px;
+  padding:0 24px;
+  background:#fff;
   border:2px solid #000;
   box-shadow:3px 3px 0 #000;
   font-family:'Geist Mono',monospace;
   font-size:11px;
-  font-weight:500;
-  cursor:pointer;
-  transition:transform .08s,box-shadow .08s,background .15s;
-}
-
-.req-btn-send:hover{
-  background:#1a1a1a;
-  box-shadow:4px 4px 0 #000;
-}
-
-.req-btn-send:active{
-  transform:translate(2px,2px);
-  box-shadow:1px 1px 0 #000;
-}
-
-.req-btn-send:disabled{
-  background:#666;
-  box-shadow:none;
-  cursor:default;
-  transform:none;
-}
-
-.req-btn-decline{
-  height:44px;
-  padding:0 22px;
-  background:#fff;
-  color:#c00;
-  border:2px solid #c00;
-  box-shadow:3px 3px 0 #c00;
-  font-family:'Geist Mono',monospace;
-  font-size:11px;
-  font-weight:500;
+  font-weight:700;
   cursor:pointer;
   transition:transform .08s,box-shadow .08s,background .15s,color .15s;
 }
+.req-btn-decline:hover{background:#000;color:#fff;}
+.req-btn-decline:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000;}
 
-.req-btn-decline:hover{
-  background:#c00;
-  color:#fff;
-}
-
-.req-btn-decline:active{
-  transform:translate(2px,2px);
-  box-shadow:1px 1px 0 #c00;
-}
-
-.missing{
-  opacity:.8;
-  padding:8px;
-  border:1px dashed #c00;
-  margin-bottom:10px;
-}
-.missing-notice{
-  font-family:'Geist Mono',monospace;
-  font-size:11px;
-  color:#c00;
-  margin-top:4px;
-}
-.link-btn{
-  background:none;
-  border:none;
-  text-decoration:underline;
-  font-family:'Geist Mono',monospace;
-  font-size:11px;
-  color:#000;
-  cursor:pointer;
-  padding:0;
-}
-.link-btn:hover{
+.req-btn-send{
+  height:46px;
+  padding:0 25px;
   background:#000;
   color:#fff;
+  border:2px solid #000;
+  box-shadow:4px 4px 0 #000;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .08s,box-shadow .08s,background .15s;
 }
+.req-btn-send:hover{background:#222;}
+.req-btn-send:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000;}
+.req-btn-send:disabled{background:#666;box-shadow:none;cursor:default;transform:none;}
 
 /* ===== 3D ID CARD (profile) ===== */
 .id-scene{
@@ -523,4 +540,7 @@
   .tab-badge{right:3px;font-size:11px}
   .dash-hero-title{font-size:44px}
   .dash-hero-sub{font-size:20px}
+  .req-card{box-shadow:6px 6px 0 #000}
+  .req-title-text{font-size:9px}
+  .req-site-icon{width:12px;height:12px;font-size:8px}
 }

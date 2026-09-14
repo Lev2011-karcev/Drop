@@ -54,7 +54,6 @@ const profileUI = {
           lastName:  raw.LastName  || raw.lastName  || '',
           email:     raw.Email     || raw.email     || '',
           phone:     raw.Phone     || raw.phone     || '',
-        
           address:   raw.Address   || raw.address   || raw.Addres || raw.addres || '',
           city:      raw.City      || raw.city      || '',
           country:   raw.Country   || raw.country   || '',
@@ -97,7 +96,6 @@ const profileUI = {
       return el ? String(el.value || '').trim() : '';
     };
 
-   
     const body = {
       FirstName: getVal('pFirstName'),
       LastName:  getVal('pLastName'),
@@ -125,7 +123,6 @@ const profileUI = {
       }
       if (!ok) throw new Error('Failed to save');
 
-  
       this.data.firstName = body.FirstName;
       this.data.lastName  = body.LastName;
       this.data.email     = body.Email;

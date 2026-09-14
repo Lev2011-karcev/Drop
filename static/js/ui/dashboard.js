@@ -98,7 +98,7 @@ const dashboardUI = {
     const list = $('requestsList');
     if (!list) return;
     if (this.requests.length === 0) {
-      list.innerHTML = '<p class="empty">No pending requests</p>';
+      list.innerHTML = '<p class="empty" style="font-family:\'Geist Mono\',monospace; font-size:12px; color:#666; margin:8px 0;">No pending requests</p>';
       return;
     }
     list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
@@ -112,28 +112,32 @@ const dashboardUI = {
     });
   },
 
+  // Получаем первую букву названия сайта для иконки
+  getSiteIcon(title) {
+    if (!title) return '?';
+    const clean = title.trim();
+    return clean.length > 0 ? clean[0].toUpperCase() : '?';
+  },
+
   buildRequestHTML(req) {
     const id = req.ID || req.id;
     const title = req.Site_Title || req.site_title || 'Unknown site';
     const fields = req.Fields || req.fields || [];
+    const siteIcon = this.getSiteIcon(title);
 
     let hasAllData = true;
     const fieldsHtml = fields.map((f, i) => {
       const profileKey = this.mapFieldToProfileKey(f);
       const hasValue = profileUI.hasValue(profileKey);
       const value = profileUI.getValue(profileKey);
-      
-      // 🔍 ОТЛАДОЧНЫЙ ЛОГ: Открой консоль браузера (F12), чтобы видеть, что именно ищет скрипт
-      console.log(`[Request #${id}] Поле: "${f}" → ищет в профиле как: "${profileKey}" → найдено: ${hasValue} → значение: "${value}"`);
-
       if (!hasValue) hasAllData = false;
 
       const fieldId = `req-field-${id}-${i}`;
       if (hasValue) {
         return `
           <div class="req-field-row" onclick="document.getElementById('${fieldId}').click()">
-            <div style="display:flex;align-items:center;">
-              <input type="checkbox" class="req-field-checkbox" id="${fieldId}" checked data-key="${profileKey}" data-value="${this.escapeHtml(value)}">
+            <div class="req-field-left">
+              <input type="checkbox" class="req-field-checkbox" id="${fieldId}" checked data-key="${profileKey}" data-value="${this.escapeHtml(value)}" onclick="event.stopPropagation()">
               <span class="req-field-name">${f}</span>
             </div>
             <span class="req-field-value">${this.escapeHtml(value)}</span>
@@ -142,8 +146,10 @@ const dashboardUI = {
       } else {
         return `
           <div class="req-field-row missing">
-            <span class="req-field-name">${f}</span>
-            <span class="req-field-value missing-text">Missing from profile</span>
+            <div class="req-field-left">
+              <span class="req-field-name">${f}</span>
+            </div>
+            <span class="req-field-value missing-text">MISSING FROM PROFILE</span>
           </div>
         `;
       }
@@ -152,7 +158,7 @@ const dashboardUI = {
     const missingBanner = !hasAllData
       ? `<div class="req-missing-banner">
            <span>⚠</span>
-           <span>Some fields are missing.
+           <span>Some fields are missing. 
              <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">Fill in Profile →</button>
            </span>
          </div>`
@@ -160,21 +166,22 @@ const dashboardUI = {
 
     return `
       <div class="req-card" id="req-item-${id}">
-        <div class="req-header">
-          <div class="req-icon">REQ</div>
-          <div class="req-meta">
-            <div class="req-site-name">${this.escapeHtml(title)}</div>
-            <div class="req-id">Request #${id}</div>
+        <div class="req-titlebar">
+          <div class="req-close-box"></div>
+          <div class="req-title-text">
+            <span class="req-site-icon">${this.escapeHtml(siteIcon)}</span>
+            ${this.escapeHtml(title)} — Request #${id}
           </div>
+          <div style="width:12px"></div>
         </div>
         <div class="req-body">
-          <div class="req-section-title">Requested Fields</div>
+          <div class="req-section-title">Requested Data Fields</div>
           ${missingBanner}
           ${fieldsHtml}
         </div>
         <div class="req-actions-new">
-          <button class="req-btn-send" id="req-submit-${id}">Send Data →</button>
-          <button class="req-btn-decline" id="req-reject-${id}">Decline</button>
+          <button class="req-btn-decline" id="req-reject-${id}">DECLINE</button>
+          <button class="req-btn-send" id="req-submit-${id}">SEND DATA →</button>
         </div>
       </div>
     `;
