@@ -25,16 +25,16 @@
   flex-wrap:wrap;
   gap:10px;
 }
-.dash-nav h2{font-family:var(--pix);font-size:13px;font-weight:700}
+.dash-nav h2{font-family:'Geist Mono',monospace;font-size:13px;font-weight:700}
 .dash-user{font-family:var(--mono);font-size:13px;margin-right:16px;color:#444}
 .dash-btn{
   height:28px;
   background:#fff;
   border:2px solid #000;
   box-shadow:3px 3px 0 #000;
-  font-family:var(--pix);
-  font-size:10px;
-  font-weight:700;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:500;
   padding:0 14px;
   transition:transform .08s,box-shadow .08s,background .15s;
 }
@@ -165,7 +165,7 @@
   display:block;
 }
 
-.dash-content{font-family:var(--pixbody);font-size:18px;line-height:1.4}
+.dash-content{font-family:'Geist Mono',monospace;font-size:13px;line-height:1.4}
 .dash-content p{margin-bottom:16px}
 
 .dash-card{
@@ -174,13 +174,13 @@
   padding:14px;
   margin-bottom:14px;
 }
-.dash-card h3{font-family:var(--pix);font-size:10px;font-weight:700;margin-bottom:8px}
+.dash-card h3{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;margin-bottom:8px}
 
-.status-offline{color:#c00;font-family:var(--pix);font-size:10px;font-weight:700}
-.status-online{color:#0a0;font-family:var(--pix);font-size:10px;font-weight:700}
+.status-offline{color:#c00;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
+.status-online{color:#0a0;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
 
 #requestsList{min-height:40px}
-.dash-panel .empty{font-family:var(--pixbody);font-size:16px;color:#666;margin:8px 0}
+.dash-panel .empty{font-family:'Geist Mono',monospace;font-size:12px;color:#666;margin:8px 0}
 
 #reqBadge{
   display:none;
@@ -236,7 +236,7 @@
   display:flex;
   align-items:center;
   justify-content:center;
-  font-family:var(--pix);
+  font-family:'Geist Mono',monospace;
   font-size:10px;
   font-weight:700;
   flex-shrink:0;
@@ -246,8 +246,8 @@
 .req-meta{flex:1}
 
 .req-site-name{
-  font-family:var(--pix);
-  font-size:11px;
+  font-family:'Geist Mono',monospace;
+  font-size:10px;
   font-weight:700;
   margin-bottom:2px;
   text-transform:uppercase;
@@ -262,7 +262,7 @@
 .req-body{padding:16px}
 
 .req-section-title{
-  font-family:var(--pix);
+  font-family:'Geist Mono',monospace;
   font-size:9px;
   font-weight:700;
   text-transform:uppercase;
@@ -301,7 +301,7 @@
 }
 
 .req-field-name{
-  font-family:var(--pix);
+  font-family:'Geist Mono',monospace;
   font-size:9px;
   font-weight:700;
   text-transform:uppercase;
@@ -309,14 +309,14 @@
 }
 
 .req-field-value{
-  font-family:var(--pixbody);
-  font-size:16px;
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
   color:#000;
 }
 
 .req-field-value.missing-text{
   color:#c00;
-  font-size:14px;
+  font-size:11px;
 }
 
 .req-field-checkbox{
@@ -337,8 +337,8 @@
   background:#ffd9d9;
   border:1px dashed #c00;
   margin-bottom:12px;
-  font-family:var(--pixbody);
-  font-size:14px;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
   color:#c00;
 }
 
@@ -355,9 +355,9 @@
   color:#fff;
   border:2px solid #000;
   box-shadow:3px 3px 0 #000;
-  font-family:var(--pix);
-  font-size:10px;
-  font-weight:700;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:500;
   cursor:pointer;
   transition:transform .08s,box-shadow .08s,background .15s;
 }
@@ -386,9 +386,9 @@
   color:#c00;
   border:2px solid #c00;
   box-shadow:3px 3px 0 #c00;
-  font-family:var(--pix);
-  font-size:10px;
-  font-weight:700;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:500;
   cursor:pointer;
   transition:transform .08s,box-shadow .08s,background .15s,color .15s;
 }
@@ -410,8 +410,8 @@
   margin-bottom:10px;
 }
 .missing-notice{
-  font-family:var(--pixbody);
-  font-size:14px;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
   color:#c00;
   margin-top:4px;
 }
@@ -419,8 +419,8 @@
   background:none;
   border:none;
   text-decoration:underline;
-  font-family:var(--pixbody);
-  font-size:14px;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
   color:#000;
   cursor:pointer;
   padding:0;
@@ -469,8 +469,8 @@
   border:2px solid #000;
   background:#fff;
   padding:0 8px;
-  font-family:var(--pixbody);
-  font-size:17px;
+  font-family:'Geist Mono',monospace;
+  font-size:13px;
   color:#000;
   box-shadow:3px 3px 0 #000;
   outline:none;
@@ -513,7 +513,7 @@
   .id3d-field{transform:none}
   .id3d-serial{transform:none}
   .id3d-field label{display:none}
-  .id3d-field input{height:22px;font-size:13px;box-shadow:2px 2px 0 #000;padding:0 5px}
+  .id3d-field input{height:22px;font-size:11px;box-shadow:2px 2px 0 #000;padding:0 5px}
 }
 
 @media (max-width:600px){

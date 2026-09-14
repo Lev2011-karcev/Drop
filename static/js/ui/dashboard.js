@@ -122,6 +122,10 @@ const dashboardUI = {
       const profileKey = this.mapFieldToProfileKey(f);
       const hasValue = profileUI.hasValue(profileKey);
       const value = profileUI.getValue(profileKey);
+      
+      // 🔍 ОТЛАДОЧНЫЙ ЛОГ: Открой консоль браузера (F12), чтобы видеть, что именно ищет скрипт
+      console.log(`[Request #${id}] Поле: "${f}" → ищет в профиле как: "${profileKey}" → найдено: ${hasValue} → значение: "${value}"`);
+
       if (!hasValue) hasAllData = false;
 
       const fieldId = `req-field-${id}-${i}`;
@@ -182,7 +186,7 @@ const dashboardUI = {
       'lastname': 'lastName', 'last_name': 'lastName', 'last name': 'lastName', 'surname': 'lastName',
       'email': 'email', 'e-mail': 'email', 'mail': 'email',
       'phone': 'phone', 'phonenumber': 'phone', 'phone_number': 'phone', 'tel': 'phone',
-      'address': 'address', 'addr': 'address',
+      'address': 'address', 'addr': 'address', 'addres': 'address',
       'city': 'city',
       'country': 'country',
       'birthdate': 'birthDate', 'birth_date': 'birthDate', 'dateofbirth': 'birthDate', 'dob': 'birthDate', 'birthday': 'birthDate'

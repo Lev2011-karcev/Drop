@@ -10,7 +10,6 @@ const profileUI = {
     this.initTilt();
   },
 
-  /* --- 3D tilt за курсором --- */
   initTilt() {
     const scene = $('idScene');
     const card = $('idCard');
@@ -55,6 +54,7 @@ const profileUI = {
           lastName:  raw.LastName  || raw.lastName  || '',
           email:     raw.Email     || raw.email     || '',
           phone:     raw.Phone     || raw.phone     || '',
+        
           address:   raw.Address   || raw.address   || raw.Addres || raw.addres || '',
           city:      raw.City      || raw.city      || '',
           country:   raw.Country   || raw.country   || '',
@@ -97,12 +97,13 @@ const profileUI = {
       return el ? String(el.value || '').trim() : '';
     };
 
+   
     const body = {
       FirstName: getVal('pFirstName'),
       LastName:  getVal('pLastName'),
       Email:     getVal('pEmail'),
       Phone:     getVal('pPhone'),
-      Address:   getVal('pAddress'),
+      Addres:    getVal('pAddress'), 
       City:      getVal('pCity'),
       Country:   getVal('pCountry'),
       BirthDate: getVal('pBirthDate'),
@@ -112,7 +113,6 @@ const profileUI = {
     if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
 
     try {
-      // update на бэке пока нет — пробуем оба эндпоинта
       let ok = false;
       for (const ep of ['/api/profile/update', '/api/profile/create']) {
         try {
@@ -125,16 +125,21 @@ const profileUI = {
       }
       if (!ok) throw new Error('Failed to save');
 
+  
       this.data.firstName = body.FirstName;
       this.data.lastName  = body.LastName;
       this.data.email     = body.Email;
       this.data.phone     = body.Phone;
-      this.data.address   = body.Address;
+      this.data.address   = body.Addres;
       this.data.city      = body.City;
       this.data.country   = body.Country;
       this.data.birthDate = body.BirthDate;
 
       toast('✓ Profile saved');
+      
+      if (window.dashboardUI && window.dashboardUI.requests.length > 0) {
+        window.dashboardUI.renderRequests();
+      }
     } catch (err) {
       toast('✗ ' + (err.message || 'Failed to save'));
     } finally {
@@ -142,7 +147,6 @@ const profileUI = {
     }
   },
 
-  // используется dashboard.js при рендере реквестов
   getValue(key) { return this.data[key] || ''; },
   hasValue(key) { return !!this.data[key]; },
 };
