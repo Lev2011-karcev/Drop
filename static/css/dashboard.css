@@ -175,16 +175,6 @@
 }
 .dash-card h3{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;margin-bottom:8px}
 
-/* Заголовок "Incoming Requests" — без рамки */
-.requests-title{
-  font-family:'Geist Mono',monospace;
-  font-size:13px;
-  font-weight:700;
-  color:#000;
-  margin:0 0 18px;
-  letter-spacing:.3px;
-}
-
 .status-offline{color:#c00;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
 .status-online{color:#0a0;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500}
 
@@ -219,9 +209,16 @@
   100%{transform:rotate(0deg)}
 }
 
-/* =========================================
-   MACINTOSH-STYLE REQUEST CARDS
-   ========================================= */
+
+.requests-title{
+  font-family:'Geist Mono',monospace;
+  font-size:13px;
+  font-weight:700;
+  color:#000;
+  margin:0 0 18px;
+  letter-spacing:.3px;
+}
+
 
 .req-card{
   background:#fff;
@@ -232,7 +229,6 @@
   animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both;
 }
 
-/* Полосатая titlebar в стиле Macintosh */
 .req-titlebar{
   height:20px;
   border-bottom:1px solid #000;
@@ -243,7 +239,6 @@
   padding:0 4px;
 }
 
-/* Квадратный close-box слева */
 .req-close-box{
   width:12px;
   height:12px;
@@ -256,7 +251,6 @@
   background:#000;
 }
 
-/* Заголовок по центру */
 .req-title-text{
   margin:0 auto;
   background:#fff;
@@ -275,7 +269,6 @@
   gap:6px;
 }
 
-/* Иконка сайта — квадрат с первой буквой названия */
 .req-site-icon{
   display:inline-flex;
   align-items:center;
@@ -325,10 +318,9 @@
   box-shadow:1px 1px 0 #000;
   background:#fafafa;
 }
-
 .req-field-row.missing{
-  background:repeating-linear-gradient(45deg,#ffd9d9 0 2px,#fff 2px 4px);
-  border-style:dashed;
+  background:repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+  border:2px dashed #999;
   cursor:default;
 }
 
@@ -372,28 +364,28 @@
 }
 
 .req-field-value.missing-text{
-  color:#c00000;
+  color:#888; 
   font-size:10px;
   font-weight:700;
+  font-style:italic;
 }
 
-/* Баннер "Some fields are missing" */
 .req-missing-banner{
   display:flex;
   align-items:center;
   gap:10px;
   padding:12px;
-  background:#fff;
-  border:1px dashed #c00000;
+  background:#f9f9f9;
+  border:1px dashed #999;
   margin-bottom:16px;
   font-family:'Geist Mono',monospace;
   font-size:10px;
-  color:#c00000;
+  color:#555;
   font-weight:700;
 }
 
 .req-missing-banner .link-btn{
-  color:#c00000;
+  color:#000;
   text-decoration:underline;
   background:none;
   border:none;
@@ -404,7 +396,7 @@
   padding:0;
 }
 .req-missing-banner .link-btn:hover{
-  background:#c00000;
+  background:#000;
   color:#fff;
 }
 
@@ -447,7 +439,6 @@
 .req-btn-send:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000;}
 .req-btn-send:disabled{background:#666;box-shadow:none;cursor:default;transform:none;}
 
-/* ===== 3D ID CARD (profile) ===== */
 .id-scene{
   perspective:1200px;
   padding:24px 0 36px;
@@ -531,15 +522,14 @@
   .id3d-serial{transform:none}
   .id3d-field label{display:none}
   .id3d-field input{height:22px;font-size:11px;box-shadow:2px 2px 0 #000;padding:0 5px}
-}
-
-@media (max-width:600px){
+  
   .dash-tabs{grid-template-columns:38px repeat(4,1fr);margin:-21px -21px 26px}
   .dash-tab{font-size:10px;height:28px;padding:0 4px;letter-spacing:0}
   .dash-tab-logo img{height:16px;width:16px}
   .tab-badge{right:3px;font-size:11px}
   .dash-hero-title{font-size:44px}
   .dash-hero-sub{font-size:20px}
+  
   .req-card{box-shadow:6px 6px 0 #000}
   .req-title-text{font-size:9px}
   .req-site-icon{width:12px;height:12px;font-size:8px}
