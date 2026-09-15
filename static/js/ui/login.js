@@ -11,8 +11,8 @@ const loginUI = {
   },
   bind() {
     $('toSignup').onclick = () => signupUI.show();
-    $('helpBtn').onclick = () => toast('Demo: help unavailable');
-    $('closeBox').onclick = () => toast('Demo: cannot close');
+    $('helpBtn').onclick = () => toast(i18n.t('toastDemoHelp'));
+    $('closeBox').onclick = () => toast(i18n.t('toastDemoClose'));
 
     // === FORGOT PASSWORD ===
     $('forgotLink').onclick = (e) => {
@@ -21,8 +21,9 @@ const loginUI = {
       $('view-forgot').style.display = 'flex';
     };
     $('backFromForgot').onclick = () => this.show();
-    $('closeBoxForgot').onclick = () => toast('Demo: cannot close');
+    $('closeBoxForgot').onclick = () => toast(i18n.t('toastDemoClose'));
     $('forgotEmail').addEventListener('input', () => $('fForgotEmail').classList.remove('bad'));
+    
     $('forgotForm').onsubmit = async (e) => {
       e.preventDefault();
       const email = $('forgotEmail').value.trim();
@@ -32,23 +33,23 @@ const loginUI = {
       }
       const btn = $('forgotBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spin"></span>Sending…';
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('sending');
       try {
         await apiClient.post('/forgot-password', { email: email });
-        toast('✓ Check your email for the code');
-        $('resetEmail').value = email;
+        toast(i18n.t('toastCodeSent'));
+        $('resetEmail').value = email; // Передаем email на экран сброса
         $('view-forgot').style.display = 'none';
         $('view-reset').style.display = 'flex';
       } catch (err) {
         toast('✗ ' + (err.message || 'Failed to send'));
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send Code';
+        btn.textContent = i18n.t('sendCode');
       }
     };
 
     // === RESET PASSWORD ===
-    $('closeBoxReset').onclick = () => toast('Demo: cannot close');
+    $('closeBoxReset').onclick = () => toast(i18n.t('toastDemoClose'));
     $('backFromReset').onclick = () => {
       $('view-reset').style.display = 'none';
       $('view-forgot').style.display = 'flex';
@@ -56,6 +57,7 @@ const loginUI = {
     [$('resetCode'), $('resetPass'), $('resetConfirm')].forEach(i =>
       i.addEventListener('input', () => i.closest('.field').classList.remove('bad'))
     );
+    
     $('resetForm').onsubmit = async (e) => {
       e.preventDefault();
       const email = $('resetEmail').value.trim();
@@ -70,20 +72,20 @@ const loginUI = {
 
       const btn = $('resetBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spin"></span>Resetting…';
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('resetting');
       try {
         await apiClient.post('/reset-password', { 
           email: email,
           code: code,
           password: pass 
         });
-        toast('✓ Password reset. Sign in now.');
+        toast(i18n.t('toastReset'));
         $('resetForm').reset();
         this.show();
       } catch (err) {
         toast('✗ ' + (err.message || 'Invalid code or email'));
         btn.disabled = false;
-        btn.textContent = 'Reset Password';
+        btn.textContent = i18n.t('resetBtn');
       }
     };
 
@@ -105,17 +107,18 @@ const loginUI = {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('fEmail').classList.add('bad'); ok = false; }
       if (password.length < 1) { $('fPass').classList.add('bad'); ok = false; }
       if (!ok) return;
+      
       const btn = $('submitBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spin"></span>Signing in…';
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('signingIn');
       try {
         await auth.login(email, password);
-        toast('✓ Signed in');
+        toast(i18n.t('toastSignedIn'));
         app.init();
       } catch (err) {
         toast('✗ ' + err.message);
         btn.disabled = false;
-        btn.textContent = 'Sign In';
+        btn.textContent = i18n.t('signIn');
       }
     };
   }

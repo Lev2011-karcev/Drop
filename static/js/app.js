@@ -1,5 +1,8 @@
 const app = {
   async init() {
+    // Применяем переводы при загрузке страницы
+    i18n.apply();
+    
     try {
       const user = await auth.validate();
       if (user && user.id) {
@@ -18,9 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
   loginUI.init();
   signupUI.init();
   dashboardUI.init();
-  profileUI.init();   // если уже есть
-  forgotUI.init();    // ← новое
-  resetUI.init();     // ← новое
+  profileUI.init();
+  forgotUI.init();
+  resetUI.init();
   app.init();
   initParallax();
 });

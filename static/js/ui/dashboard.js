@@ -96,7 +96,7 @@ const dashboardUI = {
     const list = $('requestsList');
     if (!list) return;
     if (this.requests.length === 0) {
-      list.innerHTML = '<p class="empty" style="font-family:\'Geist Mono\',monospace; font-size:12px; color:#666; margin:8px 0;">No pending requests</p>';
+      list.innerHTML = `<p class="empty" style="font-family:'Geist Mono',monospace; font-size:12px; color:#666; margin:8px 0;">${i18n.t('noPendingRequests')}</p>`;
       return;
     }
     list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
@@ -146,7 +146,7 @@ const dashboardUI = {
             <div class="req-field-left">
               <span class="req-field-name">${f}</span>
             </div>
-            <span class="req-field-value missing-text">MISSING FROM PROFILE</span>
+            <span class="req-field-value missing-text">${i18n.t('missingFromProfile')}</span>
           </div>
         `;
       }
@@ -155,8 +155,8 @@ const dashboardUI = {
     const missingBanner = !hasAllData
       ? `<div class="req-missing-banner">
            <span>⚠</span>
-           <span>Some fields are missing. 
-             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">Fill in Profile →</button>
+           <span>${i18n.t('missingBanner')} 
+             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">${i18n.t('fillProfile')}</button>
            </span>
          </div>`
       : '';
@@ -167,18 +167,18 @@ const dashboardUI = {
           <div class="req-close-box"></div>
           <div class="req-title-text">
             <span class="req-site-icon">${this.escapeHtml(siteIcon)}</span>
-            ${this.escapeHtml(title)} — Request #${id}
+            ${this.escapeHtml(title)} — ${i18n.t('requestHash', { id })}
           </div>
           <div style="width:12px"></div>
         </div>
         <div class="req-body">
-          <div class="req-section-title">Requested Data Fields</div>
+          <div class="req-section-title">${i18n.t('requestedFields')}</div>
           ${missingBanner}
           ${fieldsHtml}
         </div>
         <div class="req-actions-new">
-          <button class="req-btn-decline" id="req-reject-${id}">DECLINE</button>
-          <button class="req-btn-send" id="req-submit-${id}">SEND DATA →</button>
+          <button class="req-btn-decline" id="req-reject-${id}">${i18n.t('decline')}</button>
+          <button class="req-btn-send" id="req-submit-${id}">${i18n.t('sendData')}</button>
         </div>
       </div>
     `;
@@ -225,7 +225,12 @@ const dashboardUI = {
     });
 
     if (!hasSelected) {
-      toast('✗ Select at least one field to send');
+      toast(i18n.t('toastSelectField'));
+      return;
+    }
+
+    if (!crypto.hasKeys()) {
+      toast(i18n.t('toastNoKeys'));
       return;
     }
 
@@ -235,20 +240,15 @@ const dashboardUI = {
       payload: payload
     };
 
-    if (!crypto.hasKeys()) {
-      toast('✗ Keys not found. Log out → Sign Up to generate keys.');
-      return;
-    }
-
     const signature = crypto.signMessage(message);
     if (!signature) {
-      toast('✗ Failed to sign message');
+      toast(i18n.t('toastSignFail'));
       return;
     }
 
     const btn = $(`req-submit-${id}`);
     btn.disabled = true;
-    btn.textContent = 'Sending…';
+    btn.textContent = i18n.t('sending');
 
     try {
       await apiClient.post('/provide-data', {
@@ -257,12 +257,12 @@ const dashboardUI = {
         payload: payload,
         signature: signature
       });
-      toast('✓ Data sent to ' + title);
+      toast(i18n.t('toastDataSent', { title: title }));
       this.removeRequest(id);
     } catch (err) {
       toast('✗ ' + err.message);
       btn.disabled = false;
-      btn.textContent = 'Send Data →';
+      btn.textContent = i18n.t('sendData');
     }
   },
 
@@ -281,10 +281,10 @@ const dashboardUI = {
     const count = $('sitesCount');
     if (!list || !count) return;
 
-    count.textContent = this.sites.length + ' registered';
+    count.textContent = i18n.t('registered', { n: this.sites.length });
 
     if (this.sites.length === 0) {
-      list.innerHTML = '<p class="empty">No sites connected yet.</p>';
+      list.innerHTML = `<p class="empty">${i18n.t('noSites')}</p>`;
       return;
     }
 
@@ -295,7 +295,7 @@ const dashboardUI = {
     const icon = this.getSiteIcon(site.title);
     const requestsHtml = site.requests && site.requests.length > 0
       ? site.requests.map(r => this.buildRequestHistoryHTML(r)).join('')
-      : '<p class="site-empty">No requests yet</p>';
+      : `<p class="site-empty">${i18n.t('noRequestsYet')}</p>`;
 
     return `
       <div class="site-card">
@@ -309,11 +309,11 @@ const dashboardUI = {
         </div>
         <div class="site-body">
           <div class="site-key-row">
-            <span class="site-key-label">PUBLIC KEY:</span>
+            <span class="site-key-label">${i18n.t('publicKey')}</span>
             <code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
-            <button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('✓ Key copied')">COPY</button>
+            <button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
           </div>
-          <div class="site-requests-title">REQUEST HISTORY</div>
+          <div class="site-requests-title">${i18n.t('requestHistory')}</div>
           <div class="site-requests-list">
             ${requestsHtml}
           </div>
@@ -324,9 +324,9 @@ const dashboardUI = {
 
   buildRequestHistoryHTML(req) {
     const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
-    const stateLabel = req.state === 'fulfilled' ? '✓ FULFILLED' : '⏳ PENDING';
+    const stateLabel = req.state === 'fulfilled' ? i18n.t('fulfilled') : i18n.t('pendingState');
     
-    const date = new Date(req.updatedAt).toLocaleString('en-US', {
+    const date = new Date(req.updatedAt).toLocaleString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
