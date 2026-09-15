@@ -592,12 +592,10 @@
 
 .lang-switcher {
   display: flex;
-  gap: 0;
+  gap: 3px;
   margin-top: 10px;
-  border: 2px solid #000;
-  width: fit-content;
   background: #fff;
-  overflow: hidden;
+  padding: 3px;
 }
 
 .lang-switcher .lang-btn {
@@ -605,16 +603,15 @@
   padding: 0 18px;
   background: #fff;
   color: #000;
-  border: none;
-  border-right: 1px solid #000;
+  border: 2px solid #000;
   font-family: 'Geist Mono', monospace;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
   outline: none;
-  box-shadow: none;
+  box-shadow: 3px 3px 0 #000;
   margin: 0;
   line-height: 32px;
   text-align: center;
@@ -628,43 +625,44 @@
   justify-content: center;
 }
 
-.lang-switcher .lang-btn:last-child {
-  border-right: none;
-}
-
 .lang-switcher .lang-btn:hover {
   background: #eee;
   color: #000;
 }
 
-.lang-switcher .lang-btn:focus,
 .lang-switcher .lang-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+  background: #ddd;
+}
+
+.lang-switcher .lang-btn:focus {
   outline: none;
-  box-shadow: none;
 }
 
 .lang-switcher .lang-btn.active {
   background: #000 !important;
   color: #fff !important;
+  box-shadow: 3px 3px 0 #000 !important;
 }
 
 .lang-switcher .lang-btn.active:hover {
+  background: #222 !important;
+  color: #fff !important;
+}
+
+.lang-switcher .lang-btn.active:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000 !important;
   background: #000 !important;
   color: #fff !important;
 }
 
-.lang-switcher .lang-btn.active:focus,
-.lang-switcher .lang-btn.active:active {
-  background: #000 !important;
-  color: #fff !important;
+.lang-switcher .lang-btn.active:focus {
   outline: none;
 }
 
-.lang-switcher .lang-btn[data-lang="ru"].active {
-  background: #000 !important;
-  color: #fff !important;
-}
-
+.lang-switcher .lang-btn[data-lang="ru"].active,
 .lang-switcher .lang-btn[data-lang="en"].active {
   background: #000 !important;
   color: #fff !important;
