@@ -1,5 +1,6 @@
 const dashboardUI = {
   requests: [],
+  sites: [],
 
   show(user) {
     $('view-login').style.display = 'none';
@@ -17,12 +18,6 @@ const dashboardUI = {
   },
 
   init() {
-    const btn = $('btnLogout');
-    if (btn) btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      auth.logout();
-    });
-
     const btnSet = $('btnLogoutSettings');
     if (btnSet) btnSet.addEventListener('click', (e) => {
       e.preventDefault();
@@ -66,6 +61,9 @@ const dashboardUI = {
     }
     if (name === 'requests') {
       this.hideBadge();
+    }
+    if (name === 'sites') {
+      this.loadSites();
     }
   },
 
@@ -112,7 +110,6 @@ const dashboardUI = {
     });
   },
 
-  // Получаем первую букву названия сайта для иконки
   getSiteIcon(title) {
     if (!title) return '?';
     const clean = title.trim();
@@ -267,5 +264,86 @@ const dashboardUI = {
       btn.disabled = false;
       btn.textContent = 'Send Data →';
     }
+  },
+
+  async loadSites() {
+    try {
+      const res = await apiClient.get('/api/sites');
+      this.sites = res.sites || [];
+    } catch (err) {
+      this.sites = [];
+    }
+    this.renderSites();
+  },
+
+  renderSites() {
+    const list = $('sitesList');
+    const count = $('sitesCount');
+    if (!list || !count) return;
+
+    count.textContent = this.sites.length + ' registered';
+
+    if (this.sites.length === 0) {
+      list.innerHTML = '<p class="empty">No sites connected yet.</p>';
+      return;
+    }
+
+    list.innerHTML = this.sites.map(site => this.buildSiteHTML(site)).join('');
+  },
+
+  buildSiteHTML(site) {
+    const icon = this.getSiteIcon(site.title);
+    const requestsHtml = site.requests && site.requests.length > 0
+      ? site.requests.map(r => this.buildRequestHistoryHTML(r)).join('')
+      : '<p class="site-empty">No requests yet</p>';
+
+    return `
+      <div class="site-card">
+        <div class="site-titlebar">
+          <div class="site-close-box"></div>
+          <div class="site-title-text">
+            <span class="site-icon">${this.escapeHtml(icon)}</span>
+            ${this.escapeHtml(site.title)}
+          </div>
+          <div style="width:12px"></div>
+        </div>
+        <div class="site-body">
+          <div class="site-key-row">
+            <span class="site-key-label">PUBLIC KEY:</span>
+            <code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
+            <button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('✓ Key copied')">COPY</button>
+          </div>
+          <div class="site-requests-title">REQUEST HISTORY</div>
+          <div class="site-requests-list">
+            ${requestsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  buildRequestHistoryHTML(req) {
+    const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
+    const stateLabel = req.state === 'fulfilled' ? '✓ FULFILLED' : '⏳ PENDING';
+    
+    const date = new Date(req.updatedAt).toLocaleString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    const fields = req.fields ? req.fields.join(', ') : '—';
+
+    return `
+      <div class="site-request-row ${stateClass}">
+        <div class="site-request-left">
+          <span class="site-request-state">${stateLabel}</span>
+          <span class="site-request-date">${date}</span>
+        </div>
+        <span class="site-request-fields">${this.escapeHtml(fields)}</span>
+      </div>
+    `;
   }
 };

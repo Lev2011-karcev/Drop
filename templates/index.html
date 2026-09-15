@@ -213,10 +213,7 @@
 
       <div class="dash-nav" id="dashNav">
         <h2>DROP Dashboard</h2>
-        <div>
-          <span id="dashEmail" class="dash-user">user@drop.local</span>
-          <button class="dash-btn" id="btnLogout">Logout</button>
-        </div>
+        <span id="dashEmail" class="dash-user">user@drop.local</span>
       </div>
 
       <div class="dash-hero" id="dashHero">
@@ -226,7 +223,6 @@
 
       <div class="dash-panels">
 
-        <!-- ИЗМЕНЕНИЕ ЗДЕСЬ: убрана обертка dash-card, добавлен класс requests-title -->
         <div class="dash-panel active" data-panel="requests">
           <h3 class="requests-title">Incoming Requests</h3>
           <div id="requestsList"><p class="empty">No pending requests</p></div>
@@ -288,12 +284,10 @@
         </div>
 
         <div class="dash-panel" data-panel="sites">
-          <div class="dash-card">
-            <h3>Your Sites</h3>
-            <p id="sitesCount">0 registered</p>
-            <div id="sitesList" style="margin-top:12px">
-              <p class="empty">No sites connected yet.</p>
-            </div>
+          <h3 class="requests-title">Your Sites</h3>
+          <p class="sites-count" id="sitesCount">0 registered</p>
+          <div id="sitesList" style="margin-top:12px">
+            <p class="empty">No sites connected yet.</p>
           </div>
         </div>
 
