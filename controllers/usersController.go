@@ -3,6 +3,7 @@ package controllers
 import (
 	"drop/initializers"
 	"drop/models"
+	"encoding/base64"
 	"net/http"
 	"os"
 	"time"
@@ -14,15 +15,13 @@ import (
 
 func SignUp(c *gin.Context) {
 	var body struct {
-		Email     string
-		Password  string
-		PublicKey []byte
+		Email     string `json:"email" binding:"required,email"`
+		Password  string `json:"password" binding:"required, min=6"`
+		PublicKey []byte `json:"publicKey" binding:"required"`
 		Role      models.Role_us
 	}
-	if c.Bind(&body) != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to read body",
-		})
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to read body: " + err.Error()})
 		return
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(body.Password), 10)
@@ -53,8 +52,8 @@ const (
 
 func Login(c *gin.Context) {
 	var body struct {
-		Email    string
-		Password string
+		Email    string `json:"email" binding:"required,email"`
+		Password string `json:"password" binding:"required, min=6"`
 	}
 	if c.Bind(&body) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -169,7 +168,7 @@ func LastMonthRequests(c *gin.Context) {
 		return
 	}
 	var UserSites []SRM
-	res = initializers.DB.Model(&models.Site{}).Select("psk, title").Where("userId = ?", userId).Scan(&UserSites).Error
+	res = initializers.DB.Model(&models.Site{}).Select("public_site_key, title").Where("user_id = ?", userId).Scan(&UserSites).Error
 	if res != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "failed to search site title",
@@ -179,7 +178,7 @@ func LastMonthRequests(c *gin.Context) {
 	var Requests []models.Request
 	for _, title := range UserSites {
 		var req models.Request
-		res = initializers.DB.Model(&models.Request{}).Where("site_title = ? AND sitePublicKey = ?", title.Title, title.PSK).First(&req).Error
+		res = initializers.DB.Model(&models.Request{}).Where("site_title = ? AND site_public_key = ?", title.Title, title.PSK).First(&req).Error
 		if res != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": "failed to search that site req",
@@ -205,15 +204,34 @@ func GetSites(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type"})
 		return
 	}
-	var Sites []string
-	err := initializers.DB.Model(&models.Site{}).Where("user_id = ?", user.ID).Pluck("title", &Sites).Error
+
+	var sites []models.Site
+	err := initializers.DB.Where("user_id = ?", user.ID).Find(&sites).Error
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Bad with db request",
-		})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch sites"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"sites": Sites,
-	})
+
+	type SiteResponse struct {
+		Title         string           `json:"title"`
+		PublicSiteKey string           `json:"publicSiteKey"`
+		Requests      []models.Request `json:"requests"`
+	}
+
+	var response []SiteResponse
+	for _, site := range sites {
+		var requests []models.Request
+		initializers.DB.Where("site_public_key = ?", site.PublicSiteKey).
+			Order("updated_at DESC").
+			Limit(10).
+			Find(&requests)
+
+		response = append(response, SiteResponse{
+			Title:         site.Title,
+			PublicSiteKey: base64.StdEncoding.EncodeToString(site.PublicSiteKey),
+			Requests:      requests,
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{"sites": response})
 }
