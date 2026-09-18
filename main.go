@@ -156,7 +156,8 @@ func main() {
 	)
 	authorized.GET("/profile", controllers.GetUserProfile)
 	authorized.POST("/profile/create", controllers.CreateUserProfile)
-	//authorized.POST("/profile/update", controllers.UpdateUserProfile) пока что нет
+	authorized.POST("/profile/update", controllers.UpdateUserProfile)
+	authorized.GET("/sites", controllers.GetSites)
 
 	if err := router.Run(); err != nil {
 		panic(err)
