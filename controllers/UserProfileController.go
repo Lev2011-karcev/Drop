@@ -74,3 +74,55 @@ func CreateUserProfile(c *gin.Context) {
 		})
 	}
 }
+
+func UpdateUserProfile(c *gin.Context) {
+	var profile models.UserProfile
+
+	if err := c.ShouldBindJSON(&profile); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Cant read data",
+		})
+		return
+	}
+
+	UserID, exists := c.Get("userId")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "UserID not found in context",
+		})
+		return
+	}
+
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "UserID is not of type uint",
+		})
+		return
+	}
+
+	var existingProfile models.UserProfile
+
+	if err := initializers.DB.
+		Where("user_id = ?", id).
+		First(&existingProfile).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "User profile not found",
+		})
+		return
+	}
+
+	profile.UserID = id
+	profile.ID = existingProfile.ID
+
+	if err := initializers.DB.Save(&profile).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update UserProfile",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "User profile updated",
+	})
+}
