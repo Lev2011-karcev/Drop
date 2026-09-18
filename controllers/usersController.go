@@ -193,3 +193,27 @@ func LastMonthRequests(c *gin.Context) {
 		"Requests": Requests,
 	})
 }
+
+func GetSites(c *gin.Context) {
+	rawUser, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found in context"})
+		return
+	}
+	user, ok := rawUser.(models.User)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type"})
+		return
+	}
+	var Sites []string
+	err := initializers.DB.Model(&models.Site{}).Where("user_id = ?", user.ID).Pluck("title", &Sites).Error
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Bad with db request",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"sites": Sites,
+	})
+}
