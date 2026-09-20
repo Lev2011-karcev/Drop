@@ -16,7 +16,7 @@ import (
 func SignUp(c *gin.Context) {
 	var body struct {
 		Email     string `json:"email" binding:"required,email"`
-		Password  string `json:"password" binding:"required, min=6"`
+		Password  string `json:"password" binding:"required,min=6"`
 		PublicKey []byte `json:"publicKey" binding:"required"`
 		Role      models.Role_us
 	}
@@ -53,11 +53,11 @@ const (
 func Login(c *gin.Context) {
 	var body struct {
 		Email    string `json:"email" binding:"required,email"`
-		Password string `json:"password" binding:"required, min=6"`
+		Password string `json:"password" binding:"required,min=6"`
 	}
-	if c.Bind(&body) != nil {
+	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to read body",
+			"error": "Failed to read body: " + err.Error(),
 		})
 		return
 	}
