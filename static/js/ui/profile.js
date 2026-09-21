@@ -118,7 +118,11 @@ const profileUI = {
           ok = true;
           break;
         } catch (err) {
-          if (!err.message.includes('404')) throw err;
+          
+          const msg = err.message.toLowerCase();
+          if (!msg.includes('404') && !msg.includes('not found')) {
+            throw err;
+          }
         }
       }
       if (!ok) throw new Error('Failed to save');

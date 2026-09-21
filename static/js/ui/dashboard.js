@@ -96,7 +96,7 @@ const dashboardUI = {
     const list = $('requestsList');
     if (!list) return;
     if (this.requests.length === 0) {
-      list.innerHTML = `<p class="empty" style="font-family:'Geist Mono',monospace; font-size:12px; color:#666; margin:8px 0;">${i18n.t('noPendingRequests')}</p>`;
+      list.innerHTML = `<p class="empty">${i18n.t('noPendingRequests')}</p>`;
       return;
     }
     list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
@@ -154,7 +154,7 @@ const dashboardUI = {
 
     const missingBanner = !hasAllData
       ? `<div class="req-missing-banner">
-           <span>⚠</span>
+           <span></span>
            <span>${i18n.t('missingBanner')} 
              <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">${i18n.t('fillProfile')}</button>
            </span>
@@ -259,6 +259,7 @@ const dashboardUI = {
       });
       toast(i18n.t('toastDataSent', { title: title }));
       this.removeRequest(id);
+      this.loadSites();
     } catch (err) {
       toast('✗ ' + err.message);
       btn.disabled = false;
@@ -326,12 +327,10 @@ const dashboardUI = {
     const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
     const stateLabel = req.state === 'fulfilled' ? i18n.t('fulfilled') : i18n.t('pendingState');
     
-    const date = new Date(req.updatedAt).toLocaleString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
+    const date = new Date(req.updatedAt).toLocaleDateString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
       day: '2-digit',
       month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+      year: 'numeric'
     });
     
     const fields = req.fields ? req.fields.join(', ') : '—';

@@ -24,12 +24,19 @@ const crypto = {
   },
   signMessage(message) {
     const keys = this.getStoredKeys();
-    if (!keys) return null;
+    if (!keys) {
+      console.error("[CRYPTO] ОШИБКА: Ключи не найдены в localStorage!");
+      return null;
+    }
 
     const sorted = {};
     Object.keys(message).sort().forEach(k => sorted[k] = message[k]);
+    
+    const jsonString = JSON.stringify(sorted);
+    console.log("[CRYPTO DEBUG] Точная строка для подписи:", jsonString);
+    console.log("[CRYPTO DEBUG] Используемый PublicKey:", keys.pkBase64);
 
-    const msgBytes = nacl.util.decodeUTF8(JSON.stringify(sorted));
+    const msgBytes = nacl.util.decodeUTF8(jsonString);
     const sig = nacl.sign.detached(msgBytes, keys.secretKey);
     return nacl.util.encodeBase64(sig);
   }

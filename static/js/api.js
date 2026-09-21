@@ -13,7 +13,10 @@ const apiClient = {
     }
     
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    
+  
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.error || 'Unknown error'}`);
+    
     return data;
   },
   get(endpoint) { return this.request('GET', endpoint); },

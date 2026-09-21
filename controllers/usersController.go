@@ -15,10 +15,10 @@ import (
 
 func SignUp(c *gin.Context) {
 	var body struct {
-		Email     string         `json:"email" binding:"required,email"`
-		Password  string         `json:"password" binding:"required,min=6"`
-		PublicKey []byte         `json:"publicKey" binding:"required"`
-		Role      models.Role_us `json:"role" binding:"required,oneof=user site"`
+		Email     string `json:"email" binding:"required,email"`
+		Password  string `json:"password" binding:"required,min=6"`
+		PublicKey []byte `json:"publicKey" binding:"required"`
+		Role      models.Role_us
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to read body: " + err.Error()})

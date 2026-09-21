@@ -4,15 +4,19 @@ const auth = {
   async signup(email, password) {
     const keys = crypto.generateKeys();
     await apiClient.post('/signup', {
-      Email: email,
-      Password: password,
-      PublicKey: keys.pkBase64,
-      Role: 'user'
+      email: email,              
+      password: password,        
+      publicKey: keys.pkBase64,  
+      role: 'user'               
     });
   },
 
   async login(email, password) {
-    const data = await apiClient.post('/login', { Email: email, Password: password });
+    const data = await apiClient.post('/login', { 
+      email: email,             
+      password: password         
+    });
+    
     auth.user = { email: data.email, role: data.role, pubKey: data.PubKey };
     
     if (data.PubKey) localStorage.setItem('drop_pk', data.PubKey);
