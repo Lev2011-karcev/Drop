@@ -6,7 +6,7 @@ import (
 	"drop/models"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
+	// "errors"
 	"net/http"
 
 	"github.com/centrifugal/centrifuge"
@@ -44,25 +44,22 @@ func RequestData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	var checkPovtorka models.Request
-
-	err := initializers.DB.
-		Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).
-		First(&checkPovtorka).Error
-
-	if err == nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Request is already pending",
-		})
-		return
-	}
-
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
-		return
-	}
+	// var checkPovtorka models.Request
+	// err := initializers.DB.
+	// 	Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).
+	// 	First(&checkPovtorka).Error
+	// if err == nil {
+	// 	c.JSON(http.StatusBadRequest, gin.H{
+	// 		"error": "Request is already pending",
+	// 	})
+	// 	return
+	// }
+	// if !errors.Is(err, gorm.ErrRecordNotFound) {
+	// 	c.JSON(http.StatusInternalServerError, gin.H{
+	// 		"error": err.Error(),
+	// 	})
+	// 	return
+	// }
 
 	reqModel := models.Request{
 		SitePublicKey: req.SitePublicKey,
@@ -191,12 +188,12 @@ func ProvideData(c *gin.Context, node *centrifuge.Node) {
 		return
 	}
 
-	if site.UserID != authUser.ID {
-		c.JSON(http.StatusForbidden, gin.H{
-			"error": "access denied",
-		})
-		return
-	}
+	//if site.UserID != authUser.ID {
+		//c.JSON(http.StatusForbidden, gin.H{
+			//"error": "access denied",
+		//})
+		//return
+	//}
 
 	var payloadMap map[string]any
 

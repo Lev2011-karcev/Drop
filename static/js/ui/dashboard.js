@@ -61,6 +61,7 @@ const dashboardUI = {
     }
     if (name === 'requests') {
       this.hideBadge();
+      this.renderRequests();
     }
     if (name === 'sites') {
       this.loadSites();
@@ -213,14 +214,20 @@ const dashboardUI = {
     const sitePublicKey = req.SitePublicKey || req.site_public_key || req.sitePublicKey;
     const title = req.Site_Title || req.site_title || 'Unknown';
 
+    await profileUI.load();
+
     const payload = {};
     let hasSelected = false;
 
     fields.forEach((f, i) => {
       const checkbox = $(`req-field-${id}-${i}`);
       if (checkbox && checkbox.checked) {
-        payload[f] = checkbox.dataset.value;
-        hasSelected = true;
+        const profileKey = this.mapFieldToProfileKey(f);
+        const value = profileUI.getValue(profileKey);
+        if (value) {
+          payload[f] = value;
+          hasSelected = true;
+        }
       }
     });
 

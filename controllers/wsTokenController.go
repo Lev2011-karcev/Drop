@@ -58,26 +58,16 @@ func GetWsToken(c *gin.Context) {
 		})
 
 	case "site":
-		var siteOwner models.SiteOwner
-
-		if err := initializers.DB.
-			Where("email = ?", user.Email).
-			First(&siteOwner).
-			Error; err != nil {
-			c.JSON(http.StatusForbidden, gin.H{
-				"error": "access denied",
-			})
-			return
-		}
-
 		var site models.Site
 
+		
 		if err := initializers.DB.
-			Where("user_id = ? AND title = ?", user.ID, siteOwner.Title).
+			Where("user_id = ?", user.ID).
+			Order("id DESC").
 			First(&site).
 			Error; err != nil {
 			c.JSON(http.StatusForbidden, gin.H{
-				"error": "access denied",
+				"error": "access denied: no site found for this user",
 			})
 			return
 		}

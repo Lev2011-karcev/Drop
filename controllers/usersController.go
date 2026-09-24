@@ -126,18 +126,34 @@ func GetPublicKey(c *gin.Context) {
 		})
 		return
 	}
-	var PubKey []byte
-	err := initializers.DB.Model(&models.User{}).
-		Where("email = ?", email).
-		Pluck("public_key", &PubKey).Error
+
+	
+	// var PubKey []byte
+	// err := initializers.DB.Model(&models.User{}).
+	// 	Where("email = ?", email).
+	// 	Pluck("public_key", &PubKey).Error
+	// if err != nil {
+	// 	c.JSON(http.StatusNotFound, gin.H{
+	// 		"error": "Not found public key for this Email",
+	// 	})
+	// }
+	// c.JSON(http.StatusOK, gin.H{
+	// 	"PublicKey": PubKey,
+	// })
+
+	var user models.User
+	err := initializers.DB.Select("public_key").Where("email = ?", email).First(&user).Error
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{
 			"error": "Not found public key for this Email",
 		})
+		return 
 	}
 
+	pubKeyBase64 := base64.StdEncoding.EncodeToString(user.PublicKey)
+
 	c.JSON(http.StatusOK, gin.H{
-		"PublicKey": PubKey,
+		"PublicKey": pubKeyBase64,
 	})
 }
 

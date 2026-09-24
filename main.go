@@ -113,6 +113,9 @@ func main() {
 		middleware.WsAuthMiddleware,
 		gin.WrapH(wsHandler),
 	)
+	router.GET("/site-demo", func(c *gin.Context) {
+       c.HTML(http.StatusOK, "site-demo.html", gin.H{})
+    })
 	router.LoadHTMLGlob("templates/*")
 
 	router.Static("/static", "./static")
