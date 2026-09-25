@@ -5,754 +5,707 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DROPSHOP</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-    background: #fff;
-    color: #000;
-  }
-  a { color: #0000cc; }
-  a:hover { text-decoration: underline; }
-
-  .lang-switch {
-    position: absolute;
-    top: 10px;
-    right: 20px;
-    font-size: 12px;
-  }
-  .lang-switch button {
-    background: none;
-    border: none;
-    color: #0000cc;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px 6px;
-    text-decoration: underline;
-  }
-  .lang-switch button:hover { color: #0000cc; }
-  .lang-switch .sep { color: #666; margin: 0 2px; }
-  .lang-switch button.active {
-    color: #000;
-    font-weight: bold;
-    text-decoration: none;
-    cursor: default;
-  }
-
-  #logo {
-    text-align: center;
-    margin-top: 88px;
-    margin-bottom: 18px;
-    font-family: "Times New Roman", serif;
-    font-size: 92px;
-    letter-spacing: -3px;
-    font-weight: normal;
-    color: #000;
-  }
-
-  .tagline {
-    text-align: center;
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 30px;
-  }
-
-  #searchform { text-align: center; }
-  #searchbox {
-    width: 540px;
-    height: 24px;
-    border: 1px solid #000;
-    padding: 1px 2px;
-    font-size: 13px;
-    font-family: Arial, sans-serif;
-  }
-  #searchbox:focus { outline: none; }
-  
-  /* Верхние кнопки оставлены без изменений */
-  .btn {
-    margin: 8px 4px 0 4px;
-    padding: 3px 10px;
-    font-size: 13px;
-    font-family: Arial, sans-serif;
-    background: #fff;
-    border: 1px solid #000;
-    cursor: pointer;
-    transition: all 0.15s;
-    text-align: center;
-    box-shadow: 3px 3px 0 #000;
-  }
-  .btn:hover { background: #f0f0f0; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
-  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
-  .btn:disabled { color: #999; cursor: not-allowed; background: #fff; border: 1px solid #ccc; box-shadow: 3px 3px 0 #ccc; transform: none; }
-
-  #patterns {
-    max-width: 540px;
-    margin: 20px auto 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 0 20px;
-  }
-
-  /* Стили кнопок паттернов, адаптированные под стиль навигационных кнопок (.dash-tab) */
-  .pattern-btn {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 10px;
-    min-height: 64px;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 14px;
-    color: #333;
-    text-shadow: 0 1px 0 #fff;
-    user-select: none;
-    cursor: pointer;
-    border: 1px solid #aaa;
-    border-bottom: 1px solid #888;
-    border-radius: 0;
-    background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
-    box-shadow: none;
-    transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
-    will-change: transform;
-  }
-  .pattern-btn:hover {
-    transform: translateY(-4px) scale(1.04);
-    z-index: 2;
-    filter: brightness(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
-    background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
-  }
-  .pattern-btn:active {
-    transform: translateY(0) scale(1);
-  }
-  .pattern-btn.selected,
-  .pattern-btn.selected:hover {
-    transform: none;
-    filter: none;
-    background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
-    color: #fff;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
-    border: 1px solid #222;
-  }
-  .pattern-btn .title {
-    font-size: 14px;
-    display: block;
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
-  .pattern-btn .desc {
-    font-size: 11px;
-    display: block;
-    line-height: 1.3;
-    opacity: 0.85;
-    white-space: normal;
-    text-align: center;
-  }
-  .pattern-btn.selected .desc {
-    opacity: 1;
-  }
-
-  #advlinks {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 11px;
-  }
-  #advlinks a { color: #000; text-decoration: underline; display: inline-block; padding: 0 4px; }
-
-  #footer {
-    text-align: center;
-    margin-top: 150px;
-    font-size: 13px;
-    color: #666;
-  }
-  #footer a { color: #444; text-decoration: underline; }
-  #footer .copy { margin-top: 12px; font-size: 12px; color: #666; }
-
-  #status {
-    text-align: center;
-    margin-top: 20px;
-    font-size: 12px;
-    color: #666;
-    min-height: 16px;
-  }
-  .status-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: #000;
-    margin-right: 6px;
-    vertical-align: middle;
-    image-rendering: pixelated;
-  }
-
-  #results {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 0 20px;
-  }
-  .result-item {
-    margin-bottom: 20px;
-    animation: slideIn 0.4s ease-out;
-  }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .result-json {
-    background: #f5f5f5;
-    border: 1px solid #000;
-    padding: 15px;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    margin-top: 8px;
-    white-space: pre-wrap;
-    word-break: break-all;
-    animation: fadeIn 0.5s;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  #log {
-    max-width: 600px;
-    margin: 20px auto;
-    padding: 10px;
-    background: #f9f9f9;
-    border: 1px solid #000;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    max-height: 150px;
-    overflow-y: auto;
-  }
-  .log-entry { margin: 2px 0; }
-  .log-entry.ok { color: #009000; }
-  .log-entry.err { color: #c61800; }
-  .log-entry.info { color: #1a73e8; }
-
-  #authRequired {
-    text-align: center;
-    margin-top: 100px;
-    animation: fadeIn 0.5s;
-  }
-  #authRequired h2 {
-    font-size: 24px;
-    margin-bottom: 20px;
-    font-weight: normal;
-  }
-  #authRequired p {
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 30px;
-    line-height: 1.5;
-  }
-
-  .hidden { display: none !important; }
-
-  .no-results {
-    font-size: 14px;
-    color: #000;
-    margin: 30px 0;
-    text-align: center;
-  }
-  .no-results b {
-    font-weight: bold;
-  }
-
-  #mainInterface {
-    animation: fadeIn 0.6s;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: Arial, sans-serif;
+font-size: 13px;
+background: #fff;
+color: #000;
+}
+a { color: #0000cc; }
+a:hover { text-decoration: underline; }
+.lang-switch {
+position: absolute;
+top: 10px;
+right: 20px;
+font-size: 12px;
+}
+.lang-switch button {
+background: none;
+border: none;
+color: #0000cc;
+font-family: Arial, sans-serif;
+font-size: 12px;
+cursor: pointer;
+padding: 2px 6px;
+text-decoration: underline;
+}
+.lang-switch button:hover { color: #0000cc; }
+.lang-switch .sep { color: #666; margin: 0 2px; }
+.lang-switch button.active {
+color: #000;
+font-weight: bold;
+text-decoration: none;
+cursor: default;
+}
+#logo {
+text-align: center;
+margin-top: 88px;
+margin-bottom: 18px;
+font-family: "Times New Roman", serif;
+font-size: 92px;
+letter-spacing: -3px;
+font-weight: normal;
+color: #000;
+}
+.tagline {
+text-align: center;
+font-size: 14px;
+color: #555;
+margin-bottom: 30px;
+}
+#searchform { text-align: center; }
+#searchbox {
+width: 540px;
+height: 24px;
+border: 1px solid #000;
+padding: 1px 2px;
+font-size: 13px;
+font-family: Arial, sans-serif;
+}
+#searchbox:focus { outline: none; }
+.btn {
+margin: 8px 4px 0 4px;
+padding: 3px 10px;
+font-size: 13px;
+font-family: Arial, sans-serif;
+background: #fff;
+border: 1px solid #000;
+cursor: pointer;
+transition: all 0.15s;
+text-align: center;
+box-shadow: 3px 3px 0 #000;
+}
+.btn:hover { background: #f0f0f0; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+.btn:disabled { color: #999; cursor: not-allowed; background: #fff; border: 1px solid #ccc; box-shadow: 3px 3px 0 #ccc; transform: none; }
+#patterns {
+max-width: 540px;
+margin: 20px auto 0;
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+padding: 0 20px;
+}
+.pattern-btn {
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 12px 10px;
+min-height: 64px;
+font-family: Georgia, 'Times New Roman', serif;
+font-size: 14px;
+color: #333;
+text-shadow: 0 1px 0 #fff;
+user-select: none;
+cursor: pointer;
+border: 1px solid #aaa;
+border-bottom: 1px solid #888;
+border-radius: 0;
+background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
+box-shadow: none;
+transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
+will-change: transform;
+}
+.pattern-btn:hover {
+transform: translateY(-4px) scale(1.04);
+z-index: 2;
+filter: brightness(1.05);
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
+}
+.pattern-btn:active {
+transform: translateY(0) scale(1);
+}
+.pattern-btn.selected,
+.pattern-btn.selected:hover {
+transform: none;
+filter: none;
+background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
+color: #fff;
+text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+border: 1px solid #222;
+}
+.pattern-btn .title {
+font-size: 14px;
+display: block;
+margin-bottom: 4px;
+white-space: nowrap;
+}
+.pattern-btn .desc {
+font-size: 11px;
+display: block;
+line-height: 1.3;
+opacity: 0.85;
+white-space: normal;
+text-align: center;
+}
+.pattern-btn.selected .desc {
+opacity: 1;
+}
+#advlinks {
+text-align: center;
+margin-top: 10px;
+font-size: 11px;
+}
+#advlinks a { color: #000; text-decoration: underline; display: inline-block; padding: 0 4px; }
+#footer {
+text-align: center;
+margin-top: 150px;
+font-size: 13px;
+color: #666;
+}
+#footer a { color: #444; text-decoration: underline; }
+#footer .copy { margin-top: 12px; font-size: 12px; color: #666; }
+#status {
+text-align: center;
+margin-top: 20px;
+font-size: 12px;
+color: #666;
+min-height: 16px;
+}
+.status-dot {
+display: inline-block;
+width: 8px;
+height: 8px;
+background: #000;
+margin-right: 6px;
+vertical-align: middle;
+image-rendering: pixelated;
+}
+#results {
+max-width: 600px;
+margin: 30px auto;
+padding: 0 20px;
+}
+.result-item {
+margin-bottom: 20px;
+animation: slideIn 0.4s ease-out;
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.result-json {
+background: #f5f5f5;
+border: 1px solid #000;
+padding: 15px;
+font-family: 'Courier New', monospace;
+font-size: 13px;
+margin-top: 8px;
+white-space: pre-wrap;
+word-break: break-all;
+animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+#log {
+max-width: 600px;
+margin: 20px auto;
+padding: 10px;
+background: #f9f9f9;
+border: 1px solid #000;
+font-family: 'Courier New', monospace;
+font-size: 11px;
+max-height: 150px;
+overflow-y: auto;
+}
+.log-entry { margin: 2px 0; }
+.log-entry.ok { color: #009000; }
+.log-entry.err { color: #c61800; }
+.log-entry.info { color: #1a73e8; }
+#authRequired {
+text-align: center;
+margin-top: 100px;
+animation: fadeIn 0.5s;
+}
+#authRequired h2 {
+font-size: 24px;
+margin-bottom: 20px;
+font-weight: normal;
+}
+#authRequired p {
+font-size: 14px;
+color: #555;
+margin-bottom: 30px;
+line-height: 1.5;
+}
+.hidden { display: none !important; }
+.no-results {
+font-size: 14px;
+color: #000;
+margin: 30px 0;
+text-align: center;
+}
+.no-results b {
+font-weight: bold;
+}
+#mainInterface {
+animation: fadeIn 0.6s;
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
 </style>
 </head>
 <body>
-
 <div class="lang-switch">
-  <button id="langRu" class="active" onclick="setLang('ru')">RU</button>
-  <span class="sep">|</span>
-  <button id="langEn" onclick="setLang('en')">EN</button>
+<button id="langRu" class="active" onclick="setLang('ru')">RU</button>
+<span class="sep">|</span>
+<button id="langEn" onclick="setLang('en')">EN</button>
 </div>
-
 <div id="authRequired" class="hidden">
-  <div id="logo">DROPSHOP</div>
-  <h2 data-i18n="authTitle">Войдите в DROP</h2>
-  <p data-i18n-html="authDesc">Чтобы протестировать интеграцию, нужно быть авторизованным пользователем DROP.<br>Откройте <a href="/">DROP</a> в новой вкладке, войдите или зарегистрируйтесь, затем вернитесь сюда.</p>
-  <a href="/" class="btn" style="text-decoration:none;display:inline-block;" data-i18n="authBtn">Открыть DROP →</a>
+<div id="logo">DROPSHOP</div>
+<h2 data-i18n="authTitle">Войдите в DROP</h2>
+<p data-i18n-html="authDesc">Чтобы протестировать интеграцию, нужно быть авторизованным пользователем DROP.<br>Откройте <a href="/">DROP</a> в новой вкладке, войдите или зарегистрируйтесь, затем вернитесь сюда.</p>
+<a href="/" class="btn" style="text-decoration:none;display:inline-block;" data-i18n="authBtn">Открыть DROP →</a>
 </div>
-
 <div id="mainInterface" class="hidden">
-  <div id="logo">DROPSHOP</div>
-  <div class="tagline" data-i18n-html="tagline">Безопасный обмен данными через <a href="/" target="_blank">DROP</a></div>
-
-  <form id="searchform" onsubmit="return false;">
-    <input id="searchbox" type="text" placeholder="Выберите паттерн данных ниже..." readonly><br>
-    <input class="btn" type="button" id="requestBtn" value="Запросить данные" disabled>
-    <input class="btn" type="button" value="Очистить" onclick="resetResults()" data-i18n="clearBtn">
-  </form>
-
-  <div id="patterns">
-    <div class="pattern-btn" data-pattern="receipt" onclick="selectPattern(this)">
-      <span class="title">Чек</span>
-      <span class="desc">email, имя — для отправки чека</span>
-    </div>
-    <div class="pattern-btn" data-pattern="delivery" onclick="selectPattern(this)">
-      <span class="title">Доставка</span>
-      <span class="desc">имя, адрес, город — для доставки</span>
-    </div>
-    <div class="pattern-btn" data-pattern="contact" onclick="selectPattern(this)">
-      <span class="title">Контакт</span>
-      <span class="desc">email, телефон — для связи</span>
-    </div>
-    <div class="pattern-btn" data-pattern="full" onclick="selectPattern(this)">
-      <span class="title">Полный профиль</span>
-      <span class="desc">все поля — полный профиль</span>
-    </div>
-  </div>
-
-  <div id="status">
-    <span class="status-dot" id="wsDot"></span>
-    <span id="wsStatus" data-i18n="statusInit">Инициализация...</span>
-  </div>
-
-  <div id="results"></div>
-  <div id="log" class="hidden"></div>
-
-  <div id="advlinks">
-    <a href="#" onclick="toggleLog(); return false;" data-i18n="showLog">Показать журнал событий</a>
-  </div>
-
-  <div id="footer">
-    <a href="#">Advertising Programs</a> - <a href="#">Business Solutions</a> - <a href="#">About DROP</a>
-    <div class="copy">&copy;2009 - <a href="#">Privacy</a></div>
-  </div>
+<div id="logo">DROPSHOP</div>
+<div class="tagline" data-i18n-html="tagline">Безопасный обмен данными через <a href="/" target="_blank">DROP</a></div>
+<form id="searchform" onsubmit="return false;">
+<input id="searchbox" type="text" placeholder="Выберите паттерн данных ниже..." readonly><br>
+<input class="btn" type="button" id="requestBtn" value="Запросить данные" disabled>
+<input class="btn" type="button" value="Очистить" onclick="resetResults()" data-i18n="clearBtn">
+</form>
+<div id="patterns">
+<div class="pattern-btn" data-pattern="receipt" onclick="selectPattern(this)">
+<span class="title">Чек</span>
+<span class="desc">email, имя — для отправки чека</span>
 </div>
-
+<div class="pattern-btn" data-pattern="delivery" onclick="selectPattern(this)">
+<span class="title">Доставка</span>
+<span class="desc">имя, адрес, город — для доставки</span>
+</div>
+<div class="pattern-btn" data-pattern="contact" onclick="selectPattern(this)">
+<span class="title">Контакт</span>
+<span class="desc">email, телефон — для связи</span>
+</div>
+<div class="pattern-btn" data-pattern="full" onclick="selectPattern(this)">
+<span class="title">Полный профиль</span>
+<span class="desc">все поля — полный профиль</span>
+</div>
+</div>
+<div id="status">
+<span class="status-dot" id="wsDot"></span>
+<span id="wsStatus" data-i18n="statusInit">Инициализация...</span>
+</div>
+<div id="results"></div>
+<div id="log" class="hidden"></div>
+<div id="advlinks">
+<a href="#" onclick="toggleLog(); return false;" data-i18n="showLog">Показать журнал событий</a>
+</div>
+<div id="footer">
+<a href="#">Advertising Programs</a> - <a href="#">Business Solutions</a> - <a href="#">About DROP</a>
+<div class="copy">&copy;2009 - <a href="#">Privacy</a></div>
+</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/centrifuge@5.0.0/dist/centrifuge.min.js"></script>
 <script>
 const i18n = {
-  lang: localStorage.getItem('dropshop_lang') || 'ru',
-  dict: {
-    ru: {
-      authTitle: 'Войдите в DROP',
-      authDesc: 'Чтобы протестировать интеграцию, нужно быть авторизованным пользователем DROP.<br>Откройте <a href="/">DROP</a> в новой вкладке, войдите или зарегистрируйтесь, затем вернитесь сюда.',
-      authBtn: 'Открыть DROP →',
-      tagline: 'Безопасный обмен данными через <a href="/" target="_blank">DROP</a>',
-      searchPlaceholder: 'Выберите паттерн данных ниже...',
-      requestBtn: 'Запросить данные',
-      requestBtnSending: 'Отправка...',
-      clearBtn: 'Очистить',
-      statusInit: 'Инициализация...',
-      statusOnline: 'Online',
-      statusWaiting: 'Ожидание ответа пользователя...',
-      statusTokenErr: 'Ошибка токена',
-      showLog: 'Показать журнал событий',
-      hideLog: 'Скрыть журнал событий',
-      noResults: 'По запросу <b>"DROPSHOP → DROP"</b> ничего не найдено.<br><br><span style="color:#555;font-size:13px;">• Убедитесь, что все слова написаны правильно.<br>• Нажмите кнопку "Запросить данные" выше, чтобы отправить запрос пользователю DROP.<br>• Попробуйте другие поля.</span>',
-      noResultsClear: 'По запросу <b>"DROPSHOP → DROP"</b> ничего не найдено.<br><br><span style="color:#555;font-size:13px;">Нажмите кнопку "Запросить данные" выше, чтобы отправить запрос.</span>',
-      waitingUser: 'Ожидание ответа от пользователя <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">Перейдите во вкладку DROP и ответьте на запрос.</span>',
-      selectPattern: 'Выберите паттерн',
-      selectField: 'Выберите хотя бы одно поле',
-      logSession: 'Проверка сессии...',
-      logSessionOk: 'OK: {email}',
-      logSessionErr: 'Ошибка сессии',
-      logSiteFind: 'Поиск/регистрация сайта...',
-      logSiteFound: 'Сайт найден в БД',
-      logSiteCreate: 'Создаем новый сайт...',
-      logSiteOk: 'Сайт успешно зарегистрирован',
-      logSiteErr: 'Ошибка сайта: {msg}',
-      logToken: 'Запрос WS токена...',
-      logTokenOk: 'Токен получен',
-      logTokenErr: 'Ошибка токена: {msg}',
-      logWs: 'Инициализация Centrifuge...',
-      logWsConn: 'WS: Connected!',
-      logWsDisc: 'WS disconnected: {msg}',
-      logWsErr: 'WS error: {msg}',
-      logSub: 'Подписка на канал...',
-      logSubOk: 'Sub: subscribed!',
-      logSubConfirm: 'WS: Соединение подтверждено через успешную подписку',
-      logSubErr: 'Sub error: {msg}',
-      logWait: 'Ожидаем ответа сервера...',
-      logData: 'Получены данные!',
-      logReqSent: 'Запрос отправлен. Паттерн: {pat}',
-      logReqErr: 'Ошибка: {msg}',
-      logVerifyOk: '✓ Подпись успешно верифицирована!',
-      logVerifyFail: '✗ Подпись не прошла верификацию',
-      logVerifyErr: 'Ошибка верификации: {msg}',
-      logCrit: 'Критическая ошибка: {msg}',
-    },
-    en: {
-      authTitle: 'Sign in to DROP',
-      authDesc: 'To test the integration, you need to be logged in to DROP.<br>Open <a href="/">DROP</a> in a new tab, sign in or create an account, then come back here.',
-      authBtn: 'Open DROP →',
-      tagline: 'Secure data exchange via <a href="/" target="_blank">DROP</a>',
-      searchPlaceholder: 'Select a data pattern below...',
-      requestBtn: 'Request Data',
-      requestBtnSending: 'Sending...',
-      clearBtn: 'Clear',
-      statusInit: 'Initializing...',
-      statusOnline: 'Online',
-      statusWaiting: 'Waiting for user response...',
-      statusTokenErr: 'Token error',
-      showLog: 'Show event log',
-      hideLog: 'Hide event log',
-      noResults: 'No results found for <b>"DROPSHOP → DROP"</b>.<br><br><span style="color:#555;font-size:13px;">• Make sure all words are spelled correctly.<br>• Click "Request Data" above to send a request to the DROP user.<br>• Try different fields.</span>',
-      noResultsClear: 'No results found for <b>"DROPSHOP → DROP"</b>.<br><br><span style="color:#555;font-size:13px;">Click "Request Data" above to send a request.</span>',
-      waitingUser: 'Waiting for response from user <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">Switch to the DROP tab and answer the request.</span>',
-      selectPattern: 'Please select a pattern',
-      selectField: 'Select at least one field',
-      logSession: 'Checking session...',
-      logSessionOk: 'OK: {email}',
-      logSessionErr: 'Session error',
-      logSiteFind: 'Finding/registering site...',
-      logSiteFound: 'Site found in DB',
-      logSiteCreate: 'Creating new site...',
-      logSiteOk: 'Site registered',
-      logSiteErr: 'Site error: {msg}',
-      logToken: 'Requesting WS token...',
-      logTokenOk: 'Token received',
-      logTokenErr: 'Token error: {msg}',
-      logWs: 'Initializing Centrifuge...',
-      logWsConn: 'WS: Connected!',
-      logWsDisc: 'WS disconnected: {msg}',
-      logWsErr: 'WS error: {msg}',
-      logSub: 'Subscribing to channel...',
-      logSubOk: 'Sub: subscribed!',
-      logSubConfirm: 'WS: Connection confirmed via subscription',
-      logSubErr: 'Sub error: {msg}',
-      logWait: 'Waiting for server response...',
-      logData: 'Data received!',
-      logReqSent: 'Request sent. Pattern: {pat}',
-      logReqErr: 'Error: {msg}',
-      logVerifyOk: '✓ Signature verified!',
-      logVerifyFail: '✗ Signature verification failed',
-      logVerifyErr: 'Verification error: {msg}',
-      logCrit: 'Critical error: {msg}',
-    }
-  },
-  t(key, params = {}) {
-    let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
-    for (const [k, v] of Object.entries(params)) {
-      s = s.replaceAll(`{${k}}`, String(v));
-    }
-    return s;
-  },
-  apply() {
-    document.querySelectorAll('[data-i18n], [data-i18n-html]').forEach(el => {
-      const key = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html');
-      if (!key) return;
-      if (el.tagName === 'INPUT' && el.type !== 'button') {
-        // skip
-      } else if (el.tagName === 'A' || el.dataset.i18nHtml) {
-        el.innerHTML = this.t(key);
-      } else {
-        el.textContent = this.t(key);
-      }
-    });
-    const searchbox = document.getElementById('searchbox');
-    if (searchbox) searchbox.placeholder = this.t('searchPlaceholder');
-    const reqBtn = document.getElementById('requestBtn');
-    if (reqBtn && !reqBtn.disabled) reqBtn.value = this.t('requestBtn');
-    const langRu = document.getElementById('langRu');
-    const langEn = document.getElementById('langEn');
-    if (langRu) langRu.classList.toggle('active', this.lang === 'ru');
-    if (langEn) langEn.classList.toggle('active', this.lang === 'en');
-    document.documentElement.lang = this.lang;
-  }
+lang: localStorage.getItem('dropshop_lang') || 'ru',
+dict: {
+ru: {
+authTitle: 'Войдите в DROP',
+authDesc: 'Чтобы протестировать интеграцию, нужно быть авторизованным пользователем DROP.<br>Откройте <a href="/">DROP</a> в новой вкладке, войдите или зарегистрируйтесь, затем вернитесь сюда.',
+authBtn: 'Открыть DROP →',
+tagline: 'Безопасный обмен данными через <a href="/" target="_blank">DROP</a>',
+searchPlaceholder: 'Выберите паттерн данных ниже...',
+requestBtn: 'Запросить данные',
+requestBtnSending: 'Отправка...',
+clearBtn: 'Очистить',
+statusInit: 'Инициализация...',
+statusOnline: 'Online',
+statusWaiting: 'Ожидание ответа пользователя...',
+statusTokenErr: 'Ошибка токена',
+showLog: 'Показать журнал событий',
+hideLog: 'Скрыть журнал событий',
+noResults: 'По запросу <b>"DROPSHOP → DROP"</b> ничего не найдено.<br><br><span style="color:#555;font-size:13px;">• Убедитесь, что все слова написаны правильно.<br>• Нажмите кнопку "Запросить данные" выше, чтобы отправить запрос пользователю DROP.<br>• Попробуйте другие поля.</span>',
+noResultsClear: 'По запросу <b>"DROPSHOP → DROP"</b> ничего не найдено.<br><br><span style="color:#555;font-size:13px;">Нажмите кнопку "Запросить данные" выше, чтобы отправить запрос.</span>',
+waitingUser: 'Ожидание ответа от пользователя <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">Перейдите во вкладку DROP и ответьте на запрос.</span>',
+selectPattern: 'Выберите паттерн',
+selectField: 'Выберите хотя бы одно поле',
+logSession: 'Проверка сессии...',
+logSessionOk: 'OK: {email}',
+logSessionErr: 'Ошибка сессии',
+logSiteFind: 'Поиск/регистрация сайта...',
+logSiteFound: 'Сайт найден в БД',
+logSiteCreate: 'Создаем новый сайт...',
+logSiteOk: 'Сайт успешно зарегистрирован',
+logSiteErr: 'Ошибка сайта: {msg}',
+logToken: 'Запрос WS токена...',
+logTokenOk: 'Токен получен',
+logTokenErr: 'Ошибка токена: {msg}',
+logWs: 'Инициализация Centrifuge...',
+logWsConn: 'WS: Connected!',
+logWsDisc: 'WS disconnected: {msg}',
+logWsErr: 'WS error: {msg}',
+logSub: 'Подписка на канал...',
+logSubOk: 'Sub: subscribed!',
+logSubConfirm: 'WS: Соединение подтверждено через успешную подписку',
+logSubErr: 'Sub error: {msg}',
+logWait: 'Ожидаем ответа сервера...',
+logData: 'Получены данные!',
+logReqSent: 'Запрос отправлен. Паттерн: {pat}',
+logReqErr: 'Ошибка: {msg}',
+logVerifyOk: '✓ Подпись успешно верифицирована!',
+logVerifyFail: '✗ Подпись не прошла верификацию',
+logVerifyErr: 'Ошибка верификации: {msg}',
+logCrit: 'Критическая ошибка: {msg}',
+},
+en: {
+authTitle: 'Sign in to DROP',
+authDesc: 'To test the integration, you need to be logged in to DROP.<br>Open <a href="/">DROP</a> in a new tab, sign in or create an account, then come back here.',
+authBtn: 'Open DROP →',
+tagline: 'Secure data exchange via <a href="/" target="_blank">DROP</a>',
+searchPlaceholder: 'Select a data pattern below...',
+requestBtn: 'Request Data',
+requestBtnSending: 'Sending...',
+clearBtn: 'Clear',
+statusInit: 'Initializing...',
+statusOnline: 'Online',
+statusWaiting: 'Waiting for user response...',
+statusTokenErr: 'Token error',
+showLog: 'Show event log',
+hideLog: 'Hide event log',
+noResults: 'No results found for <b>"DROPSHOP → DROP"</b>.<br><br><span style="color:#555;font-size:13px;">• Make sure all words are spelled correctly.<br>• Click "Request Data" above to send a request to the DROP user.<br>• Try different fields.</span>',
+noResultsClear: 'No results found for <b>"DROPSHOP → DROP"</b>.<br><br><span style="color:#555;font-size:13px;">Click "Request Data" above to send a request.</span>',
+waitingUser: 'Waiting for response from user <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">Switch to the DROP tab and answer the request.</span>',
+selectPattern: 'Please select a pattern',
+selectField: 'Select at least one field',
+logSession: 'Checking session...',
+logSessionOk: 'OK: {email}',
+logSessionErr: 'Session error',
+logSiteFind: 'Finding/registering site...',
+logSiteFound: 'Site found in DB',
+logSiteCreate: 'Creating new site...',
+logSiteOk: 'Site registered',
+logSiteErr: 'Site error: {msg}',
+logToken: 'Requesting WS token...',
+logTokenOk: 'Token received',
+logTokenErr: 'Token error: {msg}',
+logWs: 'Initializing Centrifuge...',
+logWsConn: 'WS: Connected!',
+logWsDisc: 'WS disconnected: {msg}',
+logWsErr: 'WS error: {msg}',
+logSub: 'Subscribing to channel...',
+logSubOk: 'Sub: subscribed!',
+logSubConfirm: 'WS: Connection confirmed via subscription',
+logSubErr: 'Sub error: {msg}',
+logWait: 'Waiting for server response...',
+logData: 'Data received!',
+logReqSent: 'Request sent. Pattern: {pat}',
+logReqErr: 'Error: {msg}',
+logVerifyOk: '✓ Signature verified!',
+logVerifyFail: '✗ Signature verification failed',
+logVerifyErr: 'Verification error: {msg}',
+logCrit: 'Critical error: {msg}',
+}
+},
+t(key, params = {}) {
+let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
+for (const [k, v] of Object.entries(params)) {
+s = s.replaceAll(`{${k}}`, String(v));
+}
+return s;
+},
+apply() {
+document.querySelectorAll('[data-i18n], [data-i18n-html]').forEach(el => {
+const key = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html');
+if (!key) return;
+if (el.tagName === 'INPUT' && el.type !== 'button') {
+// skip
+} else if (el.tagName === 'A' || el.dataset.i18nHtml) {
+el.innerHTML = this.t(key);
+} else {
+el.textContent = this.t(key);
+}
+});
+const searchbox = document.getElementById('searchbox');
+if (searchbox) searchbox.placeholder = this.t('searchPlaceholder');
+const reqBtn = document.getElementById('requestBtn');
+if (reqBtn && !reqBtn.disabled) reqBtn.value = this.t('requestBtn');
+const langRu = document.getElementById('langRu');
+const langEn = document.getElementById('langEn');
+if (langRu) langRu.classList.toggle('active', this.lang === 'ru');
+if (langEn) langEn.classList.toggle('active', this.lang === 'en');
+document.documentElement.lang = this.lang;
+}
 };
-
 function setLang(lang) {
-  i18n.lang = lang;
-  localStorage.setItem('dropshop_lang', lang);
-  i18n.apply();
-  if (typeof selectedPattern !== 'undefined' && selectedPattern) {
-    const btn = document.querySelector(`.pattern-btn[data-pattern="${selectedPattern}"]`);
-    if (btn) selectPattern(btn);
-  }
+i18n.lang = lang;
+localStorage.setItem('dropshop_lang', lang);
+i18n.apply();
+if (typeof selectedPattern !== 'undefined' && selectedPattern) {
+const btn = document.querySelector(`.pattern-btn[data-pattern="${selectedPattern}"]`);
+if (btn) selectPattern(btn);
 }
-
+}
 const log = (msg, type = '') => {
-    const box = document.getElementById('log');
-    if (!box) return;
-    const time = new Date().toLocaleTimeString();
-    box.innerHTML += `<div class="log-entry ${type}">[${time}] ${msg}</div>`;
-    box.scrollTop = box.scrollHeight;
+const box = document.getElementById('log');
+if (!box) return;
+const time = new Date().toLocaleTimeString();
+box.innerHTML += `<div class="log-entry ${type}">[${time}] ${msg}</div>`;
+box.scrollTop = box.scrollHeight;
 };
-
 const setState = (state, text) => {
-    const dot = document.getElementById('wsDot');
-    const status = document.getElementById('wsStatus');
-    if (dot) dot.className = 'status-dot ' + state;
-    if (status) status.textContent = text;
+const dot = document.getElementById('wsDot');
+const status = document.getElementById('wsStatus');
+if (dot) dot.className = 'status-dot ' + state;
+if (status) status.textContent = text;
 };
-
 function toggleLog() {
-    const box = document.getElementById('log');
-    const link = document.querySelector('#advlinks a');
-    if (box.classList.contains('hidden')) {
-        box.classList.remove('hidden');
-        if (link) link.textContent = i18n.t('hideLog');
-    } else {
-        box.classList.add('hidden');
-        if (link) link.textContent = i18n.t('showLog');
-    }
+const box = document.getElementById('log');
+const link = document.querySelector('#advlinks a');
+if (box.classList.contains('hidden')) {
+box.classList.remove('hidden');
+if (link) link.textContent = i18n.t('hideLog');
+} else {
+box.classList.add('hidden');
+if (link) link.textContent = i18n.t('showLog');
 }
-
+}
 function resetResults() {
-    const resDiv = document.getElementById('results');
-    if (resDiv) resDiv.innerHTML = `<div class="no-results">${i18n.t('noResultsClear')}</div>`;
-    document.querySelectorAll('.pattern-btn').forEach(btn => btn.classList.remove('selected'));
-    const searchbox = document.getElementById('searchbox');
-    if (searchbox) searchbox.value = '';
-    selectedPattern = null;
+const resDiv = document.getElementById('results');
+if (resDiv) resDiv.innerHTML = `<div class="no-results">${i18n.t('noResultsClear')}</div>`;
+document.querySelectorAll('.pattern-btn').forEach(btn => btn.classList.remove('selected'));
+const searchbox = document.getElementById('searchbox');
+if (searchbox) searchbox.value = '';
+selectedPattern = null;
 }
-
 let sitePubKeyB64 = null;
 let wsClient = null;
 let currentUser = null;
 let SITE_NAME = 'DROPSHOP';
 let selectedPattern = null;
-
 const patterns = {
-    receipt: ['email', 'firstName'],
-    delivery: ['firstName', 'address', 'city'],
-    contact: ['email', 'phone'],
-    full: ['email', 'firstName', 'phone', 'address', 'city']
+receipt: ['email', 'firstName'],
+delivery: ['firstName', 'address', 'city'],
+contact: ['email', 'phone'],
+full: ['email', 'firstName', 'phone', 'address', 'city']
 };
-
 function selectPattern(btn) {
-    document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    selectedPattern = btn.dataset.pattern;
-    const searchbox = document.getElementById('searchbox');
-    if (searchbox) searchbox.value = btn.querySelector('.title').textContent;
+document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+selectedPattern = btn.dataset.pattern;
+const searchbox = document.getElementById('searchbox');
+if (searchbox) searchbox.value = btn.querySelector('.title').textContent;
 }
-
 function enableUI() {
-    setState('online', i18n.t('statusOnline'));
-    const btn = document.getElementById('requestBtn');
-    if (btn && btn.disabled) {
-        btn.disabled = false;
-        btn.value = i18n.t('requestBtn');
-    }
+setState('online', i18n.t('statusOnline'));
+const btn = document.getElementById('requestBtn');
+if (btn && btn.disabled) {
+btn.disabled = false;
+btn.value = i18n.t('requestBtn');
 }
-
+}
 async function init() {
-    log(i18n.t('logSession'), 'info');
-    try {
-        const res = await fetch('/validate', { credentials: 'include' });
-        if (!res.ok) throw new Error('not authenticated');
-        currentUser = await res.json();
-        log(i18n.t('logSessionOk', { email: currentUser.email }), 'ok');
-        SITE_NAME = 'DROPSHOP_User' + currentUser.id;
-    } catch (e) {
-        log(i18n.t('logSessionErr'), 'err');
-        document.getElementById('authRequired').classList.remove('hidden');
-        document.getElementById('mainInterface').classList.add('hidden');
-        return;
-    }
-
-    document.getElementById('authRequired').classList.add('hidden');
-    document.getElementById('mainInterface').classList.remove('hidden');
-
-    log(i18n.t('logSiteFind'), 'info');
-    try {
-        const sitesRes = await fetch('/api/sites', { credentials: 'include' });
-        const sitesData = await sitesRes.json();
-        const existing = (sitesData.sites || []).find(s => s.title === SITE_NAME);
-
-        if (existing) {
-            sitePubKeyB64 = existing.publicSiteKey;
-            log(i18n.t('logSiteFound'), 'ok');
-        } else {
-            log(i18n.t('logSiteCreate'), 'info');
-            const kp = nacl.sign.keyPair();
-            sitePubKeyB64 = nacl.util.encodeBase64(kp.publicKey);
-            const regRes = await fetch('/api/newSiteConnection', {
-                method: 'POST', credentials: 'include',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ Title: SITE_NAME, PublicSiteKey: Array.from(kp.publicKey) })
-            });
-            if (!regRes.ok) throw new Error('failed to register site');
-            log(i18n.t('logSiteOk'), 'ok');
-        }
-    } catch (e) {
-        log(i18n.t('logSiteErr', { msg: e.message }), 'err');
-        return;
-    }
-
-    log(i18n.t('logToken'), 'info');
-    let wsToken;
-    try {
-        const tokRes = await fetch('/api/ws-token', {
-            method: 'POST', credentials: 'include',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({type: 'site'})
-        });
-        if (!tokRes.ok) {
-            const errData = await tokRes.json().catch(() => ({}));
-            throw new Error(errData.error || 'status ' + tokRes.status);
-        }
-        const data = await tokRes.json();
-        wsToken = data.wsToken;
-        if (!wsToken) throw new Error('empty token');
-        log(i18n.t('logTokenOk'), 'ok');
-    } catch (e) {
-        log(i18n.t('logTokenErr', { msg: e.message }), 'err');
-        setState('offline', i18n.t('statusTokenErr'));
-        return;
-    }
-
-    log(i18n.t('logWs'), 'info');
-    try {
-        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = proto + '//' + location.host + '/ws?token=' + encodeURIComponent(wsToken);
-
-        wsClient = new Centrifuge(wsUrl);
-
-        wsClient.on('connecting', () => {});
-        wsClient.on('connect', () => {
-            log(i18n.t('logWsConn'), 'ok');
-            enableUI();
-        });
-        wsClient.on('disconnected', (ctx) => {
-            log(i18n.t('logWsDisc', { msg: ctx.reason || 'unknown' }), 'err');
-        });
-        wsClient.on('error', (ctx) => log(i18n.t('logWsErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
-
-        const channel = 'site:' + sitePubKeyB64;
-        log(i18n.t('logSub'), 'info');
-
-        const sub = wsClient.newSubscription(channel);
-
-        sub.on('subscribing', () => {});
-        sub.on('subscribed', () => {
-            log(i18n.t('logSubOk'), 'ok');
-            if (document.getElementById('requestBtn').disabled) {
-                log(i18n.t('logSubConfirm'), 'ok');
-                enableUI();
-            }
-        });
-        sub.on('error', (ctx) => log(i18n.t('logSubErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
-        sub.on('unsubscribed', (ctx) => {});
-
-        sub.on('publication', (ctx) => {
-            log(i18n.t('logData'), 'ok');
-            handleResponse(ctx.data);
-        });
-
-        sub.subscribe();
-        wsClient.connect();
-        log(i18n.t('logWait'), 'info');
-    } catch (e) {
-        log(i18n.t('logCrit', { msg: e.message }), 'err');
-    }
+log(i18n.t('logSession'), 'info');
+try {
+const res = await fetch('/validate', { credentials: 'include' });
+if (!res.ok) throw new Error('not authenticated');
+currentUser = await res.json();
+log(i18n.t('logSessionOk', { email: currentUser.email }), 'ok');
+SITE_NAME = 'DROPSHOP_User' + currentUser.id;
+} catch (e) {
+log(i18n.t('logSessionErr'), 'err');
+document.getElementById('authRequired').classList.remove('hidden');
+document.getElementById('mainInterface').classList.add('hidden');
+return;
 }
-
+document.getElementById('authRequired').classList.add('hidden');
+document.getElementById('mainInterface').classList.remove('hidden');
+log(i18n.t('logSiteFind'), 'info');
+try {
+const sitesRes = await fetch('/api/sites', { credentials: 'include' });
+const sitesData = await sitesRes.json();
+const existing = (sitesData.sites || []).find(s => s.title === SITE_NAME);
+if (existing) {
+sitePubKeyB64 = existing.publicSiteKey;
+log(i18n.t('logSiteFound'), 'ok');
+} else {
+log(i18n.t('logSiteCreate'), 'info');
+const kp = nacl.sign.keyPair();
+sitePubKeyB64 = nacl.util.encodeBase64(kp.publicKey);
+const regRes = await fetch('/api/newSiteConnection', {
+method: 'POST', credentials: 'include',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ Title: SITE_NAME, PublicSiteKey: Array.from(kp.publicKey) })
+});
+if (!regRes.ok) throw new Error('failed to register site');
+log(i18n.t('logSiteOk'), 'ok');
+}
+} catch (e) {
+log(i18n.t('logSiteErr', { msg: e.message }), 'err');
+return;
+}
+log(i18n.t('logToken'), 'info');
+let wsToken;
+try {
+const tokRes = await fetch('/api/ws-token', {
+method: 'POST', credentials: 'include',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({type: 'site'})
+});
+if (!tokRes.ok) {
+const errData = await tokRes.json().catch(() => ({}));
+throw new Error(errData.error || 'status ' + tokRes.status);
+}
+const data = await tokRes.json();
+wsToken = data.wsToken;
+if (!wsToken) throw new Error('empty token');
+log(i18n.t('logTokenOk'), 'ok');
+} catch (e) {
+log(i18n.t('logTokenErr', { msg: e.message }), 'err');
+setState('offline', i18n.t('statusTokenErr'));
+return;
+}
+log(i18n.t('logWs'), 'info');
+try {
+const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = proto + '//' + location.host + '/ws?token=' + encodeURIComponent(wsToken);
+wsClient = new Centrifuge(wsUrl, { debug: false });
+wsClient.on('connecting', () => {});
+wsClient.on('connect', () => {
+log(i18n.t('logWsConn'), 'ok');
+enableUI();
+});
+wsClient.on('disconnected', async (ctx) => {
+log(i18n.t('logWsDisc', { msg: ctx.reason || 'unknown' }), 'err');
+// Если токен истек или неавторизован, пробуем получить новый
+if (ctx.reason === 'token expired' || ctx.reason === 'unauthorized' || ctx.code === 401) {
+log('Обновление WS токена...', 'info');
+try {
+const tokRes = await fetch('/api/ws-token', {
+method: 'POST', credentials: 'include',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({type: 'site'})
+});
+if (!tokRes.ok) {
+const errData = await tokRes.json().catch(() => ({}));
+throw new Error(errData.error || 'status ' + tokRes.status);
+}
+const data = await tokRes.json();
+if (data.wsToken && wsClient) {
+wsClient.setToken(data.wsToken);
+wsClient.connect();
+}
+} catch (e) {
+log('Ошибка обновления токена: ' + e.message, 'err');
+}
+}
+});
+wsClient.on('error', (ctx) => log(i18n.t('logWsErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
+const channel = 'site:' + sitePubKeyB64;
+log(i18n.t('logSub'), 'info');
+const sub = wsClient.newSubscription(channel);
+sub.on('subscribing', () => {});
+sub.on('subscribed', () => {
+log(i18n.t('logSubOk'), 'ok');
+if (document.getElementById('requestBtn').disabled) {
+log(i18n.t('logSubConfirm'), 'ok');
+enableUI();
+}
+});
+sub.on('error', (ctx) => log(i18n.t('logSubErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
+sub.on('unsubscribed', (ctx) => {});
+sub.on('publication', (ctx) => {
+log(i18n.t('logData'), 'ok');
+handleResponse(ctx.data);
+});
+sub.subscribe();
+wsClient.connect();
+log(i18n.t('logWait'), 'info');
+} catch (e) {
+log(i18n.t('logCrit', { msg: e.message }), 'err');
+}
+}
 async function requestData() {
-    if (!selectedPattern) {
-        log(i18n.t('selectPattern'), 'err');
-        return;
-    }
-
-    const fields = patterns[selectedPattern];
-    if (fields.length === 0) { log(i18n.t('selectField'), 'err'); return; }
-
-    const btn = document.getElementById('requestBtn');
-    btn.disabled = true;
-    btn.value = i18n.t('requestBtnSending');
-    document.getElementById('results').innerHTML = `<div class="no-results">${i18n.t('waitingUser', { email: currentUser.email })}</div>`;
-    setState('waiting', i18n.t('statusWaiting'));
-
-    try {
-        const res = await fetch('/request-data', {
-            method: 'POST', credentials: 'include',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                SitePublicKey: Array.from(nacl.util.decodeBase64(sitePubKeyB64)),
-                fields: fields
-            })
-        });
-        if (!res.ok) throw new Error((await res.json()).error || 'request failed');
-        log(i18n.t('logReqSent', { pat: selectedPattern }), 'info');
-    } catch (e) {
-        log(i18n.t('logReqErr', { msg: e.message }), 'err');
-        btn.disabled = false;
-        btn.value = i18n.t('requestBtn');
-        setState('online', i18n.t('statusOnline'));
-    }
+if (!selectedPattern) {
+log(i18n.t('selectPattern'), 'err');
+return;
 }
-
+const fields = patterns[selectedPattern];
+if (fields.length === 0) { log(i18n.t('selectField'), 'err'); return; }
+const btn = document.getElementById('requestBtn');
+btn.disabled = true;
+btn.value = i18n.t('requestBtnSending');
+document.getElementById('results').innerHTML = `<div class="no-results">${i18n.t('waitingUser', { email: currentUser.email })}</div>`;
+setState('waiting', i18n.t('statusWaiting'));
+try {
+const res = await fetch('/request-data', {
+method: 'POST', credentials: 'include',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({
+SitePublicKey: Array.from(nacl.util.decodeBase64(sitePubKeyB64)),
+fields: fields
+})
+});
+if (!res.ok) throw new Error((await res.json()).error || 'request failed');
+log(i18n.t('logReqSent', { pat: selectedPattern }), 'info');
+} catch (e) {
+log(i18n.t('logReqErr', { msg: e.message }), 'err');
+btn.disabled = false;
+btn.value = i18n.t('requestBtn');
+setState('online', i18n.t('statusOnline'));
+}
+}
 function handleResponse(data) {
-    const btn = document.getElementById('requestBtn');
-    btn.disabled = false;
-    btn.value = i18n.t('requestBtn');
-    setState('online', i18n.t('statusOnline'));
-
-    let payload = data.payload;
-    if (typeof payload === 'string') {
-        try { payload = JSON.parse(payload); } catch(e) {}
-    }
-
-    // Выводим только JSON-ответ без лишних заголовков и списков
-    const html = `
-        <div class="result-item">
-            <div class="result-json">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
-        </div>
-    `;
-
-    document.getElementById('results').innerHTML = html;
-
-    verifySignature(data);
+const btn = document.getElementById('requestBtn');
+btn.disabled = false;
+btn.value = i18n.t('requestBtn');
+setState('online', i18n.t('statusOnline'));
+let payload = data.payload;
+if (typeof payload === 'string') {
+try { payload = JSON.parse(payload); } catch(e) {}
 }
-
+const html = `
+<div class="result-item">
+<div class="result-json">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
+</div>
+`;
+document.getElementById('results').innerHTML = html;
+verifySignature(data);
+}
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+const div = document.createElement('div');
+div.textContent = text;
+return div.innerHTML;
 }
-
 async function verifySignature(data) {
-    try {
-        const pkRes = await fetch(`/api/getPublicKey?email=${encodeURIComponent(currentUser.email)}`, { credentials: 'include' });
-        const pkData = await pkRes.json();
-
-        if (!pkData || !pkData.PublicKey) {
-            throw new Error('Failed to get user public key');
-        }
-
-        const payloadObj = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload;
-
-        const messageToVerify = {
-            payload:       payloadObj,
-            requestId:     data.requestId,
-            sitePublicKey: sitePubKeyB64
-        };
-
-        const messageBytes = nacl.util.decodeUTF8(JSON.stringify(messageToVerify));
-        const signatureBytes = nacl.util.decodeBase64(data.signature);
-        const userPubKeyBytes = nacl.util.decodeBase64(pkData.PublicKey);
-
-        const isValid = nacl.sign.detached.verify(messageBytes, signatureBytes, userPubKeyBytes);
-
-        if (isValid) {
-            log(i18n.t('logVerifyOk'), 'ok');
-        } else {
-            log(i18n.t('logVerifyFail'), 'err');
-        }
-    } catch (e) {
-        log(i18n.t('logVerifyErr', { msg: e.message }), 'err');
-    }
+try {
+const pkRes = await fetch(`/api/getPublicKey?email=${encodeURIComponent(currentUser.email)}`, { credentials: 'include' });
+const pkData = await pkRes.json();
+if (!pkData || !pkData.PublicKey) {
+throw new Error('Failed to get user public key');
 }
-
+const payloadObj = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload;
+const messageToVerify = {
+payload:       payloadObj,
+requestId:     data.requestId,
+sitePublicKey: sitePubKeyB64
+};
+const messageBytes = nacl.util.decodeUTF8(JSON.stringify(messageToVerify));
+const signatureBytes = nacl.util.decodeBase64(data.signature);
+const userPubKeyBytes = nacl.util.decodeBase64(pkData.PublicKey);
+const isValid = nacl.sign.detached.verify(messageBytes, signatureBytes, userPubKeyBytes);
+if (isValid) {
+log(i18n.t('logVerifyOk'), 'ok');
+} else {
+log(i18n.t('logVerifyFail'), 'err');
+}
+} catch (e) {
+log(i18n.t('logVerifyErr', { msg: e.message }), 'err');
+}
+}
 document.getElementById('requestBtn').addEventListener('click', requestData);
 i18n.apply();
 init();

@@ -262,7 +262,7 @@ transform-origin: 50% 0;
 100% { transform: rotate(0deg); }
 }
 .requests-title {
-font-family: 'Geist Mono', monospace;
+font-family: var(--mono);
 font-size: 13px;
 font-weight: 700;
 color: #000;
@@ -558,9 +558,10 @@ justify-content: center;
 margin-top: 4px;
 }
 .sites-count {
-font-family: 'Geist Mono', monospace;
-font-size: 11px;
-color: #666;
+font-family: var(--mono);
+font-size: 13px;
+font-weight: 700;
+color: #444;
 margin: 0 0 18px;
 letter-spacing: 0.3px;
 }
