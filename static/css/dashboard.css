@@ -78,6 +78,9 @@ color: #000;
 margin-bottom: 14px;
 letter-spacing: -1px;
 }
+.dash-hero.active .dash-hero-title {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 .dash-hero-title span {
 display: block;
 }
@@ -89,6 +92,9 @@ margin: 0 0 40px;
 max-width: 380px;
 line-height: 1.45;
 }
+.dash-hero.active .dash-hero-desc {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
 .dash-hero-moon {
 width: 480px;
 height: 480px;
@@ -99,10 +105,17 @@ align-items: center;
 justify-content: center;
 background: transparent;
 }
+.dash-hero.active .dash-hero-moon {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
 .dash-hero-moon img {
 width: 100%;
 height: 100%;
 object-fit: cover;
+}
+@keyframes heroFadeIn {
+from { opacity: 0; transform: translate3d(0, 16px, 0); }
+to { opacity: 1; transform: none; }
 }
 .dash-tabs {
 position: relative;

@@ -1552,572 +1552,542 @@ footer{
 
 ========== static\css\dashboard.css ==========
 
+header {
+  flex-shrink: 0 !important;
+}
 #view-dashboard {
-  align-items: stretch;
-  padding-top: 44px;
+align-items: stretch;
+padding-top: 44px;
 }
-
 .dash-window {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-  min-height: 100%;
-  background: #fff;
-  border: 1px solid #000;
-  box-shadow: 10px 10px 0 #000;
-  color: #000;
-  padding: 20px;
-  animation: cardIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+position: relative;
+width: 100%;
+max-width: 900px;
+min-height: 100%;
+background: #fff;
+border: 1px solid #000;
+box-shadow: 10px 10px 0 #000;
+color: #000;
+padding: 20px;
+animation: cardIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
 .dash-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #000;
-  flex-wrap: wrap;
-  gap: 10px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20px;
+padding-bottom: 12px;
+border-bottom: 2px solid #000;
+flex-wrap: wrap;
+gap: 10px;
 }
-
 .dash-nav h2 {
-  font-family: 'Geist Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
+font-family: 'Geist Mono', monospace;
+font-size: 13px;
+font-weight: 700;
 }
-
 .dash-user {
-  font-family: var(--mono);
-  font-size: 13px;
-  margin-right: 16px;
-  color: #444;
+font-family: var(--mono);
+font-size: 13px;
+margin-right: 16px;
+color: #444;
 }
-
 .dash-btn {
-  height: 28px;
-  background: #fff;
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 0 14px;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+height: 28px;
+background: #fff;
+border: 2px solid #000;
+box-shadow: 3px 3px 0 #000;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 500;
+padding: 0 14px;
+transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
 }
-
 .dash-btn:hover {
-  background: #000;
-  color: #fff;
+background: #000;
+color: #fff;
 }
-
 .dash-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000;
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0 #000;
 }
-
 .dash-hero {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(100vh - 66px - 44px - 44px - 50px - 40px - 60px);
-  text-align: center;
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: flex-start;
+min-height: calc(100vh - 66px - 44px - 44px - 50px - 40px - 60px);
+text-align: center;
+padding: 60px 20px 40px;
 }
-
 .dash-hero.active {
-  display: flex;
+display: flex;
 }
-
 .dash-hero-title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 72px;
-  line-height: 1;
-  color: #000;
+font-family: Georgia, 'Times New Roman', serif;
+font-style: italic;
+font-size: 82px;
+line-height: 1.05;
+color: #000;
+margin-bottom: 14px;
+letter-spacing: -1px;
 }
-
-.dash-hero-sub {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 30px;
-  color: #000;
-  margin-top: 10px;
+.dash-hero.active .dash-hero-title {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
+.dash-hero-title span {
+display: block;
+}
+.dash-hero-desc {
+font-family: 'Inter', system-ui, sans-serif;
+font-size: 14px;
+color: #555;
+margin: 0 0 40px;
+max-width: 380px;
+line-height: 1.45;
+}
+.dash-hero.active .dash-hero-desc {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+.dash-hero-moon {
+width: 480px;
+height: 480px;
+border-radius: 50%;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+background: transparent;
+}
+.dash-hero.active .dash-hero-moon {
+animation: heroFadeIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+.dash-hero-moon img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+@keyframes heroFadeIn {
+from { opacity: 0; transform: translate3d(0, 16px, 0); }
+to { opacity: 1; transform: none; }
+}
 .dash-tabs {
-  position: relative;
-  display: grid;
-  grid-template-columns: 46px 1.15fr repeat(3, 1fr);
-  width: auto;
-  margin: -21px -21px 26px;
-  border: 1px solid #777;
-  border-radius: 0;
-  background: #eee;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+position: relative;
+display: grid;
+grid-template-columns: 46px 1.15fr repeat(3, 1fr);
+width: auto;
+margin: -21px -21px 26px;
+border: 1px solid #777;
+border-radius: 0;
+background: #eee;
+box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
-
 .dash-tab-logo {
-  padding: 0;
-  gap: 0;
+padding: 0;
+gap: 0;
 }
-
 .dash-tab-logo img {
-  height: 22px;
-  width: 22px;
-  object-fit: cover;
-  image-rendering: pixelated;
-  display: block;
+height: 22px;
+width: 22px;
+object-fit: cover;
+image-rendering: pixelated;
+display: block;
 }
-
 .dash-tabs::after {
-  content: "";
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  top: 100%;
-  height: 2px;
-  background: linear-gradient(to bottom, #aaa, #eee);
-  box-shadow: 0 1px 0 #fff;
+content: "";
+position: absolute;
+left: -1px;
+right: -1px;
+top: 100%;
+height: 2px;
+background: linear-gradient(to bottom, #aaa, #eee);
+box-shadow: 0 1px 0 #fff;
 }
-
 .dash-tab {
-  position: relative;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 14px;
-  color: #333;
-  text-shadow: 0 1px 0 #fff;
-  white-space: nowrap;
-  user-select: none;
-  cursor: pointer;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
-  border-left: 1px solid #aaa;
-  border-right: 1px solid rgba(255, 255, 255, 0.85);
-  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
-  will-change: transform;
+position: relative;
+height: 32px;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0 10px;
+font-family: Georgia, 'Times New Roman', serif;
+font-size: 14px;
+color: #333;
+text-shadow: 0 1px 0 #fff;
+white-space: nowrap;
+user-select: none;
+cursor: pointer;
+border: 0;
+border-radius: 0;
+box-shadow: none;
+background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
+border-left: 1px solid #aaa;
+border-right: 1px solid rgba(255, 255, 255, 0.85);
+transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
+will-change: transform;
 }
-
 .dash-tab:hover {
-  transform: translateY(-4px) scale(1.04);
-  z-index: 2;
-  filter: brightness(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
-  background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
+transform: translateY(-4px) scale(1.04);
+z-index: 2;
+filter: brightness(1.05);
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
 }
-
 .dash-tab.active,
 .dash-tab.active:hover {
-  transform: none;
-  filter: none;
-  background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
-  color: #fff;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+transform: none;
+filter: none;
+background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
+color: #fff;
+text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
 }
-
 .dash-panel {
-  display: none;
-  animation: cardIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+display: none;
+animation: cardIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
 .dash-panel.active {
-  display: block;
+display: block;
 }
-
 .dash-content {
-  font-family: 'Geist Mono', monospace;
-  font-size: 13px;
-  line-height: 1.4;
+font-family: 'Geist Mono', monospace;
+font-size: 13px;
+line-height: 1.4;
 }
-
 .dash-content p {
-  margin-bottom: 16px;
+margin-bottom: 16px;
 }
-
 .dash-card {
-  border: 1px solid #000;
-  box-shadow: 4px 4px 0 #000;
-  padding: 14px;
-  margin-bottom: 14px;
+border: 1px solid #000;
+box-shadow: 4px 4px 0 #000;
+padding: 14px;
+margin-bottom: 14px;
 }
-
 .dash-card h3 {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 500;
-  margin-bottom: 8px;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 500;
+margin-bottom: 8px;
 }
-
 .status-offline {
-  color: #c00;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 500;
+color: #c00;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 500;
 }
-
 .status-online {
-  color: #0a0;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 500;
+color: #0a0;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 500;
 }
-
 #requestsList {
-  min-height: 40px;
+min-height: 40px;
 }
-
 .dash-panel .empty {
-  font-family: 'Geist Mono', monospace;
-  font-size: 12px;
-  color: #666;
-  margin: 8px 0;
+font-family: 'Geist Mono', monospace;
+font-size: 12px;
+color: #666;
+margin: 8px 0;
 }
-
 #reqBadge {
-  display: none;
+display: none;
 }
-
 .tab-badge {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  margin-top: -7px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 13px;
-  line-height: 1;
-  color: #d00;
-  text-shadow: 0 1px 0 #fff;
-  animation: swing 1.2s ease-in-out infinite;
-  transform-origin: 50% 0;
+position: absolute;
+right: 6px;
+top: 50%;
+margin-top: -7px;
+font-family: Georgia, 'Times New Roman', serif;
+font-size: 13px;
+line-height: 1;
+color: #d00;
+text-shadow: 0 1px 0 #fff;
+animation: swing 1.2s ease-in-out infinite;
+transform-origin: 50% 0;
 }
-
 @keyframes swing {
-  0% { transform: rotate(0deg); }
-  15% { transform: rotate(18deg); }
-  30% { transform: rotate(-12deg); }
-  45% { transform: rotate(8deg); }
-  60% { transform: rotate(-4deg); }
-  75% { transform: rotate(2deg); }
-  100% { transform: rotate(0deg); }
+0% { transform: rotate(0deg); }
+15% { transform: rotate(18deg); }
+30% { transform: rotate(-12deg); }
+45% { transform: rotate(8deg); }
+60% { transform: rotate(-4deg); }
+75% { transform: rotate(2deg); }
+100% { transform: rotate(0deg); }
 }
-
 .requests-title {
-  font-family: 'Geist Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #000;
-  margin: 0 0 18px;
-  letter-spacing: 0.3px;
+font-family: 'Geist Mono', monospace;
+font-size: 13px;
+font-weight: 700;
+color: #000;
+margin: 0 0 18px;
+letter-spacing: 0.3px;
 }
-
 .req-card {
-  background: #fff;
-  border: 1px solid #000;
-  box-shadow: 10px 10px 0 #000;
-  margin-bottom: 26px;
-  overflow: hidden;
-  animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+background: #fff;
+border: 1px solid #000;
+box-shadow: 10px 10px 0 #000;
+margin-bottom: 26px;
+overflow: hidden;
+animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
 .req-titlebar {
-  height: 20px;
-  border-bottom: 1px solid #000;
-  background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
-  display: grid;
-  grid-template-columns: 12px 1fr 12px;
-  align-items: center;
-  padding: 0 4px;
+height: 20px;
+border-bottom: 1px solid #000;
+background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
+display: grid;
+grid-template-columns: 12px 1fr 12px;
+align-items: center;
+padding: 0 4px;
 }
-
 .req-close-box {
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border: 1px solid #000;
-  flex-shrink: 0;
-  transition: background 0.1s;
+width: 12px;
+height: 12px;
+background: #fff;
+border: 1px solid #000;
+flex-shrink: 0;
+transition: background 0.1s;
 }
-
 .req-close-box:hover {
-  background: #000;
+background: #000;
 }
-
 .req-title-text {
-  margin: 0 auto;
-  background: #fff;
-  padding: 0 8px;
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 80%;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+margin: 0 auto;
+background: #fff;
+padding: 0 8px;
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+font-weight: 500;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 80%;
+text-align: center;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
 }
-
 .req-site-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  background: #000;
-  color: #fff;
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  flex-shrink: 0;
-  line-height: 1;
-  text-transform: uppercase;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 14px;
+height: 14px;
+background: #000;
+color: #fff;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+flex-shrink: 0;
+line-height: 1;
+text-transform: uppercase;
 }
-
 .req-body {
-  padding: 20px;
+padding: 20px;
 }
-
 .req-section-title {
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  color: #555;
-  text-transform: uppercase;
-  margin-bottom: 16px;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 0.8px;
+color: #555;
+text-transform: uppercase;
+margin-bottom: 16px;
 }
-
 .req-field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  height: 44px;
-  border: 2px solid #000;
-  background: #fff;
-  box-shadow: 3px 3px 0 #000;
-  margin-bottom: 12px;
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 12px;
+height: 44px;
+border: 2px solid #000;
+background: #fff;
+box-shadow: 3px 3px 0 #000;
+margin-bottom: 12px;
+cursor: pointer;
+transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
 }
-
 .req-field-row:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000;
-  background: #fafafa;
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0 #000;
+background: #fafafa;
 }
-
 .req-field-row.missing {
-  background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
-  border: 2px dashed #999;
-  cursor: default;
+background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+border: 2px dashed #999;
+cursor: default;
 }
-
 .req-field-row.missing:hover {
-  transform: none;
-  box-shadow: 3px 3px 0 #000;
+transform: none;
+box-shadow: 3px 3px 0 #000;
 }
-
 .req-field-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+display: flex;
+align-items: center;
+gap: 12px;
 }
-
 .req-field-checkbox {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #000;
-  accent-color: #000;
-  cursor: pointer;
-  flex-shrink: 0;
+width: 18px;
+height: 18px;
+border: 2px solid #000;
+accent-color: #000;
+cursor: pointer;
+flex-shrink: 0;
 }
-
 .req-field-name {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #000;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 700;
+text-transform: uppercase;
+color: #000;
 }
-
 .req-field-value {
-  font-family: 'Geist Mono', monospace;
-  font-size: 12px;
-  color: #000;
-  text-align: right;
-  max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+font-family: 'Geist Mono', monospace;
+font-size: 12px;
+color: #000;
+text-align: right;
+max-width: 50%;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
-
 .req-field-value.missing-text {
-  color: #888;
-  font-size: 10px;
-  font-weight: 700;
-  font-style: italic;
+color: #888;
+font-size: 10px;
+font-weight: 700;
+font-style: italic;
 }
-
 .req-missing-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  background: #f9f9f9;
-  border: 1px dashed #999;
-  margin-bottom: 16px;
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  color: #555;
-  font-weight: 700;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 12px;
+background: #f9f9f9;
+border: 1px dashed #999;
+margin-bottom: 16px;
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+color: #555;
+font-weight: 700;
 }
-
 .req-missing-banner .link-btn {
-  color: #000;
-  text-decoration: underline;
-  background: none;
-  border: none;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  cursor: pointer;
-  padding: 0;
+color: #000;
+text-decoration: underline;
+background: none;
+border: none;
+font-family: inherit;
+font-size: inherit;
+font-weight: inherit;
+cursor: pointer;
+padding: 0;
 }
-
 .req-missing-banner .link-btn:hover {
-  background: #000;
-  color: #fff;
+background: #000;
+color: #fff;
 }
-
 .req-actions-new {
-  display: flex;
-  justify-content: flex-end;
-  gap: 14px;
-  padding: 0 20px 20px;
+display: flex;
+justify-content: flex-end;
+gap: 14px;
+padding: 0 20px 20px;
 }
-
 .req-btn-decline {
-  height: 46px;
-  padding: 0 24px;
-  background: #fff;
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
+height: 46px;
+padding: 0 24px;
+background: #fff;
+border: 2px solid #000;
+box-shadow: 3px 3px 0 #000;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
 }
-
 .req-btn-decline:hover {
-  background: #000;
-  color: #fff;
+background: #000;
+color: #fff;
 }
-
 .req-btn-decline:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000;
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0 #000;
 }
-
 .req-btn-send {
-  height: 46px;
-  padding: 0 25px;
-  background: #000;
-  color: #fff;
-  border: 2px solid #000;
-  box-shadow: 4px 4px 0 #000;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+height: 46px;
+padding: 0 25px;
+background: #000;
+color: #fff;
+border: 2px solid #000;
+box-shadow: 4px 4px 0 #000;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
 }
-
 .req-btn-send:hover {
-  background: #222;
+background: #222;
 }
-
 .req-btn-send:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 #000;
+transform: translate(3px, 3px);
+box-shadow: 1px 1px 0 #000;
 }
-
 .req-btn-send:disabled {
-  background: #666;
-  box-shadow: none;
-  cursor: default;
-  transform: none;
+background: #666;
+box-shadow: none;
+cursor: default;
+transform: none;
 }
-
 .id-scene {
-  perspective: 1200px;
-  padding: 24px 0 36px;
+perspective: 1200px;
+padding: 24px 0 36px;
 }
-
 .id-card3d {
-  position: relative;
-  width: 640px;
-  max-width: 100%;
-  margin: 0 auto;
-  aspect-ratio: 1.586;
-  background: url("/static/images/idcard.jpg") center/cover no-repeat;
-  border: 2px solid #000;
-  border-radius: 10px;
-  overflow: hidden;
-  transform-style: preserve-3d;
-  transition: transform 0.15s ease;
+position: relative;
+width: 640px;
+max-width: 100%;
+margin: 0 auto;
+aspect-ratio: 1.586;
+background: url("/static/images/idcard.jpg") center/cover no-repeat;
+border: 2px solid #000;
+border-radius: 10px;
+overflow: hidden;
+transform-style: preserve-3d;
+transition: transform 0.15s ease;
 }
-
 .id3d-field {
-  position: absolute;
-  transform: translateZ(30px);
+position: absolute;
+transform: translateZ(30px);
 }
-
 .id3d-field label {
-  display: block;
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.4px;
-  color: #333;
-  margin-bottom: 3px;
-  white-space: nowrap;
+display: block;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 500;
+letter-spacing: 0.4px;
+color: #333;
+margin-bottom: 3px;
+white-space: nowrap;
 }
-
 .id3d-field input {
-  width: 100%;
-  height: 30px;
-  border: 2px solid #000;
-  background: #fff;
-  padding: 0 8px;
-  font-family: 'Geist Mono', monospace;
-  font-size: 13px;
-  color: #000;
-  box-shadow: 3px 3px 0 #000;
-  outline: none;
+width: 100%;
+height: 30px;
+border: 2px solid #000;
+background: #fff;
+padding: 0 8px;
+font-family: 'Geist Mono', monospace;
+font-size: 13px;
+color: #000;
+box-shadow: 3px 3px 0 #000;
+outline: none;
 }
-
 .id3d-field input:focus {
-  outline: 1px dashed #000;
-  outline-offset: 2px;
+outline: 1px dashed #000;
+outline-offset: 2px;
 }
-
 .id3d-field input::placeholder {
-  color: #aaa;
+color: #aaa;
 }
-
 .id3d-firstname { top: 22%; left: 10%; width: 62%; }
 .id3d-lastname { top: 34%; left: 10%; width: 62%; }
 .id3d-email { top: 46%; left: 10%; width: 62%; }
@@ -2126,355 +2096,317 @@ footer{
 .id3d-city { top: 70%; left: 43%; width: 29%; }
 .id3d-birth { top: 82%; left: 10%; width: 29%; }
 .id3d-address { top: 82%; left: 43%; width: 29%; }
-
 .id3d-serial {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: #000;
-  transform: translateZ(30px);
+position: absolute;
+right: 12px;
+bottom: 8px;
+font-family: var(--mono);
+font-size: 11px;
+font-weight: 700;
+color: #000;
+transform: translateZ(30px);
 }
-
 .profile-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 4px;
+display: flex;
+justify-content: center;
+margin-top: 4px;
 }
-
 .sites-count {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  color: #666;
-  margin: 0 0 18px;
-  letter-spacing: 0.3px;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+color: #666;
+margin: 0 0 18px;
+letter-spacing: 0.3px;
 }
-
 .site-card {
-  background: #fff;
-  border: 1px solid #000;
-  box-shadow: 10px 10px 0 #000;
-  margin-bottom: 26px;
-  overflow: hidden;
-  animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+background: #fff;
+border: 1px solid #000;
+box-shadow: 10px 10px 0 #000;
+margin-bottom: 26px;
+overflow: hidden;
+animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
 .site-titlebar {
-  height: 20px;
-  border-bottom: 1px solid #000;
-  background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
-  display: grid;
-  grid-template-columns: 12px 1fr 12px;
-  align-items: center;
-  padding: 0 4px;
+height: 20px;
+border-bottom: 1px solid #000;
+background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
+display: grid;
+grid-template-columns: 12px 1fr 12px;
+align-items: center;
+padding: 0 4px;
 }
-
 .site-close-box {
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border: 1px solid #000;
-  flex-shrink: 0;
+width: 12px;
+height: 12px;
+background: #fff;
+border: 1px solid #000;
+flex-shrink: 0;
 }
-
 .site-title-text {
-  margin: 0 auto;
-  background: #fff;
-  padding: 0 8px;
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 80%;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+margin: 0 auto;
+background: #fff;
+padding: 0 8px;
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+font-weight: 500;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+max-width: 80%;
+text-align: center;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
 }
-
 .site-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  background: #000;
-  color: #fff;
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  flex-shrink: 0;
-  line-height: 1;
-  text-transform: uppercase;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 14px;
+height: 14px;
+background: #000;
+color: #fff;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+flex-shrink: 0;
+line-height: 1;
+text-transform: uppercase;
 }
-
 .site-body {
-  padding: 20px;
+padding: 20px;
 }
-
 .site-key-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: #f5f5f5;
-  border: 1px solid #ccc;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 12px;
+background: #f5f5f5;
+border: 1px solid #ccc;
+margin-bottom: 20px;
+flex-wrap: wrap;
 }
-
 .site-key-label {
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  color: #555;
-  letter-spacing: 0.6px;
-  flex-shrink: 0;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+color: #555;
+letter-spacing: 0.6px;
+flex-shrink: 0;
 }
-
 .site-key-value {
-  flex: 1;
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  color: #000;
-  background: #fff;
-  padding: 4px 8px;
-  border: 1px solid #000;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
+flex: 1;
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+color: #000;
+background: #fff;
+padding: 4px 8px;
+border: 1px solid #000;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+min-width: 0;
 }
-
 .site-copy-btn {
-  height: 26px;
-  padding: 0 12px;
-  background: #000;
-  color: #fff;
-  border: 1px solid #000;
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.15s;
+height: 26px;
+padding: 0 12px;
+background: #000;
+color: #fff;
+border: 1px solid #000;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 0.5px;
+cursor: pointer;
+flex-shrink: 0;
+transition: background 0.15s;
 }
-
 .site-copy-btn:hover {
-  background: #222;
+background: #222;
 }
-
 .site-requests-title {
-  font-family: 'Geist Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  color: #555;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+font-family: 'Geist Mono', monospace;
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 0.8px;
+color: #555;
+text-transform: uppercase;
+margin-bottom: 12px;
 }
-
 .site-requests-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+display: flex;
+flex-direction: column;
+gap: 8px;
 }
-
 .site-empty {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  color: #888;
-  font-style: italic;
-  padding: 12px;
-  text-align: center;
-  border: 1px dashed #ccc;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+color: #888;
+font-style: italic;
+padding: 12px;
+text-align: center;
+border: 1px dashed #ccc;
 }
-
 .site-request-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border: 1px solid #000;
-  background: #fff;
-  gap: 12px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 12px;
+border: 1px solid #000;
+background: #fff;
+gap: 12px;
+flex-wrap: wrap;
 }
-
 .site-request-row.fulfilled {
-  background: #fafafa;
+background: #fafafa;
 }
-
 .site-request-row.pending {
-  background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
-  border-style: dashed;
+background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+border-style: dashed;
 }
-
 .site-request-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
+display: flex;
+align-items: center;
+gap: 12px;
+flex-shrink: 0;
 }
-
 .site-request-state {
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  filter: grayscale(100%); /* <-- РРЎРџР РђР’Р›Р•РќРћ: РѕР±РµСЃС†РІРµС‡РёРІР°РµС‚ С†РІРµС‚РЅС‹Рµ СЌРјРѕРґР·Рё вњ“ Рё вЏі */
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.3px;
+filter: grayscale(100%);
 }
-
 .site-request-row.fulfilled .site-request-state {
-  color: #555; /* <-- РРЎРџР РђР’Р›Р•РќРћ: СЃ Р·РµР»С‘РЅРѕРіРѕ #008000 РЅР° СЃРµСЂС‹Р№ #555 */
+color: #555;
 }
-
 .site-request-row.pending .site-request-state {
-  color: #888;
-  font-style: italic;
+color: #888;
+font-style: italic;
 }
-
 .site-request-date {
-  font-family: 'Geist Mono', monospace;
-  font-size: 10px;
-  color: #666;
+font-family: 'Geist Mono', monospace;
+font-size: 10px;
+color: #666;
 }
-
 .site-request-fields {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  color: #000;
-  text-align: right;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+color: #000;
+text-align: right;
+flex: 1;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
-
 .lang-switcher {
-  display: flex;
-  gap: 3px;
-  margin-top: 10px;
-  background: #fff;
-  padding: 3px;
+display: flex;
+gap: 3px;
+margin-top: 10px;
+background: #fff;
+padding: 3px;
 }
-
 .lang-switcher .lang-btn {
-  height: 32px;
-  padding: 0 18px;
-  background: #fff;
-  color: #000;
-  border: 2px solid #000;
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
-  outline: none;
-  box-shadow: 3px 3px 0 #000;
-  margin: 0;
-  line-height: 32px;
-  text-align: center;
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  text-transform: none;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+height: 32px;
+padding: 0 18px;
+background: #fff;
+color: #000;
+border: 2px solid #000;
+font-family: 'Geist Mono', monospace;
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.5px;
+cursor: pointer;
+transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
+outline: none;
+box-shadow: 3px 3px 0 #000;
+margin: 0;
+line-height: 32px;
+text-align: center;
+appearance: none;
+-webkit-appearance: none;
+-moz-appearance: none;
+text-transform: none;
+text-decoration: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 }
-
 .lang-switcher .lang-btn:hover {
-  background: #eee;
-  color: #000;
+background: #eee;
+color: #000;
 }
-
 .lang-switcher .lang-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000;
-  background: #ddd;
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0 #000;
+background: #ddd;
 }
-
 .lang-switcher .lang-btn:focus {
-  outline: none;
+outline: none;
 }
-
 .lang-switcher .lang-btn.active {
-  background: #000 !important;
-  color: #fff !important;
-  box-shadow: 3px 3px 0 #000 !important;
+background: #000 !important;
+color: #fff !important;
+box-shadow: 3px 3px 0 #000 !important;
 }
-
 .lang-switcher .lang-btn.active:hover {
-  background: #222 !important;
-  color: #fff !important;
+background: #222 !important;
+color: #fff !important;
 }
-
 .lang-switcher .lang-btn.active:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000 !important;
-  background: #000 !important;
-  color: #fff !important;
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0 #000 !important;
+background: #000 !important;
+color: #fff !important;
 }
-
 .lang-switcher .lang-btn.active:focus {
-  outline: none;
+outline: none;
 }
-
 .lang-switcher .lang-btn[data-lang="ru"].active,
 .lang-switcher .lang-btn[data-lang="en"].active {
-  background: #000 !important;
-  color: #fff !important;
+background: #000 !important;
+color: #fff !important;
 }
-
 @media (max-width: 600px) {
-  .id-scene { padding: 12px 0 24px; }
-  .id-card3d { transform-style: flat; }
-  .id3d-field { transform: none; }
-  .id3d-serial { transform: none; }
-  .id3d-field label { display: none; }
-  .id3d-field input {
-    height: 22px;
-    font-size: 11px;
-    box-shadow: 2px 2px 0 #000;
-    padding: 0 5px;
-  }
-
-  .dash-tabs {
-    grid-template-columns: 38px repeat(4, 1fr);
-    margin: -21px -21px 26px;
-  }
-  .dash-tab {
-    font-size: 10px;
-    height: 28px;
-    padding: 0 4px;
-    letter-spacing: 0;
-  }
-  .dash-tab-logo img { height: 16px; width: 16px; }
-  .tab-badge { right: 3px; font-size: 11px; }
-  .dash-hero-title { font-size: 44px; }
-  .dash-hero-sub { font-size: 20px; }
-
-  .req-card { box-shadow: 6px 6px 0 #000; }
-  .req-title-text { font-size: 9px; }
-  .req-site-icon { width: 12px; height: 12px; font-size: 8px; }
-
-  .site-card { box-shadow: 6px 6px 0 #000; }
-  .site-title-text { font-size: 9px; }
-  .site-icon { width: 12px; height: 12px; font-size: 8px; }
-  .site-key-row { flex-direction: column; align-items: stretch; }
-  .site-key-value { width: 100%; }
-  .site-request-row { flex-direction: column; align-items: flex-start; }
-  .site-request-fields { text-align: left; width: 100%; }
+.id-scene { padding: 12px 0 24px; }
+.id-card3d { transform-style: flat; }
+.id3d-field { transform: none; }
+.id3d-serial { transform: none; }
+.id3d-field label { display: none; }
+.id3d-field input {
+height: 22px;
+font-size: 11px;
+box-shadow: 2px 2px 0 #000;
+padding: 0 5px;
+}
+.dash-tabs {
+grid-template-columns: 38px repeat(4, 1fr);
+margin: -21px -21px 26px;
+}
+.dash-tab {
+font-size: 10px;
+height: 28px;
+padding: 0 4px;
+letter-spacing: 0;
+}
+.dash-tab-logo img { height: 16px; width: 16px; }
+.tab-badge { right: 3px; font-size: 11px; }
+.dash-hero { padding: 40px 20px 30px; }
+.dash-hero-title { font-size: 48px; letter-spacing: 0; }
+.dash-hero-desc { font-size: 13px; margin-bottom: 28px; max-width: 280px; }
+.dash-hero-moon { width: 320px; height: 320px; }
+.req-card { box-shadow: 6px 6px 0 #000; }
+.req-title-text { font-size: 9px; }
+.req-site-icon { width: 12px; height: 12px; font-size: 8px; }
+.site-card { box-shadow: 6px 6px 0 #000; }
+.site-title-text { font-size: 9px; }
+.site-icon { width: 12px; height: 12px; font-size: 8px; }
+.site-key-row { flex-direction: column; align-items: stretch; }
+.site-key-value { width: 100%; }
+.site-request-row { flex-direction: column; align-items: flex-start; }
+.site-request-fields { text-align: left; width: 100%; }
 }
 
 
@@ -2667,359 +2599,317 @@ footer{
 ========== static\js\ui\dashboard.js ==========
 
 const dashboardUI = {
-  requests: [],
-  sites: [],
-
-  show(user) {
-    $('view-login').style.display = 'none';
-    $('view-signup').style.display = 'none';
-    $('view-forgot').style.display = 'none';
-    $('view-reset').style.display = 'none';
-    $('view-dashboard').style.display = 'flex';
-
-    const email = user.email || user.Email || 'User';
-    $('dashEmail').textContent = email;
-    $('settingsEmail').textContent = email;
-
-    this.goHome();
-    profileUI.load();
-  },
-
-  init() {
-    const btnSet = $('btnLogoutSettings');
-    if (btnSet) btnSet.addEventListener('click', (e) => {
-      e.preventDefault();
-      auth.logout();
-    });
-
-    document.querySelectorAll('.dash-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        if (tab.dataset.tab) this.switchTab(tab.dataset.tab);
-      });
-    });
-
-    const logoTab = $('tabLogo');
-    if (logoTab) logoTab.addEventListener('click', () => {
-      this.goHome();
-    });
-  },
-
-  goHome() {
-    document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
-    if ($('tabLogo')) $('tabLogo').classList.add('active');
-    if ($('dashNav')) $('dashNav').style.display = 'none';
-    if ($('dashHero')) $('dashHero').classList.add('active');
-  },
-
-  switchTab(name) {
-    if ($('tabLogo')) $('tabLogo').classList.remove('active');
-    if ($('dashNav')) $('dashNav').style.display = '';
-    if ($('dashHero')) $('dashHero').classList.remove('active');
-
-    document.querySelectorAll('.dash-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.tab === name);
-    });
-    document.querySelectorAll('.dash-panel').forEach(p => {
-      p.classList.toggle('active', p.dataset.panel === name);
-    });
-
-    if (name === 'profile') {
-      profileUI.load();
-    }
-    if (name === 'requests') {
-      this.hideBadge();
-      this.renderRequests();
-    }
-    if (name === 'sites') {
-      this.loadSites();
-    }
-  },
-
-  showBadge() {
-    const badge = $('reqBadge');
-    if (!badge) return;
-    const reqTab = document.querySelector('.dash-tab[data-tab="requests"]');
-    if (reqTab && reqTab.classList.contains('active')) return;
-    badge.style.display = 'inline-flex';
-  },
-
-  hideBadge() {
-    const badge = $('reqBadge');
-    if (badge) badge.style.display = 'none';
-  },
-
-  addRequest(data) {
-    this.requests.push(data);
-    this.showBadge();
-    this.renderRequests();
-  },
-
-  removeRequest(id) {
-    this.requests = this.requests.filter(r => (r.ID || r.id) !== id);
-    if (this.requests.length === 0) this.hideBadge();
-    this.renderRequests();
-  },
-
-  renderRequests() {
-    const list = $('requestsList');
-    if (!list) return;
-    if (this.requests.length === 0) {
-      list.innerHTML = `<p class="empty">${i18n.t('noPendingRequests')}</p>`;
-      return;
-    }
-    list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
-
-    this.requests.forEach(req => {
-      const id = req.ID || req.id;
-      const btn = $(`req-submit-${id}`);
-      if (btn) btn.onclick = () => this.submitRequest(id);
-      const rej = $(`req-reject-${id}`);
-      if (rej) rej.onclick = () => this.removeRequest(id);
-    });
-  },
-
-  getSiteIcon(title) {
-    if (!title) return '?';
-    const clean = title.trim();
-    return clean.length > 0 ? clean[0].toUpperCase() : '?';
-  },
-
-  buildRequestHTML(req) {
-    const id = req.ID || req.id;
-    const title = req.Site_Title || req.site_title || 'Unknown site';
-    const fields = req.Fields || req.fields || [];
-    const siteIcon = this.getSiteIcon(title);
-
-    let hasAllData = true;
-    const fieldsHtml = fields.map((f, i) => {
-      const profileKey = this.mapFieldToProfileKey(f);
-      const hasValue = profileUI.hasValue(profileKey);
-      const value = profileUI.getValue(profileKey);
-      if (!hasValue) hasAllData = false;
-
-      const fieldId = `req-field-${id}-${i}`;
-      if (hasValue) {
-        return `
-          <div class="req-field-row" onclick="document.getElementById('${fieldId}').click()">
-            <div class="req-field-left">
-              <input type="checkbox" class="req-field-checkbox" id="${fieldId}" checked data-key="${profileKey}" data-value="${this.escapeHtml(value)}" onclick="event.stopPropagation()">
-              <span class="req-field-name">${f}</span>
-            </div>
-            <span class="req-field-value">${this.escapeHtml(value)}</span>
-          </div>
-        `;
-      } else {
-        return `
-          <div class="req-field-row missing">
-            <div class="req-field-left">
-              <span class="req-field-name">${f}</span>
-            </div>
-            <span class="req-field-value missing-text">${i18n.t('missingFromProfile')}</span>
-          </div>
-        `;
-      }
-    }).join('');
-
-    const missingBanner = !hasAllData
-      ? `<div class="req-missing-banner">
-           <span></span>
-           <span>${i18n.t('missingBanner')} 
-             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">${i18n.t('fillProfile')}</button>
-           </span>
-         </div>`
-      : '';
-
-    return `
-      <div class="req-card" id="req-item-${id}">
-        <div class="req-titlebar">
-          <div class="req-close-box"></div>
-          <div class="req-title-text">
-            <span class="req-site-icon">${this.escapeHtml(siteIcon)}</span>
-            ${this.escapeHtml(title)} вЂ” ${i18n.t('requestHash', { id })}
-          </div>
-          <div style="width:12px"></div>
-        </div>
-        <div class="req-body">
-          <div class="req-section-title">${i18n.t('requestedFields')}</div>
-          ${missingBanner}
-          ${fieldsHtml}
-        </div>
-        <div class="req-actions-new">
-          <button class="req-btn-decline" id="req-reject-${id}">${i18n.t('decline')}</button>
-          <button class="req-btn-send" id="req-submit-${id}">${i18n.t('sendData')}</button>
-        </div>
-      </div>
-    `;
-  },
-
-  mapFieldToProfileKey(field) {
-    const map = {
-      'firstname': 'firstName', 'first_name': 'firstName', 'first name': 'firstName', 'name': 'firstName',
-      'lastname': 'lastName', 'last_name': 'lastName', 'last name': 'lastName', 'surname': 'lastName',
-      'email': 'email', 'e-mail': 'email', 'mail': 'email',
-      'phone': 'phone', 'phonenumber': 'phone', 'phone_number': 'phone', 'tel': 'phone',
-      'address': 'address', 'addr': 'address', 'addres': 'address',
-      'city': 'city',
-      'country': 'country',
-      'birthdate': 'birthDate', 'birth_date': 'birthDate', 'dateofbirth': 'birthDate', 'dob': 'birthDate', 'birthday': 'birthDate'
-    };
-    return map[field.toLowerCase().replace(/\s/g, '')] || field;
-  },
-
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  },
-
-  async submitRequest(requestId) {
-    const req = this.requests.find(r => (r.ID || r.id) === requestId);
-    if (!req) return;
-
-    const id = req.ID || req.id;
-    const fields = req.Fields || req.fields || [];
-    const sitePublicKey = req.SitePublicKey || req.site_public_key || req.sitePublicKey;
-    const title = req.Site_Title || req.site_title || 'Unknown';
-
-    await profileUI.load();
-
-    const payload = {};
-    let hasSelected = false;
-
-    fields.forEach((f, i) => {
-      const checkbox = $(`req-field-${id}-${i}`);
-      if (checkbox && checkbox.checked) {
-        const profileKey = this.mapFieldToProfileKey(f);
-        const value = profileUI.getValue(profileKey);
-        if (value) {
-          payload[f] = value;
-          hasSelected = true;
-        }
-      }
-    });
-
-    if (!hasSelected) {
-      toast(i18n.t('toastSelectField'));
-      return;
-    }
-
-    if (!crypto.hasKeys()) {
-      toast(i18n.t('toastNoKeys'));
-      return;
-    }
-
-    const message = {
-      requestId: id,
-      sitePublicKey: sitePublicKey,
-      payload: payload
-    };
-
-    const signature = crypto.signMessage(message);
-    if (!signature) {
-      toast(i18n.t('toastSignFail'));
-      return;
-    }
-
-    const btn = $(`req-submit-${id}`);
-    btn.disabled = true;
-    btn.textContent = i18n.t('sending');
-
-    try {
-      await apiClient.post('/provide-data', {
-        sitePublicKey: sitePublicKey,
-        requestId: id,
-        payload: payload,
-        signature: signature
-      });
-      toast(i18n.t('toastDataSent', { title: title }));
-      this.removeRequest(id);
-      this.loadSites();
-    } catch (err) {
-      toast('вњ— ' + err.message);
-      btn.disabled = false;
-      btn.textContent = i18n.t('sendData');
-    }
-  },
-
-  async loadSites() {
-    try {
-      const res = await apiClient.get('/api/sites');
-      this.sites = res.sites || [];
-    } catch (err) {
-      this.sites = [];
-    }
-    this.renderSites();
-  },
-
-  renderSites() {
-    const list = $('sitesList');
-    const count = $('sitesCount');
-    if (!list || !count) return;
-
-    count.textContent = i18n.t('registered', { n: this.sites.length });
-
-    if (this.sites.length === 0) {
-      list.innerHTML = `<p class="empty">${i18n.t('noSites')}</p>`;
-      return;
-    }
-
-    list.innerHTML = this.sites.map(site => this.buildSiteHTML(site)).join('');
-  },
-
-  buildSiteHTML(site) {
-    const icon = this.getSiteIcon(site.title);
-    const requestsHtml = site.requests && site.requests.length > 0
-      ? site.requests.map(r => this.buildRequestHistoryHTML(r)).join('')
-      : `<p class="site-empty">${i18n.t('noRequestsYet')}</p>`;
-
-    return `
-      <div class="site-card">
-        <div class="site-titlebar">
-          <div class="site-close-box"></div>
-          <div class="site-title-text">
-            <span class="site-icon">${this.escapeHtml(icon)}</span>
-            ${this.escapeHtml(site.title)}
-          </div>
-          <div style="width:12px"></div>
-        </div>
-        <div class="site-body">
-          <div class="site-key-row">
-            <span class="site-key-label">${i18n.t('publicKey')}</span>
-            <code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
-            <button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
-          </div>
-          <div class="site-requests-title">${i18n.t('requestHistory')}</div>
-          <div class="site-requests-list">
-            ${requestsHtml}
-          </div>
-        </div>
-      </div>
-    `;
-  },
-
-  buildRequestHistoryHTML(req) {
-    const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
-    const stateLabel = req.state === 'fulfilled' ? i18n.t('fulfilled') : i18n.t('pendingState');
-    
-    const date = new Date(req.updatedAt).toLocaleDateString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-    
-    const fields = req.fields ? req.fields.join(', ') : 'вЂ”';
-
-    return `
-      <div class="site-request-row ${stateClass}">
-        <div class="site-request-left">
-          <span class="site-request-state">${stateLabel}</span>
-          <span class="site-request-date">${date}</span>
-        </div>
-        <span class="site-request-fields">${this.escapeHtml(fields)}</span>
-      </div>
-    `;
-  }
+requests: [],
+sites: [],
+show(user) {
+$('view-login').style.display = 'none';
+$('view-signup').style.display = 'none';
+$('view-forgot').style.display = 'none';
+$('view-reset').style.display = 'none';
+$('view-dashboard').style.display = 'flex';
+const email = user.email || user.Email || 'User';
+$('dashEmail').textContent = email;
+$('settingsEmail').textContent = email;
+this.goHome();
+profileUI.load();
+},
+init() {
+const btnSet = $('btnLogoutSettings');
+if (btnSet) btnSet.addEventListener('click', (e) => {
+e.preventDefault();
+auth.logout();
+});
+document.querySelectorAll('.dash-tab').forEach(tab => {
+tab.addEventListener('click', () => {
+if (tab.dataset.tab) this.switchTab(tab.dataset.tab);
+});
+});
+const logoTab = $('tabLogo');
+if (logoTab) logoTab.addEventListener('click', () => {
+this.goHome();
+});
+},
+goHome() {
+document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+if ($('tabLogo')) $('tabLogo').classList.add('active');
+if ($('dashNav')) $('dashNav').style.display = 'none';
+if ($('dashHero')) {
+$('dashHero').classList.remove('active');
+void $('dashHero').offsetWidth;
+$('dashHero').classList.add('active');
+}
+},
+switchTab(name) {
+if ($('tabLogo')) $('tabLogo').classList.remove('active');
+if ($('dashNav')) $('dashNav').style.display = '';
+if ($('dashHero')) $('dashHero').classList.remove('active');
+document.querySelectorAll('.dash-tab').forEach(t => {
+t.classList.toggle('active', t.dataset.tab === name);
+});
+document.querySelectorAll('.dash-panel').forEach(p => {
+p.classList.toggle('active', p.dataset.panel === name);
+});
+if (name === 'profile') {
+profileUI.load();
+}
+if (name === 'requests') {
+this.hideBadge();
+this.renderRequests();
+}
+if (name === 'sites') {
+this.loadSites();
+}
+},
+showBadge() {
+const badge = $('reqBadge');
+if (!badge) return;
+const reqTab = document.querySelector('.dash-tab[data-tab="requests"]');
+if (reqTab && reqTab.classList.contains('active')) return;
+badge.style.display = 'inline-flex';
+},
+hideBadge() {
+const badge = $('reqBadge');
+if (badge) badge.style.display = 'none';
+},
+addRequest(data) {
+this.requests.push(data);
+this.showBadge();
+this.renderRequests();
+},
+removeRequest(id) {
+this.requests = this.requests.filter(r => (r.ID || r.id) !== id);
+if (this.requests.length === 0) this.hideBadge();
+this.renderRequests();
+},
+renderRequests() {
+const list = $('requestsList');
+if (!list) return;
+if (this.requests.length === 0) {
+list.innerHTML = `<p class="empty">${i18n.t('noPendingRequests')}</p>`;
+return;
+}
+list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
+this.requests.forEach(req => {
+const id = req.ID || req.id;
+const btn = $(`req-submit-${id}`);
+if (btn) btn.onclick = () => this.submitRequest(id);
+const rej = $(`req-reject-${id}`);
+if (rej) rej.onclick = () => this.removeRequest(id);
+});
+},
+getSiteIcon(title) {
+if (!title) return '?';
+const clean = title.trim();
+return clean.length > 0 ? clean[0].toUpperCase() : '?';
+},
+buildRequestHTML(req) {
+const id = req.ID || req.id;
+const title = req.Site_Title || req.site_title || 'Unknown site';
+const fields = req.Fields || req.fields || [];
+const siteIcon = this.getSiteIcon(title);
+let hasAllData = true;
+const fieldsHtml = fields.map((f, i) => {
+const profileKey = this.mapFieldToProfileKey(f);
+const hasValue = profileUI.hasValue(profileKey);
+const value = profileUI.getValue(profileKey);
+if (!hasValue) hasAllData = false;
+const fieldId = `req-field-${id}-${i}`;
+if (hasValue) {
+return `
+<div class="req-field-row" onclick="document.getElementById('${fieldId}').click()">
+<div class="req-field-left">
+<input type="checkbox" class="req-field-checkbox" id="${fieldId}" checked data-key="${profileKey}" data-value="${this.escapeHtml(value)}" onclick="event.stopPropagation()">
+<span class="req-field-name">${f}</span>
+</div>
+<span class="req-field-value">${this.escapeHtml(value)}</span>
+</div>
+`;
+} else {
+return `
+<div class="req-field-row missing">
+<div class="req-field-left">
+<span class="req-field-name">${f}</span>
+</div>
+<span class="req-field-value missing-text">${i18n.t('missingFromProfile')}</span>
+</div>
+`;
+}
+}).join('');
+const missingBanner = !hasAllData
+? `<div class="req-missing-banner">
+<span></span>
+<span>${i18n.t('missingBanner')}
+<button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">${i18n.t('fillProfile')}</button>
+</span>
+</div>`
+: '';
+return `
+<div class="req-card" id="req-item-${id}">
+<div class="req-titlebar">
+<div class="req-close-box"></div>
+<div class="req-title-text">
+<span class="req-site-icon">${this.escapeHtml(siteIcon)}</span>
+${this.escapeHtml(title)} вЂ” ${i18n.t('requestHash', { id })}
+</div>
+<div style="width:12px"></div>
+</div>
+<div class="req-body">
+<div class="req-section-title">${i18n.t('requestedFields')}</div>
+${missingBanner}
+${fieldsHtml}
+</div>
+<div class="req-actions-new">
+<button class="req-btn-decline" id="req-reject-${id}">${i18n.t('decline')}</button>
+<button class="req-btn-send" id="req-submit-${id}">${i18n.t('sendData')}</button>
+</div>
+</div>
+`;
+},
+mapFieldToProfileKey(field) {
+const map = {
+'firstname': 'firstName', 'first_name': 'firstName', 'first name': 'firstName', 'name': 'firstName',
+'lastname': 'lastName', 'last_name': 'lastName', 'last name': 'lastName', 'surname': 'lastName',
+'email': 'email', 'e-mail': 'email', 'mail': 'email',
+'phone': 'phone', 'phonenumber': 'phone', 'phone_number': 'phone', 'tel': 'phone',
+'address': 'address', 'addr': 'address', 'addres': 'address',
+'city': 'city',
+'country': 'country',
+'birthdate': 'birthDate', 'birth_date': 'birthDate', 'dateofbirth': 'birthDate', 'dob': 'birthDate', 'birthday': 'birthDate'
+};
+return map[field.toLowerCase().replace(/\s/g, '')] || field;
+},
+escapeHtml(text) {
+const div = document.createElement('div');
+div.textContent = text;
+return div.innerHTML;
+},
+async submitRequest(requestId) {
+const req = this.requests.find(r => (r.ID || r.id) === requestId);
+if (!req) return;
+const id = req.ID || req.id;
+const fields = req.Fields || req.fields || [];
+const sitePublicKey = req.SitePublicKey || req.site_public_key || req.sitePublicKey;
+const title = req.Site_Title || req.site_title || 'Unknown';
+await profileUI.load();
+const payload = {};
+let hasSelected = false;
+fields.forEach((f, i) => {
+const checkbox = $(`req-field-${id}-${i}`);
+if (checkbox && checkbox.checked) {
+const profileKey = this.mapFieldToProfileKey(f);
+const value = profileUI.getValue(profileKey);
+if (value) {
+payload[f] = value;
+hasSelected = true;
+}
+}
+});
+if (!hasSelected) {
+toast(i18n.t('toastSelectField'));
+return;
+}
+if (!crypto.hasKeys()) {
+toast(i18n.t('toastNoKeys'));
+return;
+}
+const message = {
+requestId: id,
+sitePublicKey: sitePublicKey,
+payload: payload
+};
+const signature = crypto.signMessage(message);
+if (!signature) {
+toast(i18n.t('toastSignFail'));
+return;
+}
+const btn = $(`req-submit-${id}`);
+btn.disabled = true;
+btn.textContent = i18n.t('sending');
+try {
+await apiClient.post('/provide-data', {
+sitePublicKey: sitePublicKey,
+requestId: id,
+payload: payload,
+signature: signature
+});
+toast(i18n.t('toastDataSent', { title: title }));
+this.removeRequest(id);
+this.loadSites();
+} catch (err) {
+toast('вњ— ' + err.message);
+btn.disabled = false;
+btn.textContent = i18n.t('sendData');
+}
+},
+async loadSites() {
+try {
+const res = await apiClient.get('/api/sites');
+this.sites = res.sites || [];
+} catch (err) {
+this.sites = [];
+}
+this.renderSites();
+},
+renderSites() {
+const list = $('sitesList');
+const count = $('sitesCount');
+if (!list || !count) return;
+count.textContent = i18n.t('registered', { n: this.sites.length });
+if (this.sites.length === 0) {
+list.innerHTML = `<p class="empty">${i18n.t('noSites')}</p>`;
+return;
+}
+list.innerHTML = this.sites.map(site => this.buildSiteHTML(site)).join('');
+},
+buildSiteHTML(site) {
+const icon = this.getSiteIcon(site.title);
+const requestsHtml = site.requests && site.requests.length > 0
+? site.requests.map(r => this.buildRequestHistoryHTML(r)).join('')
+: `<p class="site-empty">${i18n.t('noRequestsYet')}</p>`;
+return `
+<div class="site-card">
+<div class="site-titlebar">
+<div class="site-close-box"></div>
+<div class="site-title-text">
+<span class="site-icon">${this.escapeHtml(icon)}</span>
+${this.escapeHtml(site.title)}
+</div>
+<div style="width:12px"></div>
+</div>
+<div class="site-body">
+<div class="site-key-row">
+<span class="site-key-label">${i18n.t('publicKey')}</span>
+<code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
+<button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
+</div>
+<div class="site-requests-title">${i18n.t('requestHistory')}</div>
+<div class="site-requests-list">
+${requestsHtml}
+</div>
+</div>
+</div>
+`;
+},
+buildRequestHistoryHTML(req) {
+const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
+const stateLabel = req.state === 'fulfilled' ? i18n.t('fulfilled') : i18n.t('pendingState');
+const date = new Date(req.updatedAt).toLocaleDateString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
+day: '2-digit',
+month: 'short',
+year: 'numeric'
+});
+const fields = req.fields ? req.fields.join(', ') : 'вЂ”';
+return `
+<div class="site-request-row ${stateClass}">
+<div class="site-request-left">
+<span class="site-request-state">${stateLabel}</span>
+<span class="site-request-date">${date}</span>
+</div>
+<span class="site-request-fields">${this.escapeHtml(fields)}</span>
+</div>
+`;
+}
 };
 
 
@@ -3789,251 +3679,249 @@ const crypto = {
 ========== static\js\i18n.js ==========
 
 const i18n = {
-  lang: localStorage.getItem('drop_lang') || (navigator.language.startsWith('ru') ? 'ru' : 'en'),
-
-  dict: {
-    en: {
-      welcome: 'Welcome to DROP',
-      loginHint: 'Enter your email and password to access your <b>DROP</b> account.',
-      email: 'EMAIL',
-      password: 'PASSWORD',
-      signIn: 'Sign In',
-      signingIn: 'Signing inвЂ¦',
-      forgot: 'Forgot password?',
-      newToDrop: 'New to DROP?',
-      createAccount: 'Create an account',
-      createAccTitle: 'Create DROP Account',
-      signupHint: 'Join <b>DROP</b> to start secure data exchange.',
-      createAccountBtn: 'Create account',
-      creating: 'CreatingвЂ¦',
-      confirmPassword: 'CONFIRM PASSWORD',
-      legal: 'By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.',
-      back: 'в—Ђ Back',
-      recoveryTitle: 'Reset Password',
-      recovery: 'Password Recovery',
-      recoveryHint: 'Enter your email and we\'ll send you a <b>6-digit code</b>.',
-      sendCode: 'Send Code',
-      sending: 'SendingвЂ¦',
-      spamHint: 'Check your spam folder if you don\'t see the email.',
-      resetTitle: 'New Password',
-      resetPassword: 'Reset password',
-      resetHint: 'Enter the <b>6-digit code</b> from your email and your new password.',
-      code: 'CODE',
-      newPassword: 'NEW PASSWORD',
-      resetBtn: 'Reset Password',
-      resetting: 'ResettingвЂ¦',
-      errEmail: 'Please enter a valid email address.',
-      errPassword: 'Please enter your password.',
-      errPassMin: 'Password must be at least 6 characters.',
-      errPassMatch: 'Passwords do not match.',
-      errCode: 'Please enter the code from email.',
-      requests: 'Requests',
-      profile: 'Profile',
-      sites: 'Sites',
-      settings: 'Settings',
-      welcomeNav: 'Welcome',
-      incomingRequests: 'Incoming Requests',
-      noPendingRequests: 'No pending requests',
-      firstName: 'FIRST NAME',
-      lastName: 'LAST NAME',
-      phone: 'PHONE',
-      country: 'COUNTRY',
-      city: 'CITY',
-      birthDate: 'BIRTH DATE',
-      address: 'ADDRESS',
-      saveProfile: 'Save Profile',
-      saving: 'SavingвЂ¦',
-      yourSites: 'Your Sites',
-      registered: '{n} registered',
-      noSites: 'No sites connected yet.',
-      account: 'Account',
-      signedInAs: 'Signed in as',
-      logout: 'Logout',
-      language: 'Language',
-      requestedFields: 'Requested Data Fields',
-      missingBanner: 'Some fields are missing.',
-      fillProfile: 'Fill in Profile в†’',
-      missingFromProfile: 'MISSING FROM PROFILE',
-      decline: 'DECLINE',
-      sendData: 'SEND DATA в†’',
-      requestHash: 'Request #{id}',
-      unknownSite: 'Unknown site',
-      publicKey: 'PUBLIC KEY:',
-      copy: 'COPY',
-      keyCopied: 'вњ“ Key copied',
-      requestHistory: 'REQUEST HISTORY',
-      noRequestsYet: 'No requests yet',
-      fulfilled: 'вњ“ FULFILLED',
-      pendingState: 'вЏі PENDING',
-      toastSignedIn: 'вњ“ Signed in',
-      toastCreated: 'вњ“ Account created. Sign in now.',
-      toastCodeSent: 'вњ“ Check your email for the code',
-      toastReset: 'вњ“ Password reset. Sign in now.',
-      toastSelectField: 'вњ— Select at least one field to send',
-      toastNoKeys: 'вњ— Keys not found. Log out в†’ Sign Up to generate keys.',
-      toastSignFail: 'вњ— Failed to sign message',
-      toastDataSent: 'вњ“ Data sent to {title}',
-      toastProfileSaved: 'вњ“ Profile saved',
-      toastProfileFail: 'вњ— Failed to save',
-      toastDemoClose: 'Demo: cannot close',
-      toastDemoHelp: 'Demo: help unavailable',
-      toastWsToken: 'вњ— Failed to get WS token',
-      toastWsOffline: 'Offline',
-      toastWsOnline: 'Online',
-      toastKeysMissing: ' Keys missing вЂ” sign up again to restore signing',
-      toastNewRequest: 'New request received',
-      footerCopyright: 'В© 2000вЂ“2026 DROP',
-      heroSub: 'change your life'
-    },
-    ru: {
-      welcome: 'Р’С…РѕРґ РІ DROP',
-      loginHint: 'Р’РІРµРґРёС‚Рµ email Рё РїР°СЂРѕР»СЊ РґР»СЏ РґРѕСЃС‚СѓРїР° Рє Р°РєРєР°СѓРЅС‚Сѓ <b>DROP</b>.',
-      email: 'EMAIL',
-      password: 'РџРђР РћР›Р¬',
-      signIn: 'Р’РѕР№С‚Рё',
-      signingIn: 'Р’С…РѕРґвЂ¦',
-      forgot: 'Р—Р°Р±С‹Р»Рё РїР°СЂРѕР»СЊ?',
-      newToDrop: 'Р’РїРµСЂРІС‹Рµ РІ DROP?',
-      createAccount: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
-      createAccTitle: 'РЎРѕР·РґР°РЅРёРµ Р°РєРєР°СѓРЅС‚Р° DROP',
-      signupHint: 'РџСЂРёСЃРѕРµРґРёРЅСЏР№С‚РµСЃСЊ Рє <b>DROP</b> РґР»СЏ Р±РµР·РѕРїР°СЃРЅРѕРіРѕ РѕР±РјРµРЅР° РґР°РЅРЅС‹РјРё.',
-      createAccountBtn: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
-      creating: 'РЎРѕР·РґР°РЅРёРµвЂ¦',
-      confirmPassword: 'РџРћР”РўР’Р•Р Р”РРўР• РџРђР РћР›Р¬',
-      legal: 'РџСЂРѕРґРѕР»Р¶Р°СЏ, РІС‹ РїСЂРёРЅРёРјР°РµС‚Рµ <a>РЎРѕРіР»Р°С€РµРЅРёРµ DROP</a> Рё РџРѕР»РёС‚РёРєСѓ РєРѕРЅС„РёРґРµРЅС†РёР°Р»СЊРЅРѕСЃС‚Рё.',
-      back: 'в—Ђ РќР°Р·Р°Рґ',
-      recoveryTitle: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
-      recovery: 'Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ РїР°СЂРѕР»СЏ',
-      recoveryHint: 'Р’РІРµРґРёС‚Рµ email вЂ” РјС‹ РѕС‚РїСЂР°РІРёРј <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b>.',
-      sendCode: 'РћС‚РїСЂР°РІРёС‚СЊ РєРѕРґ',
-      sending: 'РћС‚РїСЂР°РІРєР°вЂ¦',
-      spamHint: 'РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ В«РЎРїР°РјВ», РµСЃР»Рё РїРёСЃСЊРјРѕ РЅРµ РїСЂРёС€Р»Рѕ.',
-      resetTitle: 'РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ',
-      resetPassword: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
-      resetHint: 'Р’РІРµРґРёС‚Рµ <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b> РёР· РїРёСЃСЊРјР° Рё РЅРѕРІС‹Р№ РїР°СЂРѕР»СЊ.',
-      code: 'РљРћР”',
-      newPassword: 'РќРћР’Р«Р™ РџРђР РћР›Р¬',
-      resetBtn: 'РЎР±СЂРѕСЃРёС‚СЊ РїР°СЂРѕР»СЊ',
-      resetting: 'РЎР±СЂРѕСЃвЂ¦',
-      errEmail: 'Р’РІРµРґРёС‚Рµ РєРѕСЂСЂРµРєС‚РЅС‹Р№ email.',
-      errPassword: 'Р’РІРµРґРёС‚Рµ РїР°СЂРѕР»СЊ.',
-      errPassMin: 'РџР°СЂРѕР»СЊ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅРµ РєРѕСЂРѕС‡Рµ 6 СЃРёРјРІРѕР»РѕРІ.',
-      errPassMatch: 'РџР°СЂРѕР»Рё РЅРµ СЃРѕРІРїР°РґР°СЋС‚.',
-      errCode: 'Р’РІРµРґРёС‚Рµ РєРѕРґ РёР· РїРёСЃСЊРјР°.',
-      requests: 'Р—Р°РїСЂРѕСЃС‹',
-      profile: 'РџСЂРѕС„РёР»СЊ',
-      sites: 'РЎР°Р№С‚С‹',
-      settings: 'РќР°СЃС‚СЂРѕР№РєРё',
-      welcomeNav: 'Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ',
-      incomingRequests: 'Р’С…РѕРґСЏС‰РёРµ Р·Р°РїСЂРѕСЃС‹',
-      noPendingRequests: 'РќРµС‚ РѕР¶РёРґР°СЋС‰РёС… Р·Р°РїСЂРѕСЃРѕРІ',
-      firstName: 'РРњРЇ',
-      lastName: 'Р¤РђРњРР›РРЇ',
-      phone: 'РўР•Р›Р•Р¤РћРќ',
-      country: 'РЎРўР РђРќРђ',
-      city: 'Р“РћР РћР”',
-      birthDate: 'Р”РђРўРђ Р РћР–Р”Р•РќРРЇ',
-      address: 'РђР”Р Р•РЎ',
-      saveProfile: 'РЎРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ',
-      saving: 'РЎРѕС…СЂР°РЅРµРЅРёРµвЂ¦',
-      yourSites: 'Р’Р°С€Рё СЃР°Р№С‚С‹',
-      registered: 'Р—Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅРѕ: {n}',
-      noSites: 'РЎР°Р№С‚С‹ РїРѕРєР° РЅРµ РїРѕРґРєР»СЋС‡РµРЅС‹.',
-      account: 'РђРєРєР°СѓРЅС‚',
-      signedInAs: 'Р’С‹ РІРѕС€Р»Рё РєР°Рє',
-      logout: 'Р’С‹Р№С‚Рё',
-      language: 'РЇР·С‹Рє',
-      requestedFields: 'Р—Р°РїСЂРѕС€РµРЅРЅС‹Рµ РїРѕР»СЏ',
-      missingBanner: 'РќРµРєРѕС‚РѕСЂС‹Рµ РїРѕР»СЏ РЅРµ Р·Р°РїРѕР»РЅРµРЅС‹.',
-      fillProfile: 'Р—Р°РїРѕР»РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ в†’',
-      missingFromProfile: 'РќР•Рў Р’ РџР РћР¤РР›Р•',
-      decline: 'РћРўРљР›РћРќРРўР¬',
-      sendData: 'РћРўРџР РђР’РРўР¬ в†’',
-      requestHash: 'Р—Р°РїСЂРѕСЃ #{id}',
-      unknownSite: 'РќРµРёР·РІРµСЃС‚РЅС‹Р№ СЃР°Р№С‚',
-      publicKey: 'РџРЈР‘Р›РР§РќР«Р™ РљР›Р®Р§:',
-      copy: 'РљРћРџРР .',
-      keyCopied: 'вњ“ РљР»СЋС‡ СЃРєРѕРїРёСЂРѕРІР°РЅ',
-      requestHistory: 'РРЎРўРћР РРЇ Р—РђРџР РћРЎРћР’',
-      noRequestsYet: 'Р—Р°РїСЂРѕСЃРѕРІ РїРѕРєР° РЅРµС‚',
-      fulfilled: 'вњ“ Р’Р«РџРћР›РќР•Рќ',
-      pendingState: 'вЏі РћР–РР”РђР•Рў',
-      toastSignedIn: 'вњ“ Р’С‹РїРѕР»РЅРµРЅ РІС…РѕРґ',
-      toastCreated: 'вњ“ РђРєРєР°СѓРЅС‚ СЃРѕР·РґР°РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
-      toastCodeSent: 'вњ“ РљРѕРґ РѕС‚РїСЂР°РІР»РµРЅ РЅР° email',
-      toastReset: 'вњ“ РџР°СЂРѕР»СЊ РёР·РјРµРЅС‘РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
-      toastSelectField: 'вњ— Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ РїРѕР»Рµ',
-      toastNoKeys: ' РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹. Р’С‹Р№РґРёС‚Рµ в†’ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ.',
-      toastSignFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕРґРїРёСЃР°С‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ',
-      toastDataSent: 'вњ“ Р”Р°РЅРЅС‹Рµ РѕС‚РїСЂР°РІР»РµРЅС‹: {title}',
-      toastProfileSaved: 'вњ“ РџСЂРѕС„РёР»СЊ СЃРѕС…СЂР°РЅС‘РЅ',
-      toastProfileFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ',
-      toastDemoClose: 'Р”РµРјРѕ: РЅРµР»СЊР·СЏ Р·Р°РєСЂС‹С‚СЊ',
-      toastDemoHelp: 'Р”РµРјРѕ: СЃРїСЂР°РІРєР° РЅРµРґРѕСЃС‚СѓРїРЅР°',
-      toastWsToken: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ WS-С‚РѕРєРµРЅ',
-      toastWsOffline: 'РќРµ РІ СЃРµС‚Рё',
-      toastWsOnline: 'Р’ СЃРµС‚Рё',
-      toastKeysMissing: 'вљ  РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹ вЂ” Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ РґР»СЏ РїРѕРґРїРёСЃРё',
-      toastNewRequest: 'РџРѕР»СѓС‡РµРЅ РЅРѕРІС‹Р№ Р·Р°РїСЂРѕСЃ',
-      footerCopyright: 'В© 2000вЂ“2026 DROP',
-      heroSub: 'change your life'
-    }
-  },
-
-  t(key, params = {}) {
-    let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
-    for (const [k, v] of Object.entries(params)) {
-      s = s.replaceAll(`{${k}}`, String(v));
-    }
-    return s;
-  },
-
-  setLang(lang) {
-    if (!this.dict[lang]) return;
-    this.lang = lang;
-    localStorage.setItem('drop_lang', lang);
-    document.documentElement.lang = lang;
-    this.apply();
-  },
-
-  apply() {
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      el.textContent = this.t(el.dataset.i18n);
-    });
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      el.innerHTML = this.t(el.dataset.i18nHtml);
-    });
-    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
-      el.placeholder = this.t(el.dataset.i18nPh);
-    });
-    document.querySelectorAll('[data-i18n-title]').forEach(el => {
-      el.title = this.t(el.dataset.i18nTitle);
-    });
-    
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      const isActive = btn.dataset.lang === this.lang;
-      btn.classList.toggle('active', isActive);
-      
-      if (isActive) {
-        btn.style.background = '#000';
-        btn.style.color = '#fff';
-      } else {
-        btn.style.background = '#fff';
-        btn.style.color = '#000';
-      }
-    });
-
-    if (window.dashboardUI) {
-      dashboardUI.renderRequests();
-      if (dashboardUI.sites && dashboardUI.sites.length) {
-        dashboardUI.renderSites();
-      }
-    }
-  }
+lang: localStorage.getItem('drop_lang') || (navigator.language.startsWith('ru') ? 'ru' : 'en'),
+dict: {
+en: {
+welcome: 'Welcome to DROP',
+loginHint: 'Enter your email and password to access your <b>DROP</b> account.',
+email: 'EMAIL',
+password: 'PASSWORD',
+signIn: 'Sign In',
+signingIn: 'Signing inвЂ¦',
+forgot: 'Forgot password?',
+newToDrop: 'New to DROP?',
+createAccount: 'Create an account',
+createAccTitle: 'Create DROP Account',
+signupHint: 'Join <b>DROP</b> to start secure data exchange.',
+createAccountBtn: 'Create account',
+creating: 'CreatingвЂ¦',
+confirmPassword: 'CONFIRM PASSWORD',
+legal: 'By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.',
+back: 'в—Ђ Back',
+recoveryTitle: 'Reset Password',
+recovery: 'Password Recovery',
+recoveryHint: 'Enter your email and we\'ll send you a <b>6-digit code</b>.',
+sendCode: 'Send Code',
+sending: 'SendingвЂ¦',
+spamHint: 'Check your spam folder if you don\'t see the email.',
+resetTitle: 'New Password',
+resetPassword: 'Reset password',
+resetHint: 'Enter the <b>6-digit code</b> from your email and your new password.',
+code: 'CODE',
+newPassword: 'NEW PASSWORD',
+resetBtn: 'Reset Password',
+resetting: 'ResettingвЂ¦',
+errEmail: 'Please enter a valid email address.',
+errPassword: 'Please enter your password.',
+errPassMin: 'Password must be at least 6 characters.',
+errPassMatch: 'Passwords do not match.',
+errCode: 'Please enter the code from email.',
+requests: 'Requests',
+profile: 'Profile',
+sites: 'Sites',
+settings: 'Settings',
+welcomeNav: 'Welcome',
+incomingRequests: 'Incoming Requests',
+noPendingRequests: 'No pending requests',
+firstName: 'FIRST NAME',
+lastName: 'LAST NAME',
+phone: 'PHONE',
+country: 'COUNTRY',
+city: 'CITY',
+birthDate: 'BIRTH DATE',
+address: 'ADDRESS',
+saveProfile: 'Save Profile',
+saving: 'SavingвЂ¦',
+yourSites: 'Your Sites',
+registered: '{n} registered',
+noSites: 'No sites connected yet.',
+account: 'Account',
+signedInAs: 'Signed in as',
+logout: 'Logout',
+language: 'Language',
+requestedFields: 'Requested Data Fields',
+missingBanner: 'Some fields are missing.',
+fillProfile: 'Fill in Profile в†’',
+missingFromProfile: 'MISSING FROM PROFILE',
+decline: 'DECLINE',
+sendData: 'SEND DATA в†’',
+requestHash: 'Request #{id}',
+unknownSite: 'Unknown site',
+publicKey: 'PUBLIC KEY:',
+copy: 'COPY',
+keyCopied: 'вњ“ Key copied',
+requestHistory: 'REQUEST HISTORY',
+noRequestsYet: 'No requests yet',
+fulfilled: 'вњ“ FULFILLED',
+pendingState: ' PENDING',
+toastSignedIn: 'вњ“ Signed in',
+toastCreated: 'вњ“ Account created. Sign in now.',
+toastCodeSent: 'вњ“ Check your email for the code',
+toastReset: 'вњ“ Password reset. Sign in now.',
+toastSelectField: 'вњ— Select at least one field to send',
+toastNoKeys: ' Keys not found. Log out в†’ Sign Up to generate keys.',
+toastSignFail: 'вњ— Failed to sign message',
+toastDataSent: 'вњ“ Data sent to {title}',
+toastProfileSaved: 'вњ“ Profile saved',
+toastProfileFail: 'вњ— Failed to save',
+toastDemoClose: 'Demo: cannot close',
+toastDemoHelp: 'Demo: help unavailable',
+toastWsToken: 'вњ— Failed to get WS token',
+toastWsOffline: 'Offline',
+toastWsOnline: 'Online',
+toastKeysMissing: 'вљ  Keys missing вЂ” sign up again to restore signing',
+toastNewRequest: 'New request received',
+footerCopyright: 'В© 2000вЂ“2026 DROP',
+heroTitle1: 'Your privacy.',
+heroTitle2: 'Our mission.',
+heroDesc: 'DROP helps you stay anonymous, secure, and in control.',
+heroSub: 'change your life'
+},
+ru: {
+welcome: 'Р’С…РѕРґ РІ DROP',
+loginHint: 'Р’РІРµРґРёС‚Рµ email Рё РїР°СЂРѕР»СЊ РґР»СЏ РґРѕСЃС‚СѓРїР° Рє Р°РєРєР°СѓРЅС‚Сѓ <b>DROP</b>.',
+email: 'EMAIL',
+password: 'РџРђР РћР›Р¬',
+signIn: 'Р’РѕР№С‚Рё',
+signingIn: 'Р’С…РѕРґвЂ¦',
+forgot: 'Р—Р°Р±С‹Р»Рё РїР°СЂРѕР»СЊ?',
+newToDrop: 'Р’РїРµСЂРІС‹Рµ РІ DROP?',
+createAccount: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
+createAccTitle: 'РЎРѕР·РґР°РЅРёРµ Р°РєРєР°СѓРЅС‚Р° DROP',
+signupHint: 'РџСЂРёСЃРѕРµРґРёРЅСЏР№С‚РµСЃСЊ Рє <b>DROP</b> РґР»СЏ Р±РµР·РѕРїР°СЃРЅРѕРіРѕ РѕР±РјРµРЅР° РґР°РЅРЅС‹РјРё.',
+createAccountBtn: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
+creating: 'РЎРѕР·РґР°РЅРёРµвЂ¦',
+confirmPassword: 'РџРћР”РўР’Р•Р Р”РРўР• РџРђР РћР›Р¬',
+legal: 'РџСЂРѕРґРѕР»Р¶Р°СЏ, РІС‹ РїСЂРёРЅРёРјР°РµС‚Рµ <a>РЎРѕРіР»Р°С€РµРЅРёРµ DROP</a> Рё РџРѕР»РёС‚РёРєСѓ РєРѕРЅС„РёРґРµРЅС†РёР°Р»СЊРЅРѕСЃС‚Рё.',
+back: 'в—Ђ РќР°Р·Р°Рґ',
+recoveryTitle: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
+recovery: 'Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ РїР°СЂРѕР»СЏ',
+recoveryHint: 'Р’РІРµРґРёС‚Рµ email вЂ” РјС‹ РѕС‚РїСЂР°РІРёРј <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b>.',
+sendCode: 'РћС‚РїСЂР°РІРёС‚СЊ РєРѕРґ',
+sending: 'РћС‚РїСЂР°РІРєР°вЂ¦',
+spamHint: 'РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ В«РЎРїР°РјВ», РµСЃР»Рё РїРёСЃСЊРјРѕ РЅРµ РїСЂРёС€Р»Рѕ.',
+resetTitle: 'РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ',
+resetPassword: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
+resetHint: 'Р’РІРµРґРёС‚Рµ <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b> РёР· РїРёСЃСЊРјР° Рё РЅРѕРІС‹Р№ РїР°СЂРѕР»СЊ.',
+code: 'РљРћР”',
+newPassword: 'РќРћР’Р«Р™ РџРђР РћР›Р¬',
+resetBtn: 'РЎР±СЂРѕСЃРёС‚СЊ РїР°СЂРѕР»СЊ',
+resetting: 'РЎР±СЂРѕСЃвЂ¦',
+errEmail: 'Р’РІРµРґРёС‚Рµ РєРѕСЂСЂРµРєС‚РЅС‹Р№ email.',
+errPassword: 'Р’РІРµРґРёС‚Рµ РїР°СЂРѕР»СЊ.',
+errPassMin: 'РџР°СЂРѕР»СЊ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅРµ РєРѕСЂРѕС‡Рµ 6 СЃРёРјРІРѕР»РѕРІ.',
+errPassMatch: 'РџР°СЂРѕР»Рё РЅРµ СЃРѕРІРїР°РґР°СЋС‚.',
+errCode: 'Р’РІРµРґРёС‚Рµ РєРѕРґ РёР· РїРёСЃСЊРјР°.',
+requests: 'Р—Р°РїСЂРѕСЃС‹',
+profile: 'РџСЂРѕС„РёР»СЊ',
+sites: 'РЎР°Р№С‚С‹',
+settings: 'РќР°СЃС‚СЂРѕР№РєРё',
+welcomeNav: 'Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ',
+incomingRequests: 'Р’С…РѕРґСЏС‰РёРµ Р·Р°РїСЂРѕСЃС‹',
+noPendingRequests: 'РќРµС‚ РѕР¶РёРґР°СЋС‰РёС… Р·Р°РїСЂРѕСЃРѕРІ',
+firstName: 'РРњРЇ',
+lastName: 'Р¤РђРњРР›РРЇ',
+phone: 'РўР•Р›Р•Р¤РћРќ',
+country: 'РЎРўР РђРќРђ',
+city: 'Р“РћР РћР”',
+birthDate: 'Р”РђРўРђ Р РћР–Р”Р•РќРРЇ',
+address: 'РђР”Р Р•РЎ',
+saveProfile: 'РЎРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ',
+saving: 'РЎРѕС…СЂР°РЅРµРЅРёРµвЂ¦',
+yourSites: 'Р’Р°С€Рё СЃР°Р№С‚С‹',
+registered: 'Р—Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅРѕ: {n}',
+noSites: 'РЎР°Р№С‚С‹ РїРѕРєР° РЅРµ РїРѕРґРєР»СЋС‡РµРЅС‹.',
+account: 'РђРєРєР°СѓРЅС‚',
+signedInAs: 'Р’С‹ РІРѕС€Р»Рё РєР°Рє',
+logout: 'Р’С‹Р№С‚Рё',
+language: 'РЇР·С‹Рє',
+requestedFields: 'Р—Р°РїСЂРѕС€РµРЅРЅС‹Рµ РїРѕР»СЏ',
+missingBanner: 'РќРµРєРѕС‚РѕСЂС‹Рµ РїРѕР»СЏ РЅРµ Р·Р°РїРѕР»РЅРµРЅС‹.',
+fillProfile: 'Р—Р°РїРѕР»РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ в†’',
+missingFromProfile: 'РќР•Рў Р’ РџР РћР¤РР›Р•',
+decline: 'РћРўРљР›РћРќРРўР¬',
+sendData: 'РћРўРџР РђР’РРўР¬ в†’',
+requestHash: 'Р—Р°РїСЂРѕСЃ #{id}',
+unknownSite: 'РќРµРёР·РІРµСЃС‚РЅС‹Р№ СЃР°Р№С‚',
+publicKey: 'РџРЈР‘Р›РР§РќР«Р™ РљР›Р®Р§:',
+copy: 'РљРћРџРР .',
+keyCopied: 'вњ“ РљР»СЋС‡ СЃРєРѕРїРёСЂРѕРІР°РЅ',
+requestHistory: 'РРЎРўРћР РРЇ Р—РђРџР РћРЎРћР’',
+noRequestsYet: 'Р—Р°РїСЂРѕСЃРѕРІ РїРѕРєР° РЅРµС‚',
+fulfilled: 'вњ“ Р’Р«РџРћР›РќР•Рќ',
+pendingState: 'вЏі РћР–РР”РђР•Рў',
+toastSignedIn: 'вњ“ Р’С‹РїРѕР»РЅРµРЅ РІС…РѕРґ',
+toastCreated: 'вњ“ РђРєРєР°СѓРЅС‚ СЃРѕР·РґР°РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
+toastCodeSent: 'вњ“ РљРѕРґ РѕС‚РїСЂР°РІР»РµРЅ РЅР° email',
+toastReset: 'вњ“ РџР°СЂРѕР»СЊ РёР·РјРµРЅС‘РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
+toastSelectField: 'вњ— Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ РїРѕР»Рµ',
+toastNoKeys: 'РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹. Р’С‹Р№РґРёС‚Рµ в†’ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ.',
+toastSignFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕРґРїРёСЃР°С‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ',
+toastDataSent: 'вњ“ Р”Р°РЅРЅС‹Рµ РѕС‚РїСЂР°РІР»РµРЅС‹: {title}',
+toastProfileSaved: 'вњ“ РџСЂРѕС„РёР»СЊ СЃРѕС…СЂР°РЅС‘РЅ',
+toastProfileFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ',
+toastDemoClose: 'Р”РµРјРѕ: РЅРµР»СЊР·СЏ Р·Р°РєСЂС‹С‚СЊ',
+toastDemoHelp: 'Р”РµРјРѕ: СЃРїСЂР°РІРєР° РЅРµРґРѕСЃС‚СѓРїРЅР°',
+toastWsToken: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ WS-С‚РѕРєРµРЅ',
+toastWsOffline: 'РќРµ РІ СЃРµС‚Рё',
+toastWsOnline: 'Р’ СЃРµС‚Рё',
+toastKeysMissing: 'вљ  РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹ вЂ” Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ РґР»СЏ РїРѕРґРїРёСЃРё',
+toastNewRequest: 'РџРѕР»СѓС‡РµРЅ РЅРѕРІС‹Р№ Р·Р°РїСЂРѕСЃ',
+footerCopyright: 'В© 2000вЂ“2026 DROP',
+heroTitle1: 'Your privacy.',
+heroTitle2: 'Our mission.',
+heroDesc: 'DROP РїРѕРјРѕРіР°РµС‚ РІР°Рј РѕСЃС‚Р°РІР°С‚СЊСЃСЏ Р°РЅРѕРЅРёРјРЅС‹Рј, РІ Р±РµР·РѕРїР°СЃРЅРѕСЃС‚Рё Рё РїРѕРґ РєРѕРЅС‚СЂРѕР»РµРј.',
+heroSub: 'change your life'
+}
+},
+t(key, params = {}) {
+let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
+for (const [k, v] of Object.entries(params)) {
+s = s.replaceAll(`{${k}}`, String(v));
+}
+return s;
+},
+setLang(lang) {
+if (!this.dict[lang]) return;
+this.lang = lang;
+localStorage.setItem('drop_lang', lang);
+document.documentElement.lang = lang;
+this.apply();
+},
+apply() {
+document.querySelectorAll('[data-i18n]').forEach(el => {
+el.textContent = this.t(el.dataset.i18n);
+});
+document.querySelectorAll('[data-i18n-html]').forEach(el => {
+el.innerHTML = this.t(el.dataset.i18nHtml);
+});
+document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+el.placeholder = this.t(el.dataset.i18nPh);
+});
+document.querySelectorAll('[data-i18n-title]').forEach(el => {
+el.title = this.t(el.dataset.i18nTitle);
+});
+document.querySelectorAll('.lang-btn').forEach(btn => {
+const isActive = btn.dataset.lang === this.lang;
+btn.classList.toggle('active', isActive);
+if (isActive) {
+btn.style.background = '#000';
+btn.style.color = '#fff';
+} else {
+btn.style.background = '#fff';
+btn.style.color = '#000';
+}
+});
+if (window.dashboardUI) {
+dashboardUI.renderRequests();
+if (dashboardUI.sites && dashboardUI.sites.length) {
+dashboardUI.renderSites();
+}
+}
+}
 };
-
 document.addEventListener('DOMContentLoaded', () => {
-  i18n.apply();
+i18n.apply();
 });
 
 
@@ -4299,313 +4187,280 @@ const ws = {
 <link rel="stylesheet" href="/static/css/dashboard.css">
 </head>
 <body>
-
 <div class="bg"></div>
-
 <header>
-  <a class="logo" href="#">
-    <img class="mark" src="/static/images/moon-logo.png" alt="DROP" width="32" height="32">
-    <span class="word">DROP</span>
-  </a>
-  <button class="help" id="helpBtn" title="РЎРїСЂР°РІРєР°">?</button>
+<a class="logo" href="#">
+<img class="mark" src="/static/images/moon-logo.png" alt="DROP" width="32" height="32">
+<span class="word">DROP</span>
+</a>
+<button class="help" id="helpBtn" title="РЎРїСЂР°РІРєР°">?</button>
 </header>
-
 <main>
-
-  <div id="view-login" class="view-wrap">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBox" title="Close"></div>
-        <div class="title-text" id="winTitle" data-i18n="welcome">Log In to DROP</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-
-        <h2 class="head"><span class="star">в—†</span><span data-i18n="welcome">Welcome to DROP</span></h2>
-        <p class="p" data-i18n-html="loginHint">Enter your email and password to access your <b>DROP</b> account.</p>
-
-        <form id="loginForm" novalidate>
-          <div class="field" id="fEmail">
-            <label for="rEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="rEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <div class="field" id="fPass">
-            <label for="rPass" data-i18n="password">PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="rPass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:26px">
-              <button type="button" class="eye" id="eyeBtn" aria-label="РџРѕРєР°Р·Р°С‚СЊ РїР°СЂРѕР»СЊ">
-                <svg id="eyeOpen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>
-                <svg id="eyeShut" style="display:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 4l16 16"/></svg>
-              </button>
-            </div>
-            <span class="err" data-i18n="errPassword">Please enter your password.</span>
-          </div>
-          <a class="forgot" id="forgotLink" data-i18n="forgot">Forgot password?</a>
-          <button class="primary" type="submit" id="submitBtn" data-i18n="signIn">Sign In</button>
-        </form>
-
-        <div class="rule"></div>
-        <p class="switch"><span data-i18n="newToDrop">New to DROP?</span><a id="toSignup" data-i18n="createAccount">Create an account</a></p>
-        <div class="rule"></div>
-        <p class="legal" data-i18n-html="legal">By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.</p>
-
-      </div>
-    </div>
+<div id="view-login" class="view-wrap">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBox" title="Close"></div>
+<div class="title-text" id="winTitle" data-i18n="welcome">Log In to DROP</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<h2 class="head"><span class="star">в—†</span><span data-i18n="welcome">Welcome to DROP</span></h2>
+<p class="p" data-i18n-html="loginHint">Enter your email and password to access your <b>DROP</b> account.</p>
+<form id="loginForm" novalidate>
+<div class="field" id="fEmail">
+<label for="rEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="rEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<div class="field" id="fPass">
+<label for="rPass" data-i18n="password">PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="rPass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:26px">
+<button type="button" class="eye" id="eyeBtn" aria-label="РџРѕРєР°Р·Р°С‚СЊ РїР°СЂРѕР»СЊ">
+<svg id="eyeOpen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>
+<svg id="eyeShut" style="display:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 4l16 16"/></svg>
+</button>
+</div>
+<span class="err" data-i18n="errPassword">Please enter your password.</span>
+</div>
+<a class="forgot" id="forgotLink" data-i18n="forgot">Forgot password?</a>
+<button class="primary" type="submit" id="submitBtn" data-i18n="signIn">Sign In</button>
+</form>
+<div class="rule"></div>
+<p class="switch"><span data-i18n="newToDrop">New to DROP?</span><a id="toSignup" data-i18n="createAccount">Create an account</a></p>
+<div class="rule"></div>
+<p class="legal" data-i18n-html="legal">By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.</p>
+</div>
+</div>
+</div>
+<div id="view-forgot" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxForgot" title="Close"></div>
+<div class="title-text" data-i18n="recoveryTitle">Reset Password</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromForgot" data-i18n="back">в—Ђ Back</button>
+<h2 class="head"><span class="star">в—†</span><span data-i18n="recovery">Password Recovery</span></h2>
+<p class="p" data-i18n-html="recoveryHint">Enter your email and we'll send you a <b>6-digit code</b>.</p>
+<form id="forgotForm" novalidate>
+<div class="field" id="fForgotEmail">
+<label for="forgotEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="forgotEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<button class="primary" type="submit" id="forgotBtn" data-i18n="sendCode">Send Code</button>
+</form>
+<div class="rule"></div>
+<p class="legal" data-i18n="spamHint">Check your spam folder if you don't see the email.</p>
+</div>
+</div>
+</div>
+<div id="view-reset" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxReset" title="Close"></div>
+<div class="title-text" data-i18n="resetTitle">New Password</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromReset" data-i18n="back">в—Ђ Back</button>
+<h2 class="head"><span class="star">в—†</span><span data-i18n="resetPassword">Reset password</span></h2>
+<p class="p" data-i18n-html="resetHint">Enter the <b>6-digit code</b> from your email and your new password.</p>
+<form id="resetForm" novalidate>
+<div class="field" id="fResetEmail">
+<label for="resetEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="resetEmail" type="email" readonly style="background:#ececec">
+</div>
+</div>
+<div class="field" id="fResetCode">
+<label for="resetCode" data-i18n="code">CODE</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetCode" type="text" placeholder="123456" autocomplete="one-time-code" maxlength="6">
+</div>
+<span class="err" data-i18n="errCode">Please enter the code from email.</span>
+</div>
+<div class="field" id="fResetPass">
+<label for="resetPass" data-i18n="newPassword">NEW PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+</div>
+<div class="field" id="fResetConfirm">
+<label for="resetConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+</div>
+<button class="primary" type="submit" id="resetBtn" data-i18n="resetBtn">Reset Password</button>
+</form>
+</div>
+</div>
+</div>
+<div id="view-signup" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxSignup" title="Close"></div>
+<div class="title-text" data-i18n="createAccTitle">Create DROP Account</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromSignup" data-i18n="back">в—Ђ Back</button>
+<h2 class="head"><span class="star">в—†</span><span data-i18n="createAccount">Create account</span></h2>
+<p class="p" data-i18n-html="signupHint">Join <b>DROP</b> to start secure data exchange.</p>
+<form id="signupForm" novalidate>
+<div class="field" id="sfEmail">
+<label for="sEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="sEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<div class="field" id="sfPass">
+<label for="sPass" data-i18n="password">PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="sPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+</div>
+<div class="field" id="sfConfirm">
+<label for="sConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="sConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+</div>
+<button class="primary" type="submit" id="signupBtn" data-i18n="createAccountBtn">Create account</button>
+</form>
+</div>
+</div>
+</div>
+<div id="view-dashboard" class="view-wrap" style="display:none">
+<div class="dash-window">
+<div class="dash-tabs">
+<button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
+<img src="/static/images/moon-logo.png" alt="DROP">
+</button>
+<button class="dash-tab" data-tab="requests">
+<span data-i18n="requests">Requests</span>
+<span class="tab-badge" id="reqBadge">!</span>
+</button>
+<button class="dash-tab" data-tab="profile"><span data-i18n="profile">Profile</span></button>
+<button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
+<button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
+</div>
+<div class="dash-nav" id="dashNav">
+<h2 data-i18n="welcomeNav">Welcome</h2>
+<span id="dashEmail" class="dash-user">user@drop.local</span>
+</div>
+<div class="dash-hero" id="dashHero">
+  <div class="dash-hero-title">
+    <span data-i18n="heroTitle1">Your privacy.</span>
+    <span data-i18n="heroTitle2">Our mission.</span>
   </div>
-
-  <div id="view-forgot" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxForgot" title="Close"></div>
-        <div class="title-text" data-i18n="recoveryTitle">Reset Password</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromForgot" data-i18n="back">в—Ђ Back</button>
-        <h2 class="head"><span class="star">в—†</span><span data-i18n="recovery">Password Recovery</span></h2>
-        <p class="p" data-i18n-html="recoveryHint">Enter your email and we'll send you a <b>6-digit code</b>.</p>
-
-        <form id="forgotForm" novalidate>
-          <div class="field" id="fForgotEmail">
-            <label for="forgotEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="forgotEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <button class="primary" type="submit" id="forgotBtn" data-i18n="sendCode">Send Code</button>
-        </form>
-
-        <div class="rule"></div>
-        <p class="legal" data-i18n="spamHint">Check your spam folder if you don't see the email.</p>
-      </div>
-    </div>
+  <p class="dash-hero-desc" data-i18n="heroDesc">DROP helps you stay anonymous, secure, and in control.</p>
+  <div class="dash-hero-moon">
+    <img src="/static/images/moon-logo.png" alt="DROP">
   </div>
-
-  <div id="view-reset" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxReset" title="Close"></div>
-        <div class="title-text" data-i18n="resetTitle">New Password</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromReset" data-i18n="back">в—Ђ Back</button>
-        <h2 class="head"><span class="star">в—†</span><span data-i18n="resetPassword">Reset password</span></h2>
-        <p class="p" data-i18n-html="resetHint">Enter the <b>6-digit code</b> from your email and your new password.</p>
-
-        <form id="resetForm" novalidate>
-          <div class="field" id="fResetEmail">
-            <label for="resetEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="resetEmail" type="email" readonly style="background:#ececec">
-            </div>
-          </div>
-          <div class="field" id="fResetCode">
-            <label for="resetCode" data-i18n="code">CODE</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetCode" type="text" placeholder="123456" autocomplete="one-time-code" maxlength="6">
-            </div>
-            <span class="err" data-i18n="errCode">Please enter the code from email.</span>
-          </div>
-          <div class="field" id="fResetPass">
-            <label for="resetPass" data-i18n="newPassword">NEW PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
-          </div>
-          <div class="field" id="fResetConfirm">
-            <label for="resetConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
-          </div>
-          <button class="primary" type="submit" id="resetBtn" data-i18n="resetBtn">Reset Password</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-signup" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxSignup" title="Close"></div>
-        <div class="title-text" data-i18n="createAccTitle">Create DROP Account</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromSignup" data-i18n="back">в—Ђ Back</button>
-        <h2 class="head"><span class="star">в—†</span><span data-i18n="createAccount">Create account</span></h2>
-        <p class="p" data-i18n-html="signupHint">Join <b>DROP</b> to start secure data exchange.</p>
-
-        <form id="signupForm" novalidate>
-          <div class="field" id="sfEmail">
-            <label for="sEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="sEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <div class="field" id="sfPass">
-            <label for="sPass" data-i18n="password">PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="sPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
-          </div>
-          <div class="field" id="sfConfirm">
-            <label for="sConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="sConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
-          </div>
-          <button class="primary" type="submit" id="signupBtn" data-i18n="createAccountBtn">Create account</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-dashboard" class="view-wrap" style="display:none">
-    <div class="dash-window">
-
-      <div class="dash-tabs">
-        <button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
-          <img src="/static/images/moon-logo.png" alt="DROP">
-        </button>
-        <button class="dash-tab" data-tab="requests">
-          <span data-i18n="requests">Requests</span>
-          <span class="tab-badge" id="reqBadge">!</span>
-        </button>
-        <button class="dash-tab" data-tab="profile"><span data-i18n="profile">Profile</span></button>
-        <button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
-        <button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
-      </div>
-
-      <div class="dash-nav" id="dashNav">
-        <h2 data-i18n="welcomeNav">Welcome</h2>
-        <span id="dashEmail" class="dash-user">user@drop.local</span>
-      </div>
-
-      <div class="dash-hero" id="dashHero">
-        <div class="dash-hero-title">DROP</div>
-        <div class="dash-hero-sub" data-i18n="heroSub">change your life</div>
-      </div>
-
-      <div class="dash-panels">
-
-        <div class="dash-panel active" data-panel="requests">
-          <h3 class="requests-title" data-i18n="incomingRequests">Incoming Requests</h3>
-          <div id="requestsList"><p class="empty" data-i18n="noPendingRequests">No pending requests</p></div>
-        </div>
-
-        <div class="dash-panel" data-panel="profile">
-          <form id="profileForm" novalidate>
-            <div class="id-scene" id="idScene">
-              <div class="id-card3d" id="idCard">
-
-                <div class="id3d-field id3d-firstname">
-                  <label for="pFirstName" data-i18n="firstName">FIRST NAME</label>
-                  <input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
-                </div>
-
-                <div class="id3d-field id3d-lastname">
-                  <label for="pLastName" data-i18n="lastName">LAST NAME</label>
-                  <input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
-                </div>
-
-                <div class="id3d-field id3d-email">
-                  <label for="pEmail" data-i18n="email">EMAIL</label>
-                  <input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
-                </div>
-
-                <div class="id3d-field id3d-phone">
-                  <label for="pPhone" data-i18n="phone">PHONE</label>
-                  <input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
-                </div>
-
-                <div class="id3d-field id3d-country">
-                  <label for="pCountry" data-i18n="country">COUNTRY</label>
-                  <input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
-                </div>
-
-                <div class="id3d-field id3d-city">
-                  <label for="pCity" data-i18n="city">CITY</label>
-                  <input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
-                </div>
-
-                <div class="id3d-field id3d-birth">
-                  <label for="pBirthDate" data-i18n="birthDate">BIRTH DATE</label>
-                  <input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
-                </div>
-
-                <div class="id3d-field id3d-address">
-                  <label for="pAddress" data-i18n="address">ADDRESS</label>
-                  <input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
-                </div>
-
-                <div class="id3d-serial" id="cardSerial">ID:000000</div>
-
-              </div>
-            </div>
-            <div class="profile-actions">
-              <button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="dash-panel" data-panel="sites">
-          <h3 class="requests-title" data-i18n="yourSites">Your Sites</h3>
-          <p class="sites-count" id="sitesCount">0 registered</p>
-          <div id="sitesList" style="margin-top:12px">
-            <p class="empty" data-i18n="noSites">No sites connected yet.</p>
-          </div>
-        </div>
-
-        <div class="dash-panel" data-panel="settings">
-          <div class="dash-card">
-            <h3 data-i18n="account">Account</h3>
-            <p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
-            <button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
-          </div>
-          <div class="dash-card" style="margin-top: 14px;">
-            <h3 data-i18n="language">Language</h3>
-            <div class="lang-switcher">
-              <button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
-              <button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
+</div>
+<div class="dash-panels">
+<div class="dash-panel active" data-panel="requests">
+<h3 class="requests-title" data-i18n="incomingRequests">Incoming Requests</h3>
+<div id="requestsList"><p class="empty" data-i18n="noPendingRequests">No pending requests</p></div>
+</div>
+<div class="dash-panel" data-panel="profile">
+<form id="profileForm" novalidate>
+<div class="id-scene" id="idScene">
+<div class="id-card3d" id="idCard">
+<div class="id3d-field id3d-firstname">
+<label for="pFirstName" data-i18n="firstName">FIRST NAME</label>
+<input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
+</div>
+<div class="id3d-field id3d-lastname">
+<label for="pLastName" data-i18n="lastName">LAST NAME</label>
+<input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
+</div>
+<div class="id3d-field id3d-email">
+<label for="pEmail" data-i18n="email">EMAIL</label>
+<input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
+</div>
+<div class="id3d-field id3d-phone">
+<label for="pPhone" data-i18n="phone">PHONE</label>
+<input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
+</div>
+<div class="id3d-field id3d-country">
+<label for="pCountry" data-i18n="country">COUNTRY</label>
+<input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
+</div>
+<div class="id3d-field id3d-city">
+<label for="pCity" data-i18n="city">CITY</label>
+<input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
+</div>
+<div class="id3d-field id3d-birth">
+<label for="pBirthDate" data-i18n="birthDate">BIRTH DATE</label>
+<input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
+</div>
+<div class="id3d-field id3d-address">
+<label for="pAddress" data-i18n="address">ADDRESS</label>
+<input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
+</div>
+<div class="id3d-serial" id="cardSerial">ID:000000</div>
+</div>
+</div>
+<div class="profile-actions">
+<button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
+</div>
+</form>
+</div>
+<div class="dash-panel" data-panel="sites">
+<h3 class="requests-title" data-i18n="yourSites">Your Sites</h3>
+<p class="sites-count" id="sitesCount">0 registered</p>
+<div id="sitesList" style="margin-top:12px">
+<p class="empty" data-i18n="noSites">No sites connected yet.</p>
+</div>
+</div>
+<div class="dash-panel" data-panel="settings">
+<div class="dash-card">
+<h3 data-i18n="account">Account</h3>
+<p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
+<button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
+</div>
+<div class="dash-card" style="margin-top: 14px;">
+<h3 data-i18n="language">Language</h3>
+<div class="lang-switcher">
+<button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
+<button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </main>
-
 <footer>
-  <div class="f-left">
-    <span data-i18n="footerCopyright">В© 2000вЂ“2026 DROP</span>
-  </div>
+<div class="f-left">
+<span data-i18n="footerCopyright">В© 2000вЂ“2026 DROP</span>
+</div>
 </footer>
-
 <div id="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/centrifuge@5.0.0/dist/centrifuge.min.js"></script>
@@ -4623,7 +4478,6 @@ const ws = {
 <script src="/static/js/ui/dashboard.js"></script>
 <script src="/static/js/background.js"></script>
 <script src="/static/js/app.js"></script>
-
 </body>
 </html>
 
