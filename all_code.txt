@@ -1,0 +1,5565 @@
+﻿
+
+========== controllers\PasswordController.go ==========
+
+package controllers
+
+import (
+	"crypto/rand"
+	"drop/initializers"
+	"drop/models"
+	"drop/services"
+	"math/big"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
+)
+
+func ForgotPassword(c *gin.Context) {
+	var requestBody struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+
+	if err := c.BindJSON(&requestBody); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid email format"})
+		return
+	}
+
+	userEmail := requestBody.Email
+	code, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		c.AbortWithStatus(http.StatusInternalServerError)
+	}
+	err = services.SendCode(c, userEmail, code.String())
+	if err != nil {
+		c.JSON(500, gin.H{
+			"error": "failed to send code to email",
+		})
+	}
+	mail := models.EmailCode{Email: userEmail, Code: code.String()}
+	err = initializers.DB.Create(&mail).Error
+	if err != nil {
+		c.JSON(500, gin.H{
+			"error": "failed to create email code",
+		})
+	}
+	c.JSON(200, gin.H{
+		"message": "code sent",
+	})
+}
+
+func CheckEmailCodeAndChangePassword(c *gin.Context) {
+	var requestBody struct {
+		Email    string `json:"email" binding:"required,email"`
+		Code     string `json:"code" binding:"required"`
+		Password string `json:"password" binding:"required,min=6"`
+	}
+	if err := c.BindJSON(&requestBody); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		return
+	}
+	var emailCode models.EmailCode
+	err := initializers.DB.Where("email = ? AND code = ?", requestBody.Email, requestBody.Code).First(&emailCode).Error
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid email or code"})
+		return
+	}
+	if time.Since(emailCode.CreatedAt) > 15*time.Minute {
+		initializers.DB.Delete(&emailCode)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "code has expired"})
+		return
+	}
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(requestBody.Password), bcrypt.DefaultCost)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to hash password"})
+		return
+	}
+	err = initializers.DB.Model(&models.User{}).Where("email = ?", requestBody.Email).Update("password", string(hashedPassword)).Error
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update password"})
+		return
+	}
+	initializers.DB.Delete(&emailCode)
+
+	c.JSON(http.StatusOK, gin.H{"message": "password changed successfully"})
+}
+
+
+
+========== controllers\SignatureUser.go ==========
+
+package controllers
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+func SignatureObj(c *gin.Context) {
+	var body struct {
+		Text string
+	}
+	if c.Bind(&body) != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"st	ring_to_sign": body.Text,
+	})
+}
+
+// РїРѕРєР° РЅРµ РЅСѓР¶РµРЅ
+
+
+
+========== controllers\SiteController.go ==========
+
+package controllers
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"net/http"
+	"os"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+)
+
+func NewSite(c *gin.Context) {
+	var body struct {
+		Title         string `json:"Title" binding:"required"`
+		PublicSiteKey []byte `json:"PublicSiteKey" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body: " + err.Error(),
+		})
+		return
+	}
+
+	var UserID uint
+	tokenString, err := c.Cookie("Authorization")
+	if err != nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
+		return []byte(os.Getenv("SecretJWT")), nil
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+	if err != nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	if claims, ok := token.Claims.(jwt.MapClaims); ok {
+		userid, exists := claims["userID"]
+		if !exists {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Missing userID claim"})
+			return
+		}
+		userIDFloat, ok := userid.(float64)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid userID claim"})
+			return
+		}
+		UserID = uint(userIDFloat)
+	}
+
+	var count int64
+	res := initializers.DB.Model(&models.Site{}).Where("user_id = ? AND title = ?", UserID, body.Title).Count(&count).Error
+	if res != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Database error",
+		})
+		return
+	}
+	if count > 0 {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Site already exists for this user",
+		})
+		return
+	}
+
+	site := models.Site{Title: body.Title, UserID: UserID, PublicSiteKey: body.PublicSiteKey}
+	result := initializers.DB.Create(&site)
+	
+	if result.Error != nil {
+		
+		if strings.Contains(result.Error.Error(), "unique") || strings.Contains(result.Error.Error(), "duplicate") {
+			c.JSON(http.StatusOK, gin.H{
+				"message": "Site title is globally unique, but treated as success for demo",
+			})
+			return
+		}
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to create User_site: " + result.Error.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Site created successfully",
+	})
+}
+
+
+========== controllers\Site_User_DataSendingController.go ==========
+
+package controllers
+
+import (
+	"crypto/ed25519"
+	"drop/initializers"
+	"drop/models"
+	"encoding/base64"
+	"encoding/json"
+	// "errors"
+	"net/http"
+
+	"github.com/centrifugal/centrifuge"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+)
+
+type MessageToVerify struct {
+	Payload       json.RawMessage `json:"payload"`
+	RequestID     uint            `json:"requestId"`
+	SitePublicKey []byte          `json:"sitePublicKey"`
+}
+
+func RequestData(c *gin.Context, node *centrifuge.Node) {
+	var req struct {
+		SitePublicKey []byte   `json:"SitePublicKey" binding:"required"`
+		Fields        []string `json:"fields" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	var site models.Site
+
+	if err := initializers.DB.
+		Where("public_site_key = ?", req.SitePublicKey).
+		First(&site).Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site not found",
+		})
+		return
+	}
+
+	// var checkPovtorka models.Request
+	// err := initializers.DB.
+	// 	Where("site_public_key = ? AND state = ?", req.SitePublicKey, models.Pending).
+	// 	First(&checkPovtorka).Error
+	// if err == nil {
+	// 	c.JSON(http.StatusBadRequest, gin.H{
+	// 		"error": "Request is already pending",
+	// 	})
+	// 	return
+	// }
+	// if !errors.Is(err, gorm.ErrRecordNotFound) {
+	// 	c.JSON(http.StatusInternalServerError, gin.H{
+	// 		"error": err.Error(),
+	// 	})
+	// 	return
+	// }
+
+	reqModel := models.Request{
+		SitePublicKey: req.SitePublicKey,
+		Site_Title:    site.Title,
+		Fields:        req.Fields,
+		State:         models.Pending,
+	}
+
+	if err := initializers.DB.Create(&reqModel).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to create request",
+		})
+		return
+	}
+
+	payload, err := json.Marshal(reqModel)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	var user models.User
+
+	if err := initializers.DB.
+		First(&user, "id = ?", site.UserID).
+		Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "User not found",
+		})
+		return
+	}
+
+	_, err = node.Publish(
+		"user:"+base64.StdEncoding.EncodeToString(user.PublicKey),
+		payload,
+	)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"status": "ok",
+	})
+}
+
+func CompleteReq(db *gorm.DB, id uint) error {
+	res := db.Model(&models.Request{}).
+		Where("id = ? AND state = ?", id, models.Pending).
+		Update("state", models.Fulfilled)
+
+	if res.Error != nil {
+		return res.Error
+	}
+
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
+
+func ProvideData(c *gin.Context, node *centrifuge.Node) {
+	userRaw, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "unauthorized",
+		})
+		return
+	}
+
+	authUser, ok := userRaw.(models.User)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "invalid user",
+		})
+		return
+	}
+
+	var req struct {
+		RequestID uint            `json:"requestId" binding:"required"`
+		Payload   json.RawMessage `json:"payload" binding:"required"`
+		Signature string          `json:"signature" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	var requestModel models.Request
+
+	res := initializers.DB.
+		First(&requestModel, "id = ?", req.RequestID)
+
+	if res.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request not found",
+		})
+		return
+	}
+
+	if requestModel.State != models.Pending {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request is not pending",
+		})
+		return
+	}
+
+	var site models.Site
+
+	res = initializers.DB.
+		First(&site, "public_site_key = ?", requestModel.SitePublicKey)
+
+	if res.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Site not found",
+		})
+		return
+	}
+
+	//if site.UserID != authUser.ID {
+		//c.JSON(http.StatusForbidden, gin.H{
+			//"error": "access denied",
+		//})
+		//return
+	//}
+
+	var payloadMap map[string]any
+
+	if err := json.Unmarshal(req.Payload, &payloadMap); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid payload format",
+		})
+		return
+	}
+
+	allowedFields := make(map[string]bool)
+
+	for _, field := range requestModel.Fields {
+		allowedFields[field] = true
+	}
+
+	for key := range payloadMap {
+		if !allowedFields[key] {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "Invalid payload too much info",
+			})
+			return
+		}
+	}
+
+	signature, err := base64.StdEncoding.DecodeString(req.Signature)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Signature is invalid",
+		})
+		return
+	}
+
+	messageToSign := MessageToVerify{
+		RequestID:     req.RequestID,
+		SitePublicKey: requestModel.SitePublicKey,
+		Payload:       req.Payload,
+	}
+
+	messageBytes, err := json.Marshal(messageToSign)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to create message",
+		})
+		return
+	}
+
+	if !ed25519.Verify(authUser.PublicKey, messageBytes, signature) {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid signature",
+		})
+		return
+	}
+
+	message := map[string]any{
+		"type":          "data_response",
+		"requestId":     req.RequestID,
+		"sitePublicKey": requestModel.SitePublicKey,
+		"payload":       req.Payload,
+		"signature":     req.Signature,
+	}
+
+	payload, err := json.Marshal(message)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	if err := CompleteReq(initializers.DB, req.RequestID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update request status: " + err.Error(),
+		})
+		return
+	}
+
+	_, err = node.Publish(
+		"site:"+base64.StdEncoding.EncodeToString(requestModel.SitePublicKey),
+		payload,
+	)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"status": "ok",
+	})
+}
+
+
+========== controllers\UserProfileController.go ==========
+
+package controllers
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"drop/services"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+func GetUserProfile(c *gin.Context) {
+	UserID, exists := c.Get("userId")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
+		return
+	}
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "UserID is not of type uint"})
+		return
+	}
+	if services.CheckUserProfile(&id) {
+		var User models.UserProfile
+		err := initializers.DB.Model(models.UserProfile{}).Where("user_id = ?", UserID).First(&User).Error
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"User Profile": User,
+		})
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"User Profile": nil,
+		})
+	}
+
+}
+
+func CreateUserProfile(c *gin.Context) {
+	var profile models.UserProfile
+	if err := c.ShouldBindJSON(&profile); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Cant read data",
+		})
+		return
+	}
+	UserID, exists := c.Get("userId")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "UserID not found in context"})
+		return
+	}
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "UserID is not of type uint"})
+		return
+	}
+	if services.CheckUserProfile(&id) {
+		c.JSON(http.StatusConflict, gin.H{
+			"error": "Already have this User",
+		})
+		return
+	} else {
+		profile.UserID = id
+		if err := services.CreateUserProfile(&profile); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to create UserProfile",
+			})
+			return
+		}
+		c.JSON(http.StatusCreated, gin.H{
+			"message": "User profile created",
+		})
+	}
+}
+
+func UpdateUserProfile(c *gin.Context) {
+	var profile models.UserProfile
+
+	if err := c.ShouldBindJSON(&profile); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Cant read data",
+		})
+		return
+	}
+
+	UserID, exists := c.Get("userId")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "UserID not found in context",
+		})
+		return
+	}
+
+	id, ok := UserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "UserID is not of type uint",
+		})
+		return
+	}
+
+	var existingProfile models.UserProfile
+
+	if err := initializers.DB.
+		Where("user_id = ?", id).
+		First(&existingProfile).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "User profile not found",
+		})
+		return
+	}
+
+	profile.UserID = id
+	profile.ID = existingProfile.ID
+
+	if err := initializers.DB.Save(&profile).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update UserProfile",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "User profile updated",
+	})
+}
+
+
+========== controllers\usersController.go ==========
+
+package controllers
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"encoding/base64"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+	"golang.org/x/crypto/bcrypt"
+)
+
+func SignUp(c *gin.Context) {
+	var body struct {
+		Email     string `json:"email" binding:"required,email"`
+		Password  string `json:"password" binding:"required,min=6"`
+		PublicKey []byte `json:"publicKey" binding:"required"`
+		Role      models.Role_us
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to read body: " + err.Error()})
+		return
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(body.Password), 10)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body",
+		})
+		return
+	}
+	user := models.User{Email: body.Email, Password: string(hash), PublicKey: body.PublicKey, Role: body.Role}
+	result := initializers.DB.Create(&user)
+	if result.Error != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to create user",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{})
+}
+
+type Role string
+
+const (
+	RoleSite Role = "site"
+	RoleUser Role = "user"
+)
+
+func Login(c *gin.Context) {
+	var body struct {
+		Email    string `json:"email" binding:"required,email"`
+		Password string `json:"password" binding:"required,min=6"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body: " + err.Error(),
+		})
+		return
+	}
+	var user models.User
+	initializers.DB.First(&user, "email = ?", body.Email)
+	if user.ID == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid email or password",
+		})
+		return
+	}
+	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(body.Password))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid email or password",
+		})
+		return
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"userID": user.ID,
+		"role":   user.Role,
+		"sub":    user.ID,
+		"exp":    time.Now().Add(time.Hour * 24 * 30).Unix(),
+	})
+	tokenString, err := token.SignedString([]byte(os.Getenv("SecretJWT")))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid to create token",
+		})
+		return
+	}
+
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie("Authorization", tokenString, 3600*24*30, "", "", false, true)
+	c.JSON(http.StatusOK, gin.H{
+		"email":  user.Email,
+		"PubKey": user.PublicKey,
+		"role":   user.Role,
+	})
+}
+
+func Validate(c *gin.Context) {
+	rawUser, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found in context"})
+		return
+	}
+	user, ok := rawUser.(models.User)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"id":     user.ID,
+		"email":  user.Email,
+		"role":   user.Role,
+		"pubKey": user.PublicKey,
+	})
+}
+
+func GetPublicKey(c *gin.Context) {
+	email := c.Query("email")
+	if email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Failed to read body",
+		})
+		return
+	}
+
+	
+	// var PubKey []byte
+	// err := initializers.DB.Model(&models.User{}).
+	// 	Where("email = ?", email).
+	// 	Pluck("public_key", &PubKey).Error
+	// if err != nil {
+	// 	c.JSON(http.StatusNotFound, gin.H{
+	// 		"error": "Not found public key for this Email",
+	// 	})
+	// }
+	// c.JSON(http.StatusOK, gin.H{
+	// 	"PublicKey": PubKey,
+	// })
+
+	var user models.User
+	err := initializers.DB.Select("public_key").Where("email = ?", email).First(&user).Error
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Not found public key for this Email",
+		})
+		return 
+	}
+
+	pubKeyBase64 := base64.StdEncoding.EncodeToString(user.PublicKey)
+
+	c.JSON(http.StatusOK, gin.H{
+		"PublicKey": pubKeyBase64,
+	})
+}
+
+func LogOut(c *gin.Context) {
+	c.SetCookie("Authorization", "", -1, "", "", false, true)
+	c.JSON(http.StatusOK, gin.H{"status": "logged out"})
+}
+
+type SRM struct {
+	PSK   []byte
+	Title string
+}
+
+func LastMonthRequests(c *gin.Context) {
+	email := c.Query("email")
+	if email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to read email",
+		})
+		return
+	}
+	var userId uint
+	res := initializers.DB.Model(&models.User{}).Select("id").Where("email = ?", email).Take(&userId).Error
+	if res != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to search user",
+		})
+		return
+	}
+	var UserSites []SRM
+	res = initializers.DB.Model(&models.Site{}).Select("public_site_key, title").Where("user_id = ?", userId).Scan(&UserSites).Error
+	if res != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "failed to search site title",
+		})
+		return
+	}
+	var Requests []models.Request
+	for _, title := range UserSites {
+		var req models.Request
+		res = initializers.DB.Model(&models.Request{}).Where("site_title = ? AND site_public_key = ?", title.Title, title.PSK).First(&req).Error
+		if res != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": "failed to search that site req",
+				"site":  title.Title,
+			})
+		}
+		Requests = append(Requests, req)
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"Requests": Requests,
+	})
+}
+
+func GetSites(c *gin.Context) {
+	rawUser, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found in context"})
+		return
+	}
+	user, ok := rawUser.(models.User)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user type"})
+		return
+	}
+
+	var sites []models.Site
+	err := initializers.DB.Where("user_id = ?", user.ID).Find(&sites).Error
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch sites"})
+		return
+	}
+
+	type SiteResponse struct {
+		Title         string           `json:"title"`
+		PublicSiteKey string           `json:"publicSiteKey"`
+		Requests      []models.Request `json:"requests"`
+	}
+
+	var response []SiteResponse
+	for _, site := range sites {
+		var requests []models.Request
+		initializers.DB.Where("site_public_key = ?", site.PublicSiteKey).
+			Order("updated_at DESC").
+			Limit(10).
+			Find(&requests)
+
+		response = append(response, SiteResponse{
+			Title:         site.Title,
+			PublicSiteKey: base64.StdEncoding.EncodeToString(site.PublicSiteKey),
+			Requests:      requests,
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{"sites": response})
+}
+
+
+========== controllers\wsTokenController.go ==========
+
+package controllers
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"drop/services"
+	"encoding/base64"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+func GetWsToken(c *gin.Context) {
+	userRaw, exists := c.Get("user")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "unauthorized",
+		})
+		return
+	}
+
+	user, ok := userRaw.(models.User)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "invalid user",
+		})
+		return
+	}
+
+	var body struct {
+		Type string `json:"type"`
+	}
+
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "bad request",
+		})
+		return
+	}
+
+	switch body.Type {
+	case "user":
+		token, err := services.GenerateWsToken(
+			string(user.ID),
+			base64.StdEncoding.EncodeToString(user.PublicKey),
+			"user",
+		)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "failed to generate WS token",
+			})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{
+			"wsToken": token,
+		})
+
+	case "site":
+		var site models.Site
+
+		
+		if err := initializers.DB.
+			Where("user_id = ?", user.ID).
+			Order("id DESC").
+			First(&site).
+			Error; err != nil {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": "access denied: no site found for this user",
+			})
+			return
+		}
+
+		token, err := services.GenerateWsToken(
+			string(user.ID),
+			base64.StdEncoding.EncodeToString(site.PublicSiteKey),
+			"site",
+		)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "failed to generate WS token",
+			})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{
+			"wsToken": token,
+		})
+
+	default:
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid type",
+		})
+	}
+}
+
+
+========== initializers\connectToDb.go ==========
+
+package initializers
+
+import (
+	"os"
+
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
+
+var DB *gorm.DB
+
+func ConnectToDb() {
+	var err error
+	dsn := os.Getenv("DB")
+	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		panic("Failed to connect to db")
+	}
+}
+
+
+
+========== initializers\loadEnvVariables.go ==========
+
+package initializers
+
+import (
+	"log"
+
+	"github.com/joho/godotenv"
+)
+
+func LoadEnvVariables() {
+	err := godotenv.Load()
+
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
+}
+
+
+
+========== initializers\syncDatabse.go ==========
+
+package initializers
+
+import "drop/models"
+
+func SyncDatabse() {
+	DB.AutoMigrate(&models.User{})
+	DB.AutoMigrate(&models.Site{})
+	DB.AutoMigrate(&models.Request{})
+	DB.AutoMigrate(&models.UserProfile{})
+	DB.AutoMigrate(&models.EmailCode{})
+	DB.AutoMigrate(&models.SiteOwner{})
+}
+
+
+
+========== middleware\requireAuth.go ==========
+
+package middleware
+
+import (
+	"drop/initializers"
+	"drop/models"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+)
+
+func RequireAuth(c *gin.Context) {
+	tokenString, err := c.Cookie("Authorization")
+	if err != nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
+
+		return []byte(os.Getenv("SecretJWT")), nil
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+	if err != nil {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
+	if claims, ok := token.Claims.(jwt.MapClaims); ok {
+		expVal, exists := claims["exp"]
+		if !exists {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Missing expiration claim"})
+			return
+		}
+
+		expTime, ok := expVal.(float64)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid expiration format"})
+			return
+		}
+
+		if float64(time.Now().Unix()) > expTime {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Token expired"})
+			return
+		}
+
+		var user models.User
+		initializers.DB.First(&user, claims["sub"])
+		if user.ID == 0 {
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+		c.Set("user", user)
+		c.Set("userId", user.ID)
+		c.Next()
+	} else {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
+}
+
+
+
+========== middleware\wsAuthMiddleware.go ==========
+
+package middleware
+
+import (
+	"encoding/json"
+	"net/http"
+	"os"
+
+	"drop/services"
+
+	"github.com/centrifugal/centrifuge"
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+)
+
+func WsAuthMiddleware(c *gin.Context) {
+	wsTokenString := c.Query("token")
+
+	if wsTokenString == "" {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Missing WS token"},
+		)
+		return
+	}
+
+	token, err := jwt.ParseWithClaims(
+		wsTokenString,
+		&services.WsClaims{},
+		func(token *jwt.Token) (any, error) {
+			return []byte(os.Getenv("SecretJWT")), nil
+		},
+		jwt.WithValidMethods(
+			[]string{jwt.SigningMethodHS256.Alg()},
+		),
+	)
+
+	if err != nil {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Invalid WS token"},
+		)
+		return
+	}
+
+	wsClaims, ok := token.Claims.(*services.WsClaims)
+	if !ok {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Invalid WS claims"},
+		)
+		return
+	}
+
+	if wsClaims.Type != "ws" {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Invalid token type"},
+		)
+		return
+	}
+
+	if wsClaims.UserID == "" {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Missing user_id"},
+		)
+		return
+	}
+
+	if wsClaims.PubKey == "" {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Missing pub_key"},
+		)
+		return
+	}
+
+	if wsClaims.Role != "user" && wsClaims.Role != "site" {
+		c.AbortWithStatusJSON(
+			http.StatusUnauthorized,
+			gin.H{"error": "Invalid role"},
+		)
+		return
+	}
+
+	info, err := json.Marshal(map[string]string{
+		"role":   wsClaims.Role,
+		"pubKey": wsClaims.PubKey,
+	})
+
+	if err != nil {
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+
+	cred := &centrifuge.Credentials{
+		UserID: wsClaims.UserID,
+		Info:   info,
+	}
+
+	ctx := centrifuge.SetCredentials(
+		c.Request.Context(),
+		cred,
+	)
+
+	c.Request = c.Request.WithContext(ctx)
+
+	c.Next()
+}
+
+
+
+========== models\EmailCode.go ==========
+
+package models
+
+import "time"
+
+type EmailCode struct {
+	ID        uint   `gorm:"primarykey"`
+	Email     string `gorm:"index"`
+	Code      string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+
+
+========== models\Request.go ==========
+
+package models
+
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
+
+type StateReq string
+
+const (
+	Pending   StateReq = "pending"
+	Fulfilled StateReq = "fulfilled"
+)
+
+type Request struct {
+	ID            uint   `gorm:"primaryKey"`
+	SitePublicKey []byte `gorm:"type:bytea;not null"`
+	Site_Title    string
+	State         StateReq `json:"state"`                    
+	Fields        []string `gorm:"serializer:json" json:"fields"` 
+	UpdatedAt     time.Time `json:"updatedAt"`              
+	DeletedAt     gorm.DeletedAt
+}
+
+
+========== models\SiteOwner.go ==========
+
+package models
+
+import "gorm.io/gorm"
+
+type SiteOwner struct {
+	gorm.Model
+	Email    string `gorm:"unique"`
+	Password string
+	Title    string `gorm:"unique"`
+}
+
+
+
+========== models\sitesModel.go ==========
+
+package models
+
+type Site struct {
+	ID            uint   `gorm:"primaryKey"`
+	Title         string `gorm:"unique"`
+	UserID        uint   `gorm:"index; not null"`
+	PublicSiteKey []byte `gorm:"type:bytea;not null"`
+}
+
+
+
+========== models\userModel.go ==========
+
+package models
+
+import "gorm.io/gorm"
+
+type Role_us string
+
+const (
+	RoleSite Role_us = "site"
+	RoleUser Role_us = "user"
+)
+
+type User struct {
+	gorm.Model
+	Email     string `gorm:"unique"`
+	Password  string
+	PublicKey []byte `gorm:"type:bytea;not null"`
+	Role      Role_us
+}
+
+
+
+========== models\UserProfile.go ==========
+
+package models
+
+import "gorm.io/gorm"
+
+type UserProfile struct {
+	gorm.Model
+	UserID    uint `gorm:"uniqueIndex;not null" json:"-"`
+	FirstName string
+	LastName  string
+	Email     string
+	Phone     string
+	Addres    string
+	City      string
+	Country   string
+	BirthDate string
+}
+
+
+
+========== services\Keys.go ==========
+
+package services
+
+import (
+	"crypto/ed25519"
+	"crypto/rand"
+)
+
+func CreateKeys() []byte {
+
+	publicKey, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		panic(err)
+	}
+	//privString := base64.StdEncoding.EncodeToString(privateKey)
+
+	return publicKey
+
+}
+
+
+
+========== services\sendCodes.go ==========
+
+package services
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	"github.com/resend/resend-go/v3"
+)
+
+func SendCode(ctx context.Context, email string, code string) error {
+	client := resend.NewClient(os.Getenv("RESEND_API_KEY"))
+
+	params := &resend.SendEmailRequest{
+		From:    fmt.Sprintf("%s <%s>", os.Getenv("RESEND_SENDER_NAME"), os.Getenv("RESEND_SENDER_EMAIL")),
+		To:      []string{email},
+		Subject: "РљРѕРґ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ РїР°СЂРѕР»СЏ",
+		Text:    fmt.Sprintf("Р’Р°С€ РєРѕРґ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ РїР°СЂРѕР»СЏ: %s\n\nРљРѕРґ РґРµР№СЃС‚РІСѓРµС‚ 10 РјРёРЅСѓС‚.", code),
+	}
+
+	_, err := client.Emails.SendWithContext(ctx, params)
+	return err
+}
+
+
+
+========== services\UserProfileCheck.go ==========
+
+package services
+
+import (
+	"drop/initializers"
+	"drop/models"
+)
+
+func CheckUserProfile(UserId *uint) bool {
+	var UserProfile models.UserProfile
+	err := initializers.DB.Where("user_id = ?", UserId).First(&UserProfile).Error
+	if err != nil {
+		return false
+	}
+	if UserProfile.ID == 0 {
+		return false
+	}
+	return true
+}
+
+func CreateUserProfile(pr *models.UserProfile) error {
+	res := initializers.DB.Create(pr)
+	return res.Error
+}
+
+
+
+========== services\WsToken.go ==========
+
+package services
+
+import (
+	"os"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+)
+
+type WsClaims struct {
+	UserID string `json:"user_id"`
+	PubKey string `json:"pub_key"`
+	Role   string `json:"role"`
+	Type   string `json:"type"`
+	jwt.RegisteredClaims
+}
+
+func GenerateWsToken(userID string, pubKey string, role string) (string, error) {
+	claims := WsClaims{
+		UserID: userID,
+		PubKey: pubKey,
+		Role:   role,
+		Type:   "ws",
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			Subject:   userID,
+		},
+	}
+
+	token := jwt.NewWithClaims(
+		jwt.SigningMethodHS256,
+		claims,
+	)
+
+	return token.SignedString([]byte(os.Getenv("SecretJWT")))
+}
+
+
+
+========== static\css\base.css ==========
+
+:root{
+  --pad:clamp(20px,10vw,250px);
+  --mono:'IBM Plex Mono','Courier New',ui-monospace,monospace;
+  --pix:'Silkscreen',monospace;
+  --pixbody:'VT323',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+a{cursor:pointer}
+
+.bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:#0a0a0a;
+}
+#spiral-canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+
+header{
+  position:relative;z-index:2;background:#000;height:66px;
+  display:flex;align-items:center;justify-content:flex-start;padding:0 var(--pad);
+}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo .mark{
+  width:32px;height:32px;display:block;border-radius:50%;
+  object-fit:cover;image-rendering:pixelated;
+}
+.logo .word{
+  font-family:'Geist Pixel',monospace;
+  font-size:30px;
+  color:#fff;
+  display:block;
+  line-height:1;
+  letter-spacing:.04em;
+  font-weight:600;
+  text-shadow: 1px 0 0 currentColor;
+}
+.mark rect{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.logo:hover .mark rect:nth-child(1){transform:translateX(5px)}
+.logo:hover .mark rect:nth-child(2){transform:translateX(-6px)}
+.logo:hover .mark rect:nth-child(3){transform:translateX(4px)}
+.logo:hover .mark rect:nth-child(4){transform:translateX(-6px)}
+.logo:hover .mark rect:nth-child(5){transform:translateX(5px)}
+.help{
+  position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:50%;border:0;background:#3a3a3d;color:#9a9a9f;
+  font-size:13px;font-weight:600;transition:.2s;
+}
+.help:hover{background:#4a4a4e;color:#fff}
+
+main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:44px var(--pad)}
+.view-wrap{width:100%;display:flex;justify-content:center;align-items:center;flex:1}
+
+footer{
+  position:relative;z-index:2;display:flex;justify-content:center;align-items:center;
+  gap:14px;flex-wrap:wrap;padding:14px var(--pad) 18px;color:#fff;font-size:12.5px;
+  text-shadow:0 1px 6px rgba(60,10,60,.35);
+}
+.f-left{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+
+#toast{
+  position:fixed;left:50%;bottom:64px;transform:translate3d(-50%,16px,0);opacity:0;z-index:9;
+  background:#000;color:#fff;font-family:var(--mono);font-size:13px;font-weight:700;
+  padding:10px 20px;border:2px solid #fff;box-shadow:6px 6px 0 rgba(0,0,0,.6);
+  transition:.3s;pointer-events:none;
+}
+#toast.show{opacity:1;transform:translate3d(-50%,0,0)}
+
+@media (max-width:760px){
+  :root{--pad:28px}
+  main{justify-content:center;padding-top:32px}
+}
+@media (prefers-reduced-motion:reduce){
+}
+
+
+========== static\css\dashboard.css ==========
+
+#view-dashboard {
+  align-items: stretch;
+  padding-top: 44px;
+}
+
+.dash-window {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  min-height: 100%;
+  background: #fff;
+  border: 1px solid #000;
+  box-shadow: 10px 10px 0 #000;
+  color: #000;
+  padding: 20px;
+  animation: cardIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.dash-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #000;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dash-nav h2 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dash-user {
+  font-family: var(--mono);
+  font-size: 13px;
+  margin-right: 16px;
+  color: #444;
+}
+
+.dash-btn {
+  height: 28px;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 14px;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+
+.dash-btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+.dash-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.dash-hero {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 66px - 44px - 44px - 50px - 40px - 60px);
+  text-align: center;
+}
+
+.dash-hero.active {
+  display: flex;
+}
+
+.dash-hero-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 72px;
+  line-height: 1;
+  color: #000;
+}
+
+.dash-hero-sub {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 30px;
+  color: #000;
+  margin-top: 10px;
+}
+
+.dash-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px 1.15fr repeat(3, 1fr);
+  width: auto;
+  margin: -21px -21px 26px;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #eee;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dash-tab-logo {
+  padding: 0;
+  gap: 0;
+}
+
+.dash-tab-logo img {
+  height: 22px;
+  width: 22px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.dash-tabs::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 100%;
+  height: 2px;
+  background: linear-gradient(to bottom, #aaa, #eee);
+  box-shadow: 0 1px 0 #fff;
+}
+
+.dash-tab {
+  position: relative;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  color: #333;
+  text-shadow: 0 1px 0 #fff;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
+  border-left: 1px solid #aaa;
+  border-right: 1px solid rgba(255, 255, 255, 0.85);
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
+  will-change: transform;
+}
+
+.dash-tab:hover {
+  transform: translateY(-4px) scale(1.04);
+  z-index: 2;
+  filter: brightness(1.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
+}
+
+.dash-tab.active,
+.dash-tab.active:hover {
+  transform: none;
+  filter: none;
+  background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.dash-panel {
+  display: none;
+  animation: cardIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.dash-panel.active {
+  display: block;
+}
+
+.dash-content {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dash-content p {
+  margin-bottom: 16px;
+}
+
+.dash-card {
+  border: 1px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.dash-card h3 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.status-offline {
+  color: #c00;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.status-online {
+  color: #0a0;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+#requestsList {
+  min-height: 40px;
+}
+
+.dash-panel .empty {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  color: #666;
+  margin: 8px 0;
+}
+
+#reqBadge {
+  display: none;
+}
+
+.tab-badge {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  margin-top: -7px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  line-height: 1;
+  color: #d00;
+  text-shadow: 0 1px 0 #fff;
+  animation: swing 1.2s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+@keyframes swing {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-4deg); }
+  75% { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.requests-title {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000;
+  margin: 0 0 18px;
+  letter-spacing: 0.3px;
+}
+
+.req-card {
+  background: #fff;
+  border: 1px solid #000;
+  box-shadow: 10px 10px 0 #000;
+  margin-bottom: 26px;
+  overflow: hidden;
+  animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.req-titlebar {
+  height: 20px;
+  border-bottom: 1px solid #000;
+  background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
+  display: grid;
+  grid-template-columns: 12px 1fr 12px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.req-close-box {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 1px solid #000;
+  flex-shrink: 0;
+  transition: background 0.1s;
+}
+
+.req-close-box:hover {
+  background: #000;
+}
+
+.req-title-text {
+  margin: 0 auto;
+  background: #fff;
+  padding: 0 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.req-site-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  background: #000;
+  color: #fff;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.req-body {
+  padding: 20px;
+}
+
+.req-section-title {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #555;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.req-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  height: 44px;
+  border: 2px solid #000;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+
+.req-field-row:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+  background: #fafafa;
+}
+
+.req-field-row.missing {
+  background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+  border: 2px dashed #999;
+  cursor: default;
+}
+
+.req-field-row.missing:hover {
+  transform: none;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.req-field-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.req-field-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #000;
+  accent-color: #000;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.req-field-name {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.req-field-value {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  color: #000;
+  text-align: right;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.req-field-value.missing-text {
+  color: #888;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.req-missing-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f9f9f9;
+  border: 1px dashed #999;
+  margin-bottom: 16px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: #555;
+  font-weight: 700;
+}
+
+.req-missing-banner .link-btn {
+  color: #000;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.req-missing-banner .link-btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+.req-actions-new {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 0 20px 20px;
+}
+
+.req-btn-decline {
+  height: 46px;
+  padding: 0 24px;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
+}
+
+.req-btn-decline:hover {
+  background: #000;
+  color: #fff;
+}
+
+.req-btn-decline:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.req-btn-send {
+  height: 46px;
+  padding: 0 25px;
+  background: #000;
+  color: #fff;
+  border: 2px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+
+.req-btn-send:hover {
+  background: #222;
+}
+
+.req-btn-send:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.req-btn-send:disabled {
+  background: #666;
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+
+.id-scene {
+  perspective: 1200px;
+  padding: 24px 0 36px;
+}
+
+.id-card3d {
+  position: relative;
+  width: 640px;
+  max-width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 1.586;
+  background: url("/static/images/idcard.jpg") center/cover no-repeat;
+  border: 2px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease;
+}
+
+.id3d-field {
+  position: absolute;
+  transform: translateZ(30px);
+}
+
+.id3d-field label {
+  display: block;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #333;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.id3d-field input {
+  width: 100%;
+  height: 30px;
+  border: 2px solid #000;
+  background: #fff;
+  padding: 0 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  color: #000;
+  box-shadow: 3px 3px 0 #000;
+  outline: none;
+}
+
+.id3d-field input:focus {
+  outline: 1px dashed #000;
+  outline-offset: 2px;
+}
+
+.id3d-field input::placeholder {
+  color: #aaa;
+}
+
+.id3d-firstname { top: 22%; left: 10%; width: 62%; }
+.id3d-lastname { top: 34%; left: 10%; width: 62%; }
+.id3d-email { top: 46%; left: 10%; width: 62%; }
+.id3d-phone { top: 58%; left: 10%; width: 62%; }
+.id3d-country { top: 70%; left: 10%; width: 29%; }
+.id3d-city { top: 70%; left: 43%; width: 29%; }
+.id3d-birth { top: 82%; left: 10%; width: 29%; }
+.id3d-address { top: 82%; left: 43%; width: 29%; }
+
+.id3d-serial {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #000;
+  transform: translateZ(30px);
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.sites-count {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: #666;
+  margin: 0 0 18px;
+  letter-spacing: 0.3px;
+}
+
+.site-card {
+  background: #fff;
+  border: 1px solid #000;
+  box-shadow: 10px 10px 0 #000;
+  margin-bottom: 26px;
+  overflow: hidden;
+  animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.site-titlebar {
+  height: 20px;
+  border-bottom: 1px solid #000;
+  background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 2px);
+  display: grid;
+  grid-template-columns: 12px 1fr 12px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.site-close-box {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 1px solid #000;
+  flex-shrink: 0;
+}
+
+.site-title-text {
+  margin: 0 auto;
+  background: #fff;
+  padding: 0 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.site-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  background: #000;
+  color: #fff;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.site-body {
+  padding: 20px;
+}
+
+.site-key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.site-key-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #555;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+}
+
+.site-key-value {
+  flex: 1;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: #000;
+  background: #fff;
+  padding: 4px 8px;
+  border: 1px solid #000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.site-copy-btn {
+  height: 26px;
+  padding: 0 12px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #000;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.site-copy-btn:hover {
+  background: #222;
+}
+
+.site-requests-title {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #555;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.site-requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-empty {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+  padding: 12px;
+  text-align: center;
+  border: 1px dashed #ccc;
+}
+
+.site-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid #000;
+  background: #fff;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.site-request-row.fulfilled {
+  background: #fafafa;
+}
+
+.site-request-row.pending {
+  background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+  border-style: dashed;
+}
+
+.site-request-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.site-request-state {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  filter: grayscale(100%); /* <-- РРЎРџР РђР’Р›Р•РќРћ: РѕР±РµСЃС†РІРµС‡РёРІР°РµС‚ С†РІРµС‚РЅС‹Рµ СЌРјРѕРґР·Рё вњ“ Рё вЏі */
+}
+
+.site-request-row.fulfilled .site-request-state {
+  color: #555; /* <-- РРЎРџР РђР’Р›Р•РќРћ: СЃ Р·РµР»С‘РЅРѕРіРѕ #008000 РЅР° СЃРµСЂС‹Р№ #555 */
+}
+
+.site-request-row.pending .site-request-state {
+  color: #888;
+  font-style: italic;
+}
+
+.site-request-date {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: #666;
+}
+
+.site-request-fields {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: #000;
+  text-align: right;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lang-switcher {
+  display: flex;
+  gap: 3px;
+  margin-top: 10px;
+  background: #fff;
+  padding: 3px;
+}
+
+.lang-switcher .lang-btn {
+  height: 32px;
+  padding: 0 18px;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
+  outline: none;
+  box-shadow: 3px 3px 0 #000;
+  margin: 0;
+  line-height: 32px;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  text-transform: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lang-switcher .lang-btn:hover {
+  background: #eee;
+  color: #000;
+}
+
+.lang-switcher .lang-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+  background: #ddd;
+}
+
+.lang-switcher .lang-btn:focus {
+  outline: none;
+}
+
+.lang-switcher .lang-btn.active {
+  background: #000 !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 #000 !important;
+}
+
+.lang-switcher .lang-btn.active:hover {
+  background: #222 !important;
+  color: #fff !important;
+}
+
+.lang-switcher .lang-btn.active:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000 !important;
+  background: #000 !important;
+  color: #fff !important;
+}
+
+.lang-switcher .lang-btn.active:focus {
+  outline: none;
+}
+
+.lang-switcher .lang-btn[data-lang="ru"].active,
+.lang-switcher .lang-btn[data-lang="en"].active {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+@media (max-width: 600px) {
+  .id-scene { padding: 12px 0 24px; }
+  .id-card3d { transform-style: flat; }
+  .id3d-field { transform: none; }
+  .id3d-serial { transform: none; }
+  .id3d-field label { display: none; }
+  .id3d-field input {
+    height: 22px;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 #000;
+    padding: 0 5px;
+  }
+
+  .dash-tabs {
+    grid-template-columns: 38px repeat(4, 1fr);
+    margin: -21px -21px 26px;
+  }
+  .dash-tab {
+    font-size: 10px;
+    height: 28px;
+    padding: 0 4px;
+    letter-spacing: 0;
+  }
+  .dash-tab-logo img { height: 16px; width: 16px; }
+  .tab-badge { right: 3px; font-size: 11px; }
+  .dash-hero-title { font-size: 44px; }
+  .dash-hero-sub { font-size: 20px; }
+
+  .req-card { box-shadow: 6px 6px 0 #000; }
+  .req-title-text { font-size: 9px; }
+  .req-site-icon { width: 12px; height: 12px; font-size: 8px; }
+
+  .site-card { box-shadow: 6px 6px 0 #000; }
+  .site-title-text { font-size: 9px; }
+  .site-icon { width: 12px; height: 12px; font-size: 8px; }
+  .site-key-row { flex-direction: column; align-items: stretch; }
+  .site-key-value { width: 100%; }
+  .site-request-row { flex-direction: column; align-items: flex-start; }
+  .site-request-fields { text-align: left; width: 100%; }
+}
+
+
+========== static\css\login.css ==========
+
+.window{
+  position:relative;width:400px;max-width:100%;
+  background:#fff;border:1px solid #000;
+  box-shadow:10px 10px 0 #000;
+  color:#000;
+  animation:cardIn .55s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+
+.titlebar{
+  height:20px;border-bottom:1px solid #000;
+  background:repeating-linear-gradient(0deg,#000 0 1px,#fff 1px 2px);
+  display:flex;align-items:center;padding:0 4px;
+}
+.close-box{
+  width:12px;height:12px;background:#fff;border:1px solid #000;flex-shrink:0;
+}
+.close-box:active{background:#000}
+.title-text{
+  margin:0 auto;background:#fff;padding:0 8px;
+  font-family:'Geist Mono',monospace;
+  font-size:10px;
+  font-weight:400;
+  white-space:nowrap;
+}
+
+.wcontent{padding:18px 20px 20px}
+
+.head{
+  font-family:'Geist Mono',monospace;
+  font-size:16px;
+  font-weight:500;
+  margin:0 0 10px;
+  letter-spacing:0;
+}
+.head .star{margin-right:6px}
+
+.p{
+  font-family:'Geist Mono',monospace;
+  font-size:15px;
+  font-weight:400;
+  line-height:1.45;
+  margin:0 0 18px;
+  color:#222;
+}
+.p b{font-weight:500}
+
+.rule{
+  height:2px;
+  background:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 3px);
+  margin:16px 0;
+}
+
+.switch{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-family:'Geist Mono',monospace;
+  font-size:13px;
+  font-weight:400;
+  margin-top:14px;
+}
+.switch a{font-weight:500;text-decoration:underline}
+.switch a:hover{background:#000;color:#fff}
+
+.legal{
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  font-weight:400;
+  line-height:1.5;
+  margin-top:12px;
+  color:#333;
+}
+.legal a{text-decoration:underline}
+.legal a:hover{background:#000;color:#fff}
+
+.back{
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  font-weight:400;
+  background:none;
+  border:0;
+  padding:0;
+  text-decoration:underline;
+  display:inline-block;
+  margin-bottom:10px;
+}
+.back:hover{background:#000;color:#fff}
+
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:0.4px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  color:#333;
+}
+.pwrap{position:relative}
+.pwrap .fic{
+  position:absolute;left:0;top:0;bottom:0;width:24px;
+  display:flex;align-items:center;justify-content:center;
+  border-right:1px solid #000;
+  background:repeating-linear-gradient(0deg,transparent 0 1px,#ececec 1px 2px);
+}
+.pwrap .fic svg{width:13px;height:13px;shape-rendering:crispEdges}
+.field input{
+  width:100%;height:32px;border:1px solid #000;background:#fff;
+  padding:0 8px 0 30px;
+  font-family:'Geist Mono',monospace;
+  font-size:14px;
+  font-weight:400;
+  color:#000;
+  outline:none;box-shadow:2px 2px 0 #000;
+}
+.field input:focus{outline:1px dashed #000;outline-offset:2px}
+.field input::placeholder{
+  color:#999;
+  font-family:'Geist Mono',monospace;
+  font-size:14px;
+  font-weight:400;
+}
+.eye{
+  position:absolute;right:0;top:0;bottom:0;width:24px;border:0;border-left:1px solid #000;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+}
+.eye:hover{background:#ececec}
+.eye svg{width:13px;height:13px;shape-rendering:crispEdges}
+.field.bad input{background:repeating-linear-gradient(45deg,#ffd9d9 0 2px,#fff 2px 4px)}
+.err{
+  display:none;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;
+  font-weight:400;
+  color:#c00;
+  margin-top:6px;
+}
+.field.bad .err{display:block}
+
+.forgot{
+  display:block;
+  text-align:right;
+  font-family:'Geist Mono',monospace;
+  font-size:12px;
+  font-weight:400;
+  text-decoration:underline;
+  margin:-2px 0 16px;
+  color:#000;
+}
+.forgot:hover{background:#000;color:#fff}
+
+.primary{
+  width:100%;height:38px;background:#fff;color:#000;border:3px solid #000;
+  box-shadow:4px 4px 0 #000;
+  font-family:'Geist Mono',monospace;
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:0;
+  transition:transform .08s,box-shadow .08s,background .15s,color .15s;
+}
+.primary:hover{background:#000;color:#fff}
+.primary:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.primary:disabled{
+  background:repeating-linear-gradient(45deg,#000 0 1px,#fff 1px 3px);
+  color:#fff;cursor:default;transform:none;
+}
+
+.spin{display:inline-block;width:11px;height:11px;border:1px solid currentColor;position:relative;vertical-align:-2px;margin-right:7px;animation:rot .6s steps(8) infinite}
+.spin::before,.spin::after{content:"";position:absolute;background:currentColor}
+.spin::before{left:1px;top:4px;width:7px;height:1px}
+.spin::after{left:4px;top:1px;width:1px;height:7px}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+@media (max-width:760px){
+  .window{box-shadow:7px 7px 0 #000}
+}
+@media (prefers-reduced-motion:reduce){
+  .window{animation:none!important;opacity:1;transform:none}
+}
+
+
+========== static\js\ui\dashboard.js ==========
+
+const dashboardUI = {
+  requests: [],
+  sites: [],
+
+  show(user) {
+    $('view-login').style.display = 'none';
+    $('view-signup').style.display = 'none';
+    $('view-forgot').style.display = 'none';
+    $('view-reset').style.display = 'none';
+    $('view-dashboard').style.display = 'flex';
+
+    const email = user.email || user.Email || 'User';
+    $('dashEmail').textContent = email;
+    $('settingsEmail').textContent = email;
+
+    this.goHome();
+    profileUI.load();
+  },
+
+  init() {
+    const btnSet = $('btnLogoutSettings');
+    if (btnSet) btnSet.addEventListener('click', (e) => {
+      e.preventDefault();
+      auth.logout();
+    });
+
+    document.querySelectorAll('.dash-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.tab) this.switchTab(tab.dataset.tab);
+      });
+    });
+
+    const logoTab = $('tabLogo');
+    if (logoTab) logoTab.addEventListener('click', () => {
+      this.goHome();
+    });
+  },
+
+  goHome() {
+    document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+    if ($('tabLogo')) $('tabLogo').classList.add('active');
+    if ($('dashNav')) $('dashNav').style.display = 'none';
+    if ($('dashHero')) $('dashHero').classList.add('active');
+  },
+
+  switchTab(name) {
+    if ($('tabLogo')) $('tabLogo').classList.remove('active');
+    if ($('dashNav')) $('dashNav').style.display = '';
+    if ($('dashHero')) $('dashHero').classList.remove('active');
+
+    document.querySelectorAll('.dash-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    document.querySelectorAll('.dash-panel').forEach(p => {
+      p.classList.toggle('active', p.dataset.panel === name);
+    });
+
+    if (name === 'profile') {
+      profileUI.load();
+    }
+    if (name === 'requests') {
+      this.hideBadge();
+      this.renderRequests();
+    }
+    if (name === 'sites') {
+      this.loadSites();
+    }
+  },
+
+  showBadge() {
+    const badge = $('reqBadge');
+    if (!badge) return;
+    const reqTab = document.querySelector('.dash-tab[data-tab="requests"]');
+    if (reqTab && reqTab.classList.contains('active')) return;
+    badge.style.display = 'inline-flex';
+  },
+
+  hideBadge() {
+    const badge = $('reqBadge');
+    if (badge) badge.style.display = 'none';
+  },
+
+  addRequest(data) {
+    this.requests.push(data);
+    this.showBadge();
+    this.renderRequests();
+  },
+
+  removeRequest(id) {
+    this.requests = this.requests.filter(r => (r.ID || r.id) !== id);
+    if (this.requests.length === 0) this.hideBadge();
+    this.renderRequests();
+  },
+
+  renderRequests() {
+    const list = $('requestsList');
+    if (!list) return;
+    if (this.requests.length === 0) {
+      list.innerHTML = `<p class="empty">${i18n.t('noPendingRequests')}</p>`;
+      return;
+    }
+    list.innerHTML = this.requests.map(req => this.buildRequestHTML(req)).join('');
+
+    this.requests.forEach(req => {
+      const id = req.ID || req.id;
+      const btn = $(`req-submit-${id}`);
+      if (btn) btn.onclick = () => this.submitRequest(id);
+      const rej = $(`req-reject-${id}`);
+      if (rej) rej.onclick = () => this.removeRequest(id);
+    });
+  },
+
+  getSiteIcon(title) {
+    if (!title) return '?';
+    const clean = title.trim();
+    return clean.length > 0 ? clean[0].toUpperCase() : '?';
+  },
+
+  buildRequestHTML(req) {
+    const id = req.ID || req.id;
+    const title = req.Site_Title || req.site_title || 'Unknown site';
+    const fields = req.Fields || req.fields || [];
+    const siteIcon = this.getSiteIcon(title);
+
+    let hasAllData = true;
+    const fieldsHtml = fields.map((f, i) => {
+      const profileKey = this.mapFieldToProfileKey(f);
+      const hasValue = profileUI.hasValue(profileKey);
+      const value = profileUI.getValue(profileKey);
+      if (!hasValue) hasAllData = false;
+
+      const fieldId = `req-field-${id}-${i}`;
+      if (hasValue) {
+        return `
+          <div class="req-field-row" onclick="document.getElementById('${fieldId}').click()">
+            <div class="req-field-left">
+              <input type="checkbox" class="req-field-checkbox" id="${fieldId}" checked data-key="${profileKey}" data-value="${this.escapeHtml(value)}" onclick="event.stopPropagation()">
+              <span class="req-field-name">${f}</span>
+            </div>
+            <span class="req-field-value">${this.escapeHtml(value)}</span>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="req-field-row missing">
+            <div class="req-field-left">
+              <span class="req-field-name">${f}</span>
+            </div>
+            <span class="req-field-value missing-text">${i18n.t('missingFromProfile')}</span>
+          </div>
+        `;
+      }
+    }).join('');
+
+    const missingBanner = !hasAllData
+      ? `<div class="req-missing-banner">
+           <span></span>
+           <span>${i18n.t('missingBanner')} 
+             <button type="button" class="link-btn" onclick="dashboardUI.switchTab('profile'); return false;">${i18n.t('fillProfile')}</button>
+           </span>
+         </div>`
+      : '';
+
+    return `
+      <div class="req-card" id="req-item-${id}">
+        <div class="req-titlebar">
+          <div class="req-close-box"></div>
+          <div class="req-title-text">
+            <span class="req-site-icon">${this.escapeHtml(siteIcon)}</span>
+            ${this.escapeHtml(title)} вЂ” ${i18n.t('requestHash', { id })}
+          </div>
+          <div style="width:12px"></div>
+        </div>
+        <div class="req-body">
+          <div class="req-section-title">${i18n.t('requestedFields')}</div>
+          ${missingBanner}
+          ${fieldsHtml}
+        </div>
+        <div class="req-actions-new">
+          <button class="req-btn-decline" id="req-reject-${id}">${i18n.t('decline')}</button>
+          <button class="req-btn-send" id="req-submit-${id}">${i18n.t('sendData')}</button>
+        </div>
+      </div>
+    `;
+  },
+
+  mapFieldToProfileKey(field) {
+    const map = {
+      'firstname': 'firstName', 'first_name': 'firstName', 'first name': 'firstName', 'name': 'firstName',
+      'lastname': 'lastName', 'last_name': 'lastName', 'last name': 'lastName', 'surname': 'lastName',
+      'email': 'email', 'e-mail': 'email', 'mail': 'email',
+      'phone': 'phone', 'phonenumber': 'phone', 'phone_number': 'phone', 'tel': 'phone',
+      'address': 'address', 'addr': 'address', 'addres': 'address',
+      'city': 'city',
+      'country': 'country',
+      'birthdate': 'birthDate', 'birth_date': 'birthDate', 'dateofbirth': 'birthDate', 'dob': 'birthDate', 'birthday': 'birthDate'
+    };
+    return map[field.toLowerCase().replace(/\s/g, '')] || field;
+  },
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  },
+
+  async submitRequest(requestId) {
+    const req = this.requests.find(r => (r.ID || r.id) === requestId);
+    if (!req) return;
+
+    const id = req.ID || req.id;
+    const fields = req.Fields || req.fields || [];
+    const sitePublicKey = req.SitePublicKey || req.site_public_key || req.sitePublicKey;
+    const title = req.Site_Title || req.site_title || 'Unknown';
+
+    await profileUI.load();
+
+    const payload = {};
+    let hasSelected = false;
+
+    fields.forEach((f, i) => {
+      const checkbox = $(`req-field-${id}-${i}`);
+      if (checkbox && checkbox.checked) {
+        const profileKey = this.mapFieldToProfileKey(f);
+        const value = profileUI.getValue(profileKey);
+        if (value) {
+          payload[f] = value;
+          hasSelected = true;
+        }
+      }
+    });
+
+    if (!hasSelected) {
+      toast(i18n.t('toastSelectField'));
+      return;
+    }
+
+    if (!crypto.hasKeys()) {
+      toast(i18n.t('toastNoKeys'));
+      return;
+    }
+
+    const message = {
+      requestId: id,
+      sitePublicKey: sitePublicKey,
+      payload: payload
+    };
+
+    const signature = crypto.signMessage(message);
+    if (!signature) {
+      toast(i18n.t('toastSignFail'));
+      return;
+    }
+
+    const btn = $(`req-submit-${id}`);
+    btn.disabled = true;
+    btn.textContent = i18n.t('sending');
+
+    try {
+      await apiClient.post('/provide-data', {
+        sitePublicKey: sitePublicKey,
+        requestId: id,
+        payload: payload,
+        signature: signature
+      });
+      toast(i18n.t('toastDataSent', { title: title }));
+      this.removeRequest(id);
+      this.loadSites();
+    } catch (err) {
+      toast('вњ— ' + err.message);
+      btn.disabled = false;
+      btn.textContent = i18n.t('sendData');
+    }
+  },
+
+  async loadSites() {
+    try {
+      const res = await apiClient.get('/api/sites');
+      this.sites = res.sites || [];
+    } catch (err) {
+      this.sites = [];
+    }
+    this.renderSites();
+  },
+
+  renderSites() {
+    const list = $('sitesList');
+    const count = $('sitesCount');
+    if (!list || !count) return;
+
+    count.textContent = i18n.t('registered', { n: this.sites.length });
+
+    if (this.sites.length === 0) {
+      list.innerHTML = `<p class="empty">${i18n.t('noSites')}</p>`;
+      return;
+    }
+
+    list.innerHTML = this.sites.map(site => this.buildSiteHTML(site)).join('');
+  },
+
+  buildSiteHTML(site) {
+    const icon = this.getSiteIcon(site.title);
+    const requestsHtml = site.requests && site.requests.length > 0
+      ? site.requests.map(r => this.buildRequestHistoryHTML(r)).join('')
+      : `<p class="site-empty">${i18n.t('noRequestsYet')}</p>`;
+
+    return `
+      <div class="site-card">
+        <div class="site-titlebar">
+          <div class="site-close-box"></div>
+          <div class="site-title-text">
+            <span class="site-icon">${this.escapeHtml(icon)}</span>
+            ${this.escapeHtml(site.title)}
+          </div>
+          <div style="width:12px"></div>
+        </div>
+        <div class="site-body">
+          <div class="site-key-row">
+            <span class="site-key-label">${i18n.t('publicKey')}</span>
+            <code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
+            <button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
+          </div>
+          <div class="site-requests-title">${i18n.t('requestHistory')}</div>
+          <div class="site-requests-list">
+            ${requestsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  buildRequestHistoryHTML(req) {
+    const stateClass = req.state === 'fulfilled' ? 'fulfilled' : 'pending';
+    const stateLabel = req.state === 'fulfilled' ? i18n.t('fulfilled') : i18n.t('pendingState');
+    
+    const date = new Date(req.updatedAt).toLocaleDateString(i18n.lang === 'ru' ? 'ru-RU' : 'en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+    
+    const fields = req.fields ? req.fields.join(', ') : 'вЂ”';
+
+    return `
+      <div class="site-request-row ${stateClass}">
+        <div class="site-request-left">
+          <span class="site-request-state">${stateLabel}</span>
+          <span class="site-request-date">${date}</span>
+        </div>
+        <span class="site-request-fields">${this.escapeHtml(fields)}</span>
+      </div>
+    `;
+  }
+};
+
+
+========== static\js\ui\forgot.js ==========
+
+const forgotUI = {
+  init() {
+    // РџРµСЂРµР·Р°РїРёСЃС‹РІР°РµРј СЃС‚Р°СЂС‹Р№ onclick РёР· login.js
+    $('forgotLink').onclick = (e) => {
+      e.preventDefault();
+      this.show();
+    };
+
+    $('backFromForgot').onclick = () => loginUI.show();
+    $('closeBoxForgot').onclick = () => toast('Demo: cannot close');
+
+    $('forgotEmail').addEventListener('input', () => $('fForgotEmail').classList.remove('bad'));
+
+    $('forgotForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $('forgotEmail').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        $('fForgotEmail').classList.add('bad');
+        return;
+      }
+      const btn = $('forgotBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>SendingвЂ¦';
+      try {
+        await apiClient.post('/forgot-password', { Email: email });
+        toast('вњ“ Check your email for reset link');
+        loginUI.show();
+      } catch (err) {
+        toast('вњ— ' + (err.message || 'Failed to send'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Reset Link';
+      }
+    };
+  },
+  show() {
+    $('view-login').style.display = 'none';
+    $('view-signup').style.display = 'none';
+    $('view-forgot').style.display = 'flex';
+    $('view-reset').style.display = 'none';
+    $('view-dashboard').style.display = 'none';
+  }
+};
+
+const resetUI = {
+  token: null,
+  init() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (token) {
+      this.token = token;
+      this.show();
+    }
+
+    $('closeBoxReset').onclick = () => toast('Demo: cannot close');
+
+    [$('resetPass'), $('resetConfirm')].forEach(i =>
+      i.addEventListener('input', () => i.closest('.field').classList.remove('bad'))
+    );
+
+    $('resetForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const pass = $('resetPass').value;
+      const confirm = $('resetConfirm').value;
+      let ok = true;
+      if (pass.length < 6) { $('fResetPass').classList.add('bad'); ok = false; }
+      if (pass !== confirm) { $('fResetConfirm').classList.add('bad'); ok = false; }
+      if (!ok) return;
+
+      const btn = $('resetBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>ResettingвЂ¦';
+      try {
+        await apiClient.post('/reset-password', { Token: this.token, Password: pass });
+        toast('вњ“ Password reset. Sign in now.');
+        window.history.replaceState({}, document.title, '/');
+        loginUI.show();
+      } catch (err) {
+        toast('вњ— ' + (err.message || 'Invalid or expired token'));
+        btn.disabled = false;
+        btn.textContent = 'Reset Password';
+      }
+    };
+  },
+  show() {
+    $('view-login').style.display = 'none';
+    $('view-signup').style.display = 'none';
+    $('view-forgot').style.display = 'none';
+    $('view-reset').style.display = 'flex';
+    $('view-dashboard').style.display = 'none';
+  }
+};
+
+
+========== static\js\ui\login.js ==========
+
+const loginUI = {
+  init() {
+    this.bind();
+  },
+  show() {
+    $('view-login').style.display = 'flex';
+    $('view-signup').style.display = 'none';
+    $('view-dashboard').style.display = 'none';
+    $('view-forgot').style.display = 'none';
+    $('view-reset').style.display = 'none';
+  },
+  bind() {
+    $('toSignup').onclick = () => signupUI.show();
+    $('helpBtn').onclick = () => toast(i18n.t('toastDemoHelp'));
+    $('closeBox').onclick = () => toast(i18n.t('toastDemoClose'));
+
+    // === FORGOT PASSWORD ===
+    $('forgotLink').onclick = (e) => {
+      e.preventDefault();
+      $('view-login').style.display = 'none';
+      $('view-forgot').style.display = 'flex';
+    };
+    $('backFromForgot').onclick = () => this.show();
+    $('closeBoxForgot').onclick = () => toast(i18n.t('toastDemoClose'));
+    $('forgotEmail').addEventListener('input', () => $('fForgotEmail').classList.remove('bad'));
+    
+    $('forgotForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $('forgotEmail').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        $('fForgotEmail').classList.add('bad');
+        return;
+      }
+      const btn = $('forgotBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('sending');
+      try {
+        await apiClient.post('/forgot-password', { email: email });
+        toast(i18n.t('toastCodeSent'));
+        $('resetEmail').value = email; // РџРµСЂРµРґР°РµРј email РЅР° СЌРєСЂР°РЅ СЃР±СЂРѕСЃР°
+        $('view-forgot').style.display = 'none';
+        $('view-reset').style.display = 'flex';
+      } catch (err) {
+        toast('вњ— ' + (err.message || 'Failed to send'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = i18n.t('sendCode');
+      }
+    };
+
+    // === RESET PASSWORD ===
+    $('closeBoxReset').onclick = () => toast(i18n.t('toastDemoClose'));
+    $('backFromReset').onclick = () => {
+      $('view-reset').style.display = 'none';
+      $('view-forgot').style.display = 'flex';
+    };
+    [$('resetCode'), $('resetPass'), $('resetConfirm')].forEach(i =>
+      i.addEventListener('input', () => i.closest('.field').classList.remove('bad'))
+    );
+    
+    $('resetForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $('resetEmail').value.trim();
+      const code = $('resetCode').value.trim();
+      const pass = $('resetPass').value;
+      const confirm = $('resetConfirm').value;
+      let ok = true;
+      if (code.length < 1) { $('fResetCode').classList.add('bad'); ok = false; }
+      if (pass.length < 6) { $('fResetPass').classList.add('bad'); ok = false; }
+      if (pass !== confirm) { $('fResetConfirm').classList.add('bad'); ok = false; }
+      if (!ok) return;
+
+      const btn = $('resetBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('resetting');
+      try {
+        await apiClient.post('/reset-password', { 
+          email: email,
+          code: code,
+          password: pass 
+        });
+        toast(i18n.t('toastReset'));
+        $('resetForm').reset();
+        this.show();
+      } catch (err) {
+        toast('вњ— ' + (err.message || 'Invalid code or email'));
+        btn.disabled = false;
+        btn.textContent = i18n.t('resetBtn');
+      }
+    };
+
+    // === LOGIN ===
+    $('eyeBtn').onclick = () => {
+      const p = $('rPass'), open = p.type === 'password';
+      p.type = open ? 'text' : 'password';
+      $('eyeOpen').style.display = open ? 'none' : 'block';
+      $('eyeShut').style.display = open ? 'block' : 'none';
+    };
+
+    [$('rEmail'), $('rPass')].forEach(i => i.addEventListener('input', () => i.closest('.field').classList.remove('bad')));
+
+    $('loginForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = $('rEmail').value.trim();
+      const password = $('rPass').value;
+      let ok = true;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('fEmail').classList.add('bad'); ok = false; }
+      if (password.length < 1) { $('fPass').classList.add('bad'); ok = false; }
+      if (!ok) return;
+      
+      const btn = $('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('signingIn');
+      try {
+        await auth.login(email, password);
+        toast(i18n.t('toastSignedIn'));
+        app.init();
+      } catch (err) {
+        toast('вњ— ' + err.message);
+        btn.disabled = false;
+        btn.textContent = i18n.t('signIn');
+      }
+    };
+  }
+};
+
+
+========== static\js\ui\profile.js ==========
+
+const profileUI = {
+  data: {},
+
+  init() {
+    const form = $('profileForm');
+    if (form) form.onsubmit = async (e) => {
+      e.preventDefault();
+      await this.save();
+    };
+    this.initTilt();
+  },
+
+  initTilt() {
+    const scene = $('idScene');
+    const card = $('idCard');
+    if (!scene || !card) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    let rx = 0, ry = 0, tx = 0, ty = 0;
+
+    (function tick() {
+      rx += (tx - rx) * 0.12;
+      ry += (ty - ry) * 0.12;
+      card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      requestAnimationFrame(tick);
+    })();
+
+    scene.addEventListener('mousemove', (e) => {
+      const rect = scene.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      ty = (px - 0.5) * 22;
+      tx = -(py - 0.5) * 22;
+    });
+
+    scene.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
+
+    scene.addEventListener('mousedown', () => {
+      card.style.transition = 'transform .08s';
+    });
+    scene.addEventListener('mouseup', () => {
+      card.style.transition = 'transform .15s ease';
+    });
+  },
+
+  async load() {
+    try {
+      const res = await apiClient.get('/api/profile');
+      const raw = res && (res['User Profile'] || res);
+      if (raw && typeof raw === 'object') {
+        this.data = {
+          firstName: raw.FirstName || raw.firstName || '',
+          lastName:  raw.LastName  || raw.lastName  || '',
+          email:     raw.Email     || raw.email     || '',
+          phone:     raw.Phone     || raw.phone     || '',
+          address:   raw.Address   || raw.address   || raw.Addres || raw.addres || '',
+          city:      raw.City      || raw.city      || '',
+          country:   raw.Country   || raw.country   || '',
+          birthDate: raw.BirthDate || raw.birthDate || '',
+        };
+      } else {
+        this.data = {};
+      }
+    } catch (err) {
+      this.data = {};
+    }
+    this.fill();
+  },
+
+  fill() {
+    const map = {
+      pFirstName: 'firstName',
+      pLastName:  'lastName',
+      pEmail:     'email',
+      pPhone:     'phone',
+      pCity:      'city',
+      pAddress:   'address',
+      pBirthDate: 'birthDate',
+      pCountry:   'country',
+    };
+    for (const [id, key] of Object.entries(map)) {
+      const el = $(id);
+      if (el) el.value = this.data[key] || '';
+    }
+
+    const serial = $('cardSerial');
+    if (serial && auth.user && auth.user.id) {
+      serial.textContent = 'ID:' + String(auth.user.id).padStart(6, '0');
+    }
+  },
+
+  async save() {
+    const getVal = (id) => {
+      const el = $(id);
+      return el ? String(el.value || '').trim() : '';
+    };
+
+    const body = {
+      FirstName: getVal('pFirstName'),
+      LastName:  getVal('pLastName'),
+      Email:     getVal('pEmail'),
+      Phone:     getVal('pPhone'),
+      Addres:    getVal('pAddress'), 
+      City:      getVal('pCity'),
+      Country:   getVal('pCountry'),
+      BirthDate: getVal('pBirthDate'),
+    };
+
+    const btn = $('btnSaveProfile');
+    if (btn) { btn.disabled = true; btn.textContent = 'SavingвЂ¦'; }
+
+    try {
+      let ok = false;
+      for (const ep of ['/api/profile/update', '/api/profile/create']) {
+        try {
+          await apiClient.post(ep, body);
+          ok = true;
+          break;
+        } catch (err) {
+          
+          const msg = err.message.toLowerCase();
+          if (!msg.includes('404') && !msg.includes('not found')) {
+            throw err;
+          }
+        }
+      }
+      if (!ok) throw new Error('Failed to save');
+
+      this.data.firstName = body.FirstName;
+      this.data.lastName  = body.LastName;
+      this.data.email     = body.Email;
+      this.data.phone     = body.Phone;
+      this.data.address   = body.Addres;
+      this.data.city      = body.City;
+      this.data.country   = body.Country;
+      this.data.birthDate = body.BirthDate;
+
+      toast('вњ“ Profile saved');
+      
+      if (window.dashboardUI && window.dashboardUI.requests.length > 0) {
+        window.dashboardUI.renderRequests();
+      }
+    } catch (err) {
+      toast('вњ— ' + (err.message || 'Failed to save'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Save Profile'; }
+    }
+  },
+
+  getValue(key) { return this.data[key] || ''; },
+  hasValue(key) { return !!this.data[key]; },
+};
+
+
+========== static\js\ui\signup.js ==========
+
+const signupUI = {
+  show() {
+    $('view-login').style.display = 'none';
+    $('view-signup').style.display = 'flex';
+    $('view-dashboard').style.display = 'none';
+    $('view-forgot').style.display = 'none';
+    $('view-reset').style.display = 'none';
+  },
+  init() {
+    $('backFromSignup').onclick = () => loginUI.show();
+    $('closeBoxSignup').onclick = () => toast(i18n.t('toastDemoClose'));
+    
+    [$('sEmail'), $('sPass'), $('sConfirm')].forEach(i => 
+      i.addEventListener('input', () => i.closest('.field').classList.remove('bad'))
+    );
+    
+    $('signupForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = $('sEmail').value.trim();
+      const password = $('sPass').value;
+      const confirm = $('sConfirm').value;
+      let ok = true;
+      
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('sfEmail').classList.add('bad'); ok = false; }
+      if (password.length < 6) { $('sfPass').classList.add('bad'); ok = false; }
+      if (password !== confirm) { $('sfConfirm').classList.add('bad'); ok = false; }
+      if (!ok) return;
+      
+      const btn = $('signupBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + i18n.t('creating');
+      
+      try {
+        await auth.signup(email, password);
+        toast(i18n.t('toastCreated'));
+        loginUI.show();
+        $('rEmail').value = email; // РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РїРѕРґСЃС‚Р°РІР»СЏРµРј email РІ С„РѕСЂРјСѓ РІС…РѕРґР°
+      } catch (err) {
+        toast('вњ— ' + err.message);
+        btn.disabled = false;
+        btn.textContent = i18n.t('createAccountBtn');
+      }
+    };
+  }
+};
+
+
+========== static\js\api.js ==========
+
+const apiClient = {
+  async request(method, endpoint, body = null) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include'
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${API_BASE}${endpoint}`, opts);
+    
+    if (res.status === 401 && endpoint === '/validate') {
+      return null;
+    }
+    
+    const data = await res.json().catch(() => ({}));
+    
+  
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.error || 'Unknown error'}`);
+    
+    return data;
+  },
+  get(endpoint) { return this.request('GET', endpoint); },
+  post(endpoint, body) { return this.request('POST', endpoint, body); }
+};
+
+
+========== static\js\app.js ==========
+
+const app = {
+  async init() {
+    // РџСЂРёРјРµРЅСЏРµРј РїРµСЂРµРІРѕРґС‹ РїСЂРё Р·Р°РіСЂСѓР·РєРµ СЃС‚СЂР°РЅРёС†С‹
+    i18n.apply();
+    
+    try {
+      const user = await auth.validate();
+      if (user && user.id) {
+        dashboardUI.show(user);
+        ws.init(user.pubKey);
+      } else {
+        loginUI.show();
+      }
+    } catch (err) {
+      loginUI.show();
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  loginUI.init();
+  signupUI.init();
+  dashboardUI.init();
+  profileUI.init();
+  forgotUI.init();
+  resetUI.init();
+  app.init();
+  initParallax();
+});
+
+function initParallax() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bg = document.querySelector('.bg');
+  if (!bg || prefersReduced) return;
+  let targetX = 0, targetY = 0, curX = 0, curY = 0;
+  window.addEventListener('mousemove', e => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+  window.addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return;
+    targetX = Math.max(-1, Math.min(1, e.gamma / 30));
+    targetY = Math.max(-1, Math.min(1, e.beta / 30));
+  }, { passive: true });
+  const lerp = (a, b, t) => a + (b - a) * t;
+  (function tick() {
+    curX = lerp(curX, targetX, 0.04);
+    curY = lerp(curY, targetY, 0.04);
+    bg.style.setProperty('--mx', curX.toFixed(3));
+    bg.style.setProperty('--my', curY.toFixed(3));
+    requestAnimationFrame(tick);
+  })();
+}
+
+
+========== static\js\auth.js ==========
+
+const auth = {
+  user: null,
+
+  async signup(email, password) {
+    const keys = crypto.generateKeys();
+    await apiClient.post('/signup', {
+      email: email,              
+      password: password,        
+      publicKey: keys.pkBase64,  
+      role: 'user'               
+    });
+  },
+
+  async login(email, password) {
+    const data = await apiClient.post('/login', { 
+      email: email,             
+      password: password         
+    });
+    
+    auth.user = { email: data.email, role: data.role, pubKey: data.PubKey };
+    
+    if (data.PubKey) localStorage.setItem('drop_pk', data.PubKey);
+    
+    if (!crypto.hasKeys()) {
+      toast('вљ  Keys missing вЂ” sign up again to restore signing');
+    }
+    
+    return auth.user;
+  },
+
+  async validate() {
+    const data = await apiClient.get('/validate');
+    
+    if (data === null) {
+      auth.user = null;
+      return null;
+    }
+    
+    auth.user = { id: data.id, email: data.email, role: data.role, pubKey: data.pubKey };
+    
+    if (data.pubKey) localStorage.setItem('drop_pk', data.pubKey);
+    
+    if (!crypto.hasKeys()) {
+      toast('вљ  Keys missing вЂ” sign up again to restore signing');
+    }
+    
+    return auth.user;
+  },
+
+  logout() {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE}/api/logout`, false);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.withCredentials = true;
+      xhr.send('{}');
+    } catch (e) {
+      console.error('[logout] XHR error:', e);
+    }
+
+    auth.user = null;
+    window.location.href = '/';
+  }
+};
+
+
+========== static\js\background.js ==========
+
+(function() {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'spiral-canvas';
+  const ctx = canvas.getContext('2d');
+  const bg = document.querySelector('.bg');
+  if (!bg) return;
+  bg.innerHTML = '';
+  bg.appendChild(canvas);
+
+  const SYMBOLS = ['&', '#', '$', '%', '^', '@', '*', '+', '=', '~', 'вЂў', 'в—¦', 'В·'];
+  let w, h, cx, cy;
+  let spirals = [];
+  let time = 0;
+
+  function resize() {
+    const pixelScale = 0.5;
+    w = canvas.width = Math.floor(window.innerWidth * pixelScale);
+    h = canvas.height = Math.floor(window.innerHeight * pixelScale);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    canvas.style.imageRendering = 'pixelated';
+    ctx.imageSmoothingEnabled = false;
+    cx = w / 2;
+    cy = h / 2;
+  }
+
+  function generate() {
+    spirals = [];
+    const spiralCount = 3 + Math.floor(Math.random() * 4);
+    const maxRadius = Math.sqrt(w * w + h * h) * 0.6;
+
+    for (let i = 0; i < spiralCount; i++) {
+      const points = [];
+      const turns = 3 + Math.random() * 5;
+      const steps = 800 + Math.floor(Math.random() * 400);
+      const startAngle = Math.random() * Math.PI * 2;
+      const spiralType = Math.random();
+      const a = 5 + Math.random() * 20;
+      const b = (maxRadius / (turns * Math.PI * 2)) * (0.5 + Math.random() * 0.8);
+      
+      for (let j = 0; j <= steps; j++) {
+        const t = (j / steps) * turns * Math.PI * 2 + startAngle;
+        let r;
+        if (spiralType < 0.5) {
+          r = a + b * t;
+        } else {
+          r = a * Math.exp(b * t / 10);
+        }
+        if (r > maxRadius) break;
+        const x = cx + r * Math.cos(t);
+        const y = cy + r * Math.sin(t);
+        if (Math.random() < 0.15 + Math.random() * 0.1) {
+          points.push({
+            x: x,
+            y: y,
+            char: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+            size: 6 + Math.floor(Math.random() * 6),
+            alpha: 1,
+            rotation: (Math.random() - 0.5) * 0.5,
+            angle: t
+          });
+        }
+      }
+      
+      const offsetX = (Math.random() - 0.5) * w * 0.3;
+      const offsetY = (Math.random() - 0.5) * h * 0.3;
+      
+      spirals.push({
+        points: points,
+        speed: (Math.random() - 0.5) * 0.0008,
+        offsetX: offsetX,
+        offsetY: offsetY,
+        direction: Math.random() > 0.5 ? 1 : -1,
+        baseRadius: a
+      });
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, w, h);
+
+    spirals.forEach(spiral => {
+      const centerX = cx + spiral.offsetX;
+      const centerY = cy + spiral.offsetY;
+      
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(time * spiral.speed * spiral.direction);
+      ctx.translate(-centerX, -centerY);
+
+      spiral.points.forEach(point => {
+        const x = centerX + (point.x - centerX);
+        const y = centerY + (point.y - centerY);
+        
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(point.angle + point.rotation + time * spiral.speed * 0.5);
+        ctx.font = `${point.size}px 'Monaco', 'Chicago', 'Courier New', monospace`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(point.char, 0, 0);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    });
+
+    time++;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => {
+    resize();
+    generate();
+  });
+
+  resize();
+  generate();
+  draw();
+})();
+
+
+========== static\js\config.js ==========
+
+const API_BASE = window.location.origin;
+const $ = id => document.getElementById(id);
+
+
+========== static\js\crypto.js ==========
+
+const crypto = {
+  generateKeys() {
+    const pair = nacl.sign.keyPair();
+    const sk = nacl.util.encodeBase64(pair.secretKey);
+    const pk = nacl.util.encodeBase64(pair.publicKey);
+    localStorage.setItem('drop_sk', sk);
+    localStorage.setItem('drop_pk', pk);
+    return { secretKey: pair.secretKey, publicKey: pair.publicKey, skBase64: sk, pkBase64: pk };
+  },
+  getStoredKeys() {
+    const skB64 = localStorage.getItem('drop_sk');
+    const pkB64 = localStorage.getItem('drop_pk');
+    if (!skB64 || !pkB64) return null;
+    const sk = nacl.util.decodeBase64(skB64);
+    const pk = nacl.util.decodeBase64(pkB64);
+    return { secretKey: sk, publicKey: pk, skBase64: skB64, pkBase64: pkB64 };
+  },
+  hasKeys() {
+    return !!localStorage.getItem('drop_sk') && !!localStorage.getItem('drop_pk');
+  },
+  clearKeys() {
+    localStorage.removeItem('drop_sk');
+    localStorage.removeItem('drop_pk');
+  },
+  signMessage(message) {
+    const keys = this.getStoredKeys();
+    if (!keys) {
+      console.error("[CRYPTO] РћРЁРР‘РљРђ: РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹ РІ localStorage!");
+      return null;
+    }
+
+    const sorted = {};
+    Object.keys(message).sort().forEach(k => sorted[k] = message[k]);
+    
+    const jsonString = JSON.stringify(sorted);
+    console.log("[CRYPTO DEBUG] РўРѕС‡РЅР°СЏ СЃС‚СЂРѕРєР° РґР»СЏ РїРѕРґРїРёСЃРё:", jsonString);
+    console.log("[CRYPTO DEBUG] РСЃРїРѕР»СЊР·СѓРµРјС‹Р№ PublicKey:", keys.pkBase64);
+
+    const msgBytes = nacl.util.decodeUTF8(jsonString);
+    const sig = nacl.sign.detached(msgBytes, keys.secretKey);
+    return nacl.util.encodeBase64(sig);
+  }
+};
+
+
+========== static\js\i18n.js ==========
+
+const i18n = {
+  lang: localStorage.getItem('drop_lang') || (navigator.language.startsWith('ru') ? 'ru' : 'en'),
+
+  dict: {
+    en: {
+      welcome: 'Welcome to DROP',
+      loginHint: 'Enter your email and password to access your <b>DROP</b> account.',
+      email: 'EMAIL',
+      password: 'PASSWORD',
+      signIn: 'Sign In',
+      signingIn: 'Signing inвЂ¦',
+      forgot: 'Forgot password?',
+      newToDrop: 'New to DROP?',
+      createAccount: 'Create an account',
+      createAccTitle: 'Create DROP Account',
+      signupHint: 'Join <b>DROP</b> to start secure data exchange.',
+      createAccountBtn: 'Create account',
+      creating: 'CreatingвЂ¦',
+      confirmPassword: 'CONFIRM PASSWORD',
+      legal: 'By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.',
+      back: 'в—Ђ Back',
+      recoveryTitle: 'Reset Password',
+      recovery: 'Password Recovery',
+      recoveryHint: 'Enter your email and we\'ll send you a <b>6-digit code</b>.',
+      sendCode: 'Send Code',
+      sending: 'SendingвЂ¦',
+      spamHint: 'Check your spam folder if you don\'t see the email.',
+      resetTitle: 'New Password',
+      resetPassword: 'Reset password',
+      resetHint: 'Enter the <b>6-digit code</b> from your email and your new password.',
+      code: 'CODE',
+      newPassword: 'NEW PASSWORD',
+      resetBtn: 'Reset Password',
+      resetting: 'ResettingвЂ¦',
+      errEmail: 'Please enter a valid email address.',
+      errPassword: 'Please enter your password.',
+      errPassMin: 'Password must be at least 6 characters.',
+      errPassMatch: 'Passwords do not match.',
+      errCode: 'Please enter the code from email.',
+      requests: 'Requests',
+      profile: 'Profile',
+      sites: 'Sites',
+      settings: 'Settings',
+      welcomeNav: 'Welcome',
+      incomingRequests: 'Incoming Requests',
+      noPendingRequests: 'No pending requests',
+      firstName: 'FIRST NAME',
+      lastName: 'LAST NAME',
+      phone: 'PHONE',
+      country: 'COUNTRY',
+      city: 'CITY',
+      birthDate: 'BIRTH DATE',
+      address: 'ADDRESS',
+      saveProfile: 'Save Profile',
+      saving: 'SavingвЂ¦',
+      yourSites: 'Your Sites',
+      registered: '{n} registered',
+      noSites: 'No sites connected yet.',
+      account: 'Account',
+      signedInAs: 'Signed in as',
+      logout: 'Logout',
+      language: 'Language',
+      requestedFields: 'Requested Data Fields',
+      missingBanner: 'Some fields are missing.',
+      fillProfile: 'Fill in Profile в†’',
+      missingFromProfile: 'MISSING FROM PROFILE',
+      decline: 'DECLINE',
+      sendData: 'SEND DATA в†’',
+      requestHash: 'Request #{id}',
+      unknownSite: 'Unknown site',
+      publicKey: 'PUBLIC KEY:',
+      copy: 'COPY',
+      keyCopied: 'вњ“ Key copied',
+      requestHistory: 'REQUEST HISTORY',
+      noRequestsYet: 'No requests yet',
+      fulfilled: 'вњ“ FULFILLED',
+      pendingState: 'вЏі PENDING',
+      toastSignedIn: 'вњ“ Signed in',
+      toastCreated: 'вњ“ Account created. Sign in now.',
+      toastCodeSent: 'вњ“ Check your email for the code',
+      toastReset: 'вњ“ Password reset. Sign in now.',
+      toastSelectField: 'вњ— Select at least one field to send',
+      toastNoKeys: 'вњ— Keys not found. Log out в†’ Sign Up to generate keys.',
+      toastSignFail: 'вњ— Failed to sign message',
+      toastDataSent: 'вњ“ Data sent to {title}',
+      toastProfileSaved: 'вњ“ Profile saved',
+      toastProfileFail: 'вњ— Failed to save',
+      toastDemoClose: 'Demo: cannot close',
+      toastDemoHelp: 'Demo: help unavailable',
+      toastWsToken: 'вњ— Failed to get WS token',
+      toastWsOffline: 'Offline',
+      toastWsOnline: 'Online',
+      toastKeysMissing: ' Keys missing вЂ” sign up again to restore signing',
+      toastNewRequest: 'New request received',
+      footerCopyright: 'В© 2000вЂ“2026 DROP',
+      heroSub: 'change your life'
+    },
+    ru: {
+      welcome: 'Р’С…РѕРґ РІ DROP',
+      loginHint: 'Р’РІРµРґРёС‚Рµ email Рё РїР°СЂРѕР»СЊ РґР»СЏ РґРѕСЃС‚СѓРїР° Рє Р°РєРєР°СѓРЅС‚Сѓ <b>DROP</b>.',
+      email: 'EMAIL',
+      password: 'РџРђР РћР›Р¬',
+      signIn: 'Р’РѕР№С‚Рё',
+      signingIn: 'Р’С…РѕРґвЂ¦',
+      forgot: 'Р—Р°Р±С‹Р»Рё РїР°СЂРѕР»СЊ?',
+      newToDrop: 'Р’РїРµСЂРІС‹Рµ РІ DROP?',
+      createAccount: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
+      createAccTitle: 'РЎРѕР·РґР°РЅРёРµ Р°РєРєР°СѓРЅС‚Р° DROP',
+      signupHint: 'РџСЂРёСЃРѕРµРґРёРЅСЏР№С‚РµСЃСЊ Рє <b>DROP</b> РґР»СЏ Р±РµР·РѕРїР°СЃРЅРѕРіРѕ РѕР±РјРµРЅР° РґР°РЅРЅС‹РјРё.',
+      createAccountBtn: 'РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚',
+      creating: 'РЎРѕР·РґР°РЅРёРµвЂ¦',
+      confirmPassword: 'РџРћР”РўР’Р•Р Р”РРўР• РџРђР РћР›Р¬',
+      legal: 'РџСЂРѕРґРѕР»Р¶Р°СЏ, РІС‹ РїСЂРёРЅРёРјР°РµС‚Рµ <a>РЎРѕРіР»Р°С€РµРЅРёРµ DROP</a> Рё РџРѕР»РёС‚РёРєСѓ РєРѕРЅС„РёРґРµРЅС†РёР°Р»СЊРЅРѕСЃС‚Рё.',
+      back: 'в—Ђ РќР°Р·Р°Рґ',
+      recoveryTitle: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
+      recovery: 'Р’РѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ РїР°СЂРѕР»СЏ',
+      recoveryHint: 'Р’РІРµРґРёС‚Рµ email вЂ” РјС‹ РѕС‚РїСЂР°РІРёРј <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b>.',
+      sendCode: 'РћС‚РїСЂР°РІРёС‚СЊ РєРѕРґ',
+      sending: 'РћС‚РїСЂР°РІРєР°вЂ¦',
+      spamHint: 'РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ В«РЎРїР°РјВ», РµСЃР»Рё РїРёСЃСЊРјРѕ РЅРµ РїСЂРёС€Р»Рѕ.',
+      resetTitle: 'РќРѕРІС‹Р№ РїР°СЂРѕР»СЊ',
+      resetPassword: 'РЎР±СЂРѕСЃ РїР°СЂРѕР»СЏ',
+      resetHint: 'Р’РІРµРґРёС‚Рµ <b>6-Р·РЅР°С‡РЅС‹Р№ РєРѕРґ</b> РёР· РїРёСЃСЊРјР° Рё РЅРѕРІС‹Р№ РїР°СЂРѕР»СЊ.',
+      code: 'РљРћР”',
+      newPassword: 'РќРћР’Р«Р™ РџРђР РћР›Р¬',
+      resetBtn: 'РЎР±СЂРѕСЃРёС‚СЊ РїР°СЂРѕР»СЊ',
+      resetting: 'РЎР±СЂРѕСЃвЂ¦',
+      errEmail: 'Р’РІРµРґРёС‚Рµ РєРѕСЂСЂРµРєС‚РЅС‹Р№ email.',
+      errPassword: 'Р’РІРµРґРёС‚Рµ РїР°СЂРѕР»СЊ.',
+      errPassMin: 'РџР°СЂРѕР»СЊ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅРµ РєРѕСЂРѕС‡Рµ 6 СЃРёРјРІРѕР»РѕРІ.',
+      errPassMatch: 'РџР°СЂРѕР»Рё РЅРµ СЃРѕРІРїР°РґР°СЋС‚.',
+      errCode: 'Р’РІРµРґРёС‚Рµ РєРѕРґ РёР· РїРёСЃСЊРјР°.',
+      requests: 'Р—Р°РїСЂРѕСЃС‹',
+      profile: 'РџСЂРѕС„РёР»СЊ',
+      sites: 'РЎР°Р№С‚С‹',
+      settings: 'РќР°СЃС‚СЂРѕР№РєРё',
+      welcomeNav: 'Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ',
+      incomingRequests: 'Р’С…РѕРґСЏС‰РёРµ Р·Р°РїСЂРѕСЃС‹',
+      noPendingRequests: 'РќРµС‚ РѕР¶РёРґР°СЋС‰РёС… Р·Р°РїСЂРѕСЃРѕРІ',
+      firstName: 'РРњРЇ',
+      lastName: 'Р¤РђРњРР›РРЇ',
+      phone: 'РўР•Р›Р•Р¤РћРќ',
+      country: 'РЎРўР РђРќРђ',
+      city: 'Р“РћР РћР”',
+      birthDate: 'Р”РђРўРђ Р РћР–Р”Р•РќРРЇ',
+      address: 'РђР”Р Р•РЎ',
+      saveProfile: 'РЎРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ',
+      saving: 'РЎРѕС…СЂР°РЅРµРЅРёРµвЂ¦',
+      yourSites: 'Р’Р°С€Рё СЃР°Р№С‚С‹',
+      registered: 'Р—Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅРѕ: {n}',
+      noSites: 'РЎР°Р№С‚С‹ РїРѕРєР° РЅРµ РїРѕРґРєР»СЋС‡РµРЅС‹.',
+      account: 'РђРєРєР°СѓРЅС‚',
+      signedInAs: 'Р’С‹ РІРѕС€Р»Рё РєР°Рє',
+      logout: 'Р’С‹Р№С‚Рё',
+      language: 'РЇР·С‹Рє',
+      requestedFields: 'Р—Р°РїСЂРѕС€РµРЅРЅС‹Рµ РїРѕР»СЏ',
+      missingBanner: 'РќРµРєРѕС‚РѕСЂС‹Рµ РїРѕР»СЏ РЅРµ Р·Р°РїРѕР»РЅРµРЅС‹.',
+      fillProfile: 'Р—Р°РїРѕР»РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ в†’',
+      missingFromProfile: 'РќР•Рў Р’ РџР РћР¤РР›Р•',
+      decline: 'РћРўРљР›РћРќРРўР¬',
+      sendData: 'РћРўРџР РђР’РРўР¬ в†’',
+      requestHash: 'Р—Р°РїСЂРѕСЃ #{id}',
+      unknownSite: 'РќРµРёР·РІРµСЃС‚РЅС‹Р№ СЃР°Р№С‚',
+      publicKey: 'РџРЈР‘Р›РР§РќР«Р™ РљР›Р®Р§:',
+      copy: 'РљРћРџРР .',
+      keyCopied: 'вњ“ РљР»СЋС‡ СЃРєРѕРїРёСЂРѕРІР°РЅ',
+      requestHistory: 'РРЎРўРћР РРЇ Р—РђРџР РћРЎРћР’',
+      noRequestsYet: 'Р—Р°РїСЂРѕСЃРѕРІ РїРѕРєР° РЅРµС‚',
+      fulfilled: 'вњ“ Р’Р«РџРћР›РќР•Рќ',
+      pendingState: 'вЏі РћР–РР”РђР•Рў',
+      toastSignedIn: 'вњ“ Р’С‹РїРѕР»РЅРµРЅ РІС…РѕРґ',
+      toastCreated: 'вњ“ РђРєРєР°СѓРЅС‚ СЃРѕР·РґР°РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
+      toastCodeSent: 'вњ“ РљРѕРґ РѕС‚РїСЂР°РІР»РµРЅ РЅР° email',
+      toastReset: 'вњ“ РџР°СЂРѕР»СЊ РёР·РјРµРЅС‘РЅ. РўРµРїРµСЂСЊ РІРѕР№РґРёС‚Рµ.',
+      toastSelectField: 'вњ— Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ РїРѕР»Рµ',
+      toastNoKeys: ' РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹. Р’С‹Р№РґРёС‚Рµ в†’ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ.',
+      toastSignFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕРґРїРёСЃР°С‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ',
+      toastDataSent: 'вњ“ Р”Р°РЅРЅС‹Рµ РѕС‚РїСЂР°РІР»РµРЅС‹: {title}',
+      toastProfileSaved: 'вњ“ РџСЂРѕС„РёР»СЊ СЃРѕС…СЂР°РЅС‘РЅ',
+      toastProfileFail: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ',
+      toastDemoClose: 'Р”РµРјРѕ: РЅРµР»СЊР·СЏ Р·Р°РєСЂС‹С‚СЊ',
+      toastDemoHelp: 'Р”РµРјРѕ: СЃРїСЂР°РІРєР° РЅРµРґРѕСЃС‚СѓРїРЅР°',
+      toastWsToken: 'вњ— РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ WS-С‚РѕРєРµРЅ',
+      toastWsOffline: 'РќРµ РІ СЃРµС‚Рё',
+      toastWsOnline: 'Р’ СЃРµС‚Рё',
+      toastKeysMissing: 'вљ  РљР»СЋС‡Рё РЅРµ РЅР°Р№РґРµРЅС‹ вЂ” Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ Р·Р°РЅРѕРІРѕ РґР»СЏ РїРѕРґРїРёСЃРё',
+      toastNewRequest: 'РџРѕР»СѓС‡РµРЅ РЅРѕРІС‹Р№ Р·Р°РїСЂРѕСЃ',
+      footerCopyright: 'В© 2000вЂ“2026 DROP',
+      heroSub: 'change your life'
+    }
+  },
+
+  t(key, params = {}) {
+    let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
+    for (const [k, v] of Object.entries(params)) {
+      s = s.replaceAll(`{${k}}`, String(v));
+    }
+    return s;
+  },
+
+  setLang(lang) {
+    if (!this.dict[lang]) return;
+    this.lang = lang;
+    localStorage.setItem('drop_lang', lang);
+    document.documentElement.lang = lang;
+    this.apply();
+  },
+
+  apply() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = this.t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      el.innerHTML = this.t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      el.placeholder = this.t(el.dataset.i18nPh);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = this.t(el.dataset.i18nTitle);
+    });
+    
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      const isActive = btn.dataset.lang === this.lang;
+      btn.classList.toggle('active', isActive);
+      
+      if (isActive) {
+        btn.style.background = '#000';
+        btn.style.color = '#fff';
+      } else {
+        btn.style.background = '#fff';
+        btn.style.color = '#000';
+      }
+    });
+
+    if (window.dashboardUI) {
+      dashboardUI.renderRequests();
+      if (dashboardUI.sites && dashboardUI.sites.length) {
+        dashboardUI.renderSites();
+      }
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  i18n.apply();
+});
+
+
+========== static\js\spiral.js ==========
+
+(function() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'spiral-canvas';
+    const ctx = canvas.getContext('2d');
+    
+    const bg = document.querySelector('.bg');
+    if (!bg) return;
+    bg.innerHTML = '';
+    bg.appendChild(canvas);
+    
+    let w, h, cx, cy;
+    let spirals = [];
+    let craters = [];
+    let time = 0;
+    
+    const palettes = [
+        ['#050508', '#0f0f1a', '#1e1e2e', '#3a3a55', '#a0a0b8', '#e8e8f0'],
+        ['#08080c', '#12121c', '#1f1f30', '#353550', '#b0b0c8', '#ffffff'],
+        ['#0a0a0f', '#151520', '#252538', '#404060', '#9090a8', '#f0f0ff'],
+    ];
+    
+    let palette = palettes[0];
+    
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        cx = w / 2;
+        cy = h / 2;
+    }
+    
+    function generate() {
+        palette = palettes[Math.floor(Math.random() * palettes.length)];
+        spirals = [];
+        craters = [];
+        
+        const count = 3 + Math.floor(Math.random() * 3);
+        
+        for (let s = 0; s < count; s++) {
+            const pts = [];
+            const turns = 5 + Math.random() * 6;
+            const steps = 1000;
+            const a = 25 + Math.random() * 35;
+            const b = 6 + Math.random() * 10;
+            const offset = Math.random() * Math.PI * 2;
+            
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * turns * Math.PI * 2 + offset;
+                const r = a + b * t;
+                pts.push({
+                    x: cx + r * Math.cos(t),
+                    y: cy + r * Math.sin(t),
+                    thick: 0.8 + (i / steps) * 3.5 * (0.5 + Math.random()),
+                    alpha: 0.15 + Math.random() * 0.35
+                });
+                
+                if (Math.random() < 0.025 && i > 60) {
+                    craters.push({
+                        x: cx + r * Math.cos(t),
+                        y: cy + r * Math.sin(t),
+                        r: 2 + Math.random() * 10,
+                        shade: Math.random() > 0.5 ? palette[1] : palette[2],
+                        opacity: 0.08 + Math.random() * 0.25
+                    });
+                }
+            }
+            
+            spirals.push({
+                pts,
+                color: palette[2 + Math.floor(Math.random() * 3)],
+                speed: (Math.random() - 0.5) * 0.0015,
+                glow: Math.random() > 0.5
+            });
+        }
+    }
+    
+    function draw() {
+        ctx.fillStyle = palette[0];
+        ctx.fillRect(0, 0, w, h);
+        
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        
+        spirals.forEach(sp => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(time * sp.speed);
+            ctx.translate(-cx, -cy);
+            
+            ctx.beginPath();
+            sp.pts.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = sp.color;
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = 0.25;
+            ctx.stroke();
+            
+            sp.pts.forEach((p, i) => {
+                if (i >= sp.pts.length - 1) return;
+                const next = sp.pts[i + 1];
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(next.x, next.y);
+                ctx.lineWidth = p.thick;
+                ctx.globalAlpha = p.alpha * 0.6;
+                ctx.stroke();
+            });
+            
+            ctx.restore();
+        });
+        
+        craters.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fillStyle = c.shade;
+            ctx.globalAlpha = c.opacity;
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(c.x - c.r * 0.25, c.y - c.r * 0.25, c.r * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = palette[4];
+            ctx.globalAlpha = c.opacity * 0.9;
+            ctx.fill();
+        });
+        
+        ctx.restore();
+        
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 180);
+        g.addColorStop(0, 'rgba(220,220,240,0.06)');
+        g.addColorStop(0.6, 'rgba(160,160,200,0.02)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        
+        time++;
+        requestAnimationFrame(draw);
+    }
+    
+    window.addEventListener('resize', () => {
+        resize();
+        generate();
+    });
+    
+    resize();
+    generate();
+    draw();
+})();
+
+
+========== static\js\utils.js ==========
+
+let tt;
+const toast = msg => {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 2200);
+};
+
+
+========== static\js\ws.js ==========
+
+let wsClient = null;
+let wsSub = null;
+
+const ws = {
+  async init(pubKey) {
+    if (wsClient) return;
+
+    // 1. РџРѕР»СѓС‡Р°РµРј WS JWT
+    let token;
+    try {
+      const res = await apiClient.post('/api/ws-token', { type: 'user' });
+      token = res.wsToken;
+      if (!token) throw new Error('empty token');
+    } catch (err) {
+      toast('вњ— Failed to get WS token');
+      return;
+    }
+
+   wsClient = new Centrifuge('ws://' + location.host + '/ws?token=' + encodeURIComponent(token), { debug: true });
+
+    wsClient.on('connect', () => {
+      const status = $('wsStatus');
+      if (status) {
+        status.textContent = 'в—Џ Online';
+        status.className = 'status-online';
+      }
+    });
+
+    wsClient.on('disconnect', (ctx) => {
+      const status = $('wsStatus');
+      if (status) {
+        status.textContent = 'в—Џ Offline';
+        status.className = 'status-offline';
+      }
+
+      // С‚РѕРєРµРЅ Р¶РёРІС‘С‚ 10 РјРёРЅСѓС‚ вЂ” РїСЂРё РёСЃС‚РµС‡РµРЅРёРё РїРѕР»СѓС‡Р°РµРј РЅРѕРІС‹Р№ Рё РїРµСЂРµРїРѕРґРєР»СЋС‡Р°РµРјСЃСЏ
+      if (ctx.reason === 'token expired' || ctx.reason === 'unauthorized') {
+        this.refreshToken();
+      }
+    });
+
+    // 3. РџРѕРґРїРёСЃРєР° РЅР° СЃРІРѕР№ РєР°РЅР°Р» (pubKey РїСЂРёС…РѕРґРёС‚ РёР· validate/login)
+    wsSub = wsClient.newSubscription('user:' + pubKey);
+    wsSub.on('publication', (ctx) => {
+      toast('New request received');
+      console.log('WS publication:', ctx.data);
+      if (dashboardUI && dashboardUI.addRequest) {
+        dashboardUI.addRequest(ctx.data);
+      }
+    });
+    wsSub.subscribe();
+
+    wsClient.connect();
+  },
+
+  async refreshToken() {
+    if (!wsClient) return;
+    try {
+      const res = await apiClient.post('/api/ws-token', { type: 'user' });
+      if (res.wsToken && wsClient) {
+        wsClient.setToken(res.wsToken);
+        wsClient.connect();
+      }
+    } catch (err) {
+      console.error('[ws] token refresh failed:', err);
+    }
+  },
+
+  disconnect() {
+    if (wsClient) {
+      wsClient.disconnect();
+      wsClient = null;
+      wsSub = null;
+    }
+  }
+};
+
+
+========== templates\index.html ==========
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="welcome">Р’С…РѕРґ РІ Р°РєРєР°СѓРЅС‚ DROP</title>
+<link rel="icon" type="image/png" href="/static/images/moon-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Geist+Pixel&family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/login.css">
+<link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<div class="bg"></div>
+
+<header>
+  <a class="logo" href="#">
+    <img class="mark" src="/static/images/moon-logo.png" alt="DROP" width="32" height="32">
+    <span class="word">DROP</span>
+  </a>
+  <button class="help" id="helpBtn" title="РЎРїСЂР°РІРєР°">?</button>
+</header>
+
+<main>
+
+  <div id="view-login" class="view-wrap">
+    <div class="window">
+      <div class="titlebar">
+        <div class="close-box" id="closeBox" title="Close"></div>
+        <div class="title-text" id="winTitle" data-i18n="welcome">Log In to DROP</div>
+        <div style="width:12px"></div>
+      </div>
+      <div class="wcontent">
+
+        <h2 class="head"><span class="star">в—†</span><span data-i18n="welcome">Welcome to DROP</span></h2>
+        <p class="p" data-i18n-html="loginHint">Enter your email and password to access your <b>DROP</b> account.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field" id="fEmail">
+            <label for="rEmail" data-i18n="email">EMAIL</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+              <input id="rEmail" type="email" placeholder="you@company.com" autocomplete="email">
+            </div>
+            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+          </div>
+          <div class="field" id="fPass">
+            <label for="rPass" data-i18n="password">PASSWORD</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="rPass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:26px">
+              <button type="button" class="eye" id="eyeBtn" aria-label="РџРѕРєР°Р·Р°С‚СЊ РїР°СЂРѕР»СЊ">
+                <svg id="eyeOpen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                <svg id="eyeShut" style="display:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 4l16 16"/></svg>
+              </button>
+            </div>
+            <span class="err" data-i18n="errPassword">Please enter your password.</span>
+          </div>
+          <a class="forgot" id="forgotLink" data-i18n="forgot">Forgot password?</a>
+          <button class="primary" type="submit" id="submitBtn" data-i18n="signIn">Sign In</button>
+        </form>
+
+        <div class="rule"></div>
+        <p class="switch"><span data-i18n="newToDrop">New to DROP?</span><a id="toSignup" data-i18n="createAccount">Create an account</a></p>
+        <div class="rule"></div>
+        <p class="legal" data-i18n-html="legal">By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.</p>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="view-forgot" class="view-wrap" style="display:none">
+    <div class="window">
+      <div class="titlebar">
+        <div class="close-box" id="closeBoxForgot" title="Close"></div>
+        <div class="title-text" data-i18n="recoveryTitle">Reset Password</div>
+        <div style="width:12px"></div>
+      </div>
+      <div class="wcontent">
+        <button class="back" id="backFromForgot" data-i18n="back">в—Ђ Back</button>
+        <h2 class="head"><span class="star">в—†</span><span data-i18n="recovery">Password Recovery</span></h2>
+        <p class="p" data-i18n-html="recoveryHint">Enter your email and we'll send you a <b>6-digit code</b>.</p>
+
+        <form id="forgotForm" novalidate>
+          <div class="field" id="fForgotEmail">
+            <label for="forgotEmail" data-i18n="email">EMAIL</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+              <input id="forgotEmail" type="email" placeholder="you@company.com" autocomplete="email">
+            </div>
+            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+          </div>
+          <button class="primary" type="submit" id="forgotBtn" data-i18n="sendCode">Send Code</button>
+        </form>
+
+        <div class="rule"></div>
+        <p class="legal" data-i18n="spamHint">Check your spam folder if you don't see the email.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-reset" class="view-wrap" style="display:none">
+    <div class="window">
+      <div class="titlebar">
+        <div class="close-box" id="closeBoxReset" title="Close"></div>
+        <div class="title-text" data-i18n="resetTitle">New Password</div>
+        <div style="width:12px"></div>
+      </div>
+      <div class="wcontent">
+        <button class="back" id="backFromReset" data-i18n="back">в—Ђ Back</button>
+        <h2 class="head"><span class="star">в—†</span><span data-i18n="resetPassword">Reset password</span></h2>
+        <p class="p" data-i18n-html="resetHint">Enter the <b>6-digit code</b> from your email and your new password.</p>
+
+        <form id="resetForm" novalidate>
+          <div class="field" id="fResetEmail">
+            <label for="resetEmail" data-i18n="email">EMAIL</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+              <input id="resetEmail" type="email" readonly style="background:#ececec">
+            </div>
+          </div>
+          <div class="field" id="fResetCode">
+            <label for="resetCode" data-i18n="code">CODE</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="resetCode" type="text" placeholder="123456" autocomplete="one-time-code" maxlength="6">
+            </div>
+            <span class="err" data-i18n="errCode">Please enter the code from email.</span>
+          </div>
+          <div class="field" id="fResetPass">
+            <label for="resetPass" data-i18n="newPassword">NEW PASSWORD</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="resetPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+            </div>
+            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+          </div>
+          <div class="field" id="fResetConfirm">
+            <label for="resetConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="resetConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+            </div>
+            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+          </div>
+          <button class="primary" type="submit" id="resetBtn" data-i18n="resetBtn">Reset Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-signup" class="view-wrap" style="display:none">
+    <div class="window">
+      <div class="titlebar">
+        <div class="close-box" id="closeBoxSignup" title="Close"></div>
+        <div class="title-text" data-i18n="createAccTitle">Create DROP Account</div>
+        <div style="width:12px"></div>
+      </div>
+      <div class="wcontent">
+        <button class="back" id="backFromSignup" data-i18n="back">в—Ђ Back</button>
+        <h2 class="head"><span class="star">в—†</span><span data-i18n="createAccount">Create account</span></h2>
+        <p class="p" data-i18n-html="signupHint">Join <b>DROP</b> to start secure data exchange.</p>
+
+        <form id="signupForm" novalidate>
+          <div class="field" id="sfEmail">
+            <label for="sEmail" data-i18n="email">EMAIL</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+              <input id="sEmail" type="email" placeholder="you@company.com" autocomplete="email">
+            </div>
+            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+          </div>
+          <div class="field" id="sfPass">
+            <label for="sPass" data-i18n="password">PASSWORD</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="sPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+            </div>
+            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+          </div>
+          <div class="field" id="sfConfirm">
+            <label for="sConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+            <div class="pwrap">
+              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <input id="sConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+            </div>
+            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+          </div>
+          <button class="primary" type="submit" id="signupBtn" data-i18n="createAccountBtn">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-dashboard" class="view-wrap" style="display:none">
+    <div class="dash-window">
+
+      <div class="dash-tabs">
+        <button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
+          <img src="/static/images/moon-logo.png" alt="DROP">
+        </button>
+        <button class="dash-tab" data-tab="requests">
+          <span data-i18n="requests">Requests</span>
+          <span class="tab-badge" id="reqBadge">!</span>
+        </button>
+        <button class="dash-tab" data-tab="profile"><span data-i18n="profile">Profile</span></button>
+        <button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
+        <button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
+      </div>
+
+      <div class="dash-nav" id="dashNav">
+        <h2 data-i18n="welcomeNav">Welcome</h2>
+        <span id="dashEmail" class="dash-user">user@drop.local</span>
+      </div>
+
+      <div class="dash-hero" id="dashHero">
+        <div class="dash-hero-title">DROP</div>
+        <div class="dash-hero-sub" data-i18n="heroSub">change your life</div>
+      </div>
+
+      <div class="dash-panels">
+
+        <div class="dash-panel active" data-panel="requests">
+          <h3 class="requests-title" data-i18n="incomingRequests">Incoming Requests</h3>
+          <div id="requestsList"><p class="empty" data-i18n="noPendingRequests">No pending requests</p></div>
+        </div>
+
+        <div class="dash-panel" data-panel="profile">
+          <form id="profileForm" novalidate>
+            <div class="id-scene" id="idScene">
+              <div class="id-card3d" id="idCard">
+
+                <div class="id3d-field id3d-firstname">
+                  <label for="pFirstName" data-i18n="firstName">FIRST NAME</label>
+                  <input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
+                </div>
+
+                <div class="id3d-field id3d-lastname">
+                  <label for="pLastName" data-i18n="lastName">LAST NAME</label>
+                  <input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
+                </div>
+
+                <div class="id3d-field id3d-email">
+                  <label for="pEmail" data-i18n="email">EMAIL</label>
+                  <input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
+                </div>
+
+                <div class="id3d-field id3d-phone">
+                  <label for="pPhone" data-i18n="phone">PHONE</label>
+                  <input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
+                </div>
+
+                <div class="id3d-field id3d-country">
+                  <label for="pCountry" data-i18n="country">COUNTRY</label>
+                  <input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
+                </div>
+
+                <div class="id3d-field id3d-city">
+                  <label for="pCity" data-i18n="city">CITY</label>
+                  <input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
+                </div>
+
+                <div class="id3d-field id3d-birth">
+                  <label for="pBirthDate" data-i18n="birthDate">BIRTH DATE</label>
+                  <input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
+                </div>
+
+                <div class="id3d-field id3d-address">
+                  <label for="pAddress" data-i18n="address">ADDRESS</label>
+                  <input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
+                </div>
+
+                <div class="id3d-serial" id="cardSerial">ID:000000</div>
+
+              </div>
+            </div>
+            <div class="profile-actions">
+              <button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="dash-panel" data-panel="sites">
+          <h3 class="requests-title" data-i18n="yourSites">Your Sites</h3>
+          <p class="sites-count" id="sitesCount">0 registered</p>
+          <div id="sitesList" style="margin-top:12px">
+            <p class="empty" data-i18n="noSites">No sites connected yet.</p>
+          </div>
+        </div>
+
+        <div class="dash-panel" data-panel="settings">
+          <div class="dash-card">
+            <h3 data-i18n="account">Account</h3>
+            <p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
+            <button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
+          </div>
+          <div class="dash-card" style="margin-top: 14px;">
+            <h3 data-i18n="language">Language</h3>
+            <div class="lang-switcher">
+              <button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
+              <button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="f-left">
+    <span data-i18n="footerCopyright">В© 2000вЂ“2026 DROP</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/centrifuge@5.0.0/dist/centrifuge.min.js"></script>
+<script src="/static/js/config.js"></script>
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/crypto.js"></script>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/ws.js"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/ui/login.js"></script>
+<script src="/static/js/ui/signup.js"></script>
+<script src="/static/js/ui/profile.js"></script>
+<script src="/static/js/ui/forgot.js"></script>
+<script src="/static/js/ui/dashboard.js"></script>
+<script src="/static/js/background.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
+
+
+========== templates\site-demo.html ==========
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DROPSHOP</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    background: #fff;
+    color: #000;
+  }
+  a { color: #0000cc; }
+  a:hover { text-decoration: underline; }
+
+  .lang-switch {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 12px;
+  }
+  .lang-switch button {
+    background: none;
+    border: none;
+    color: #0000cc;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    text-decoration: underline;
+  }
+  .lang-switch button:hover { color: #0000cc; }
+  .lang-switch .sep { color: #666; margin: 0 2px; }
+  .lang-switch button.active {
+    color: #000;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: default;
+  }
+
+  #logo {
+    text-align: center;
+    margin-top: 88px;
+    margin-bottom: 18px;
+    font-family: "Times New Roman", serif;
+    font-size: 92px;
+    letter-spacing: -3px;
+    font-weight: normal;
+    color: #000;
+  }
+
+  .tagline {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 30px;
+  }
+
+  #searchform { text-align: center; }
+  #searchbox {
+    width: 540px;
+    height: 24px;
+    border: 1px solid #000;
+    padding: 1px 2px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+  }
+  #searchbox:focus { outline: none; }
+  
+  /* Р’РµСЂС…РЅРёРµ РєРЅРѕРїРєРё РѕСЃС‚Р°РІР»РµРЅС‹ Р±РµР· РёР·РјРµРЅРµРЅРёР№ */
+  .btn {
+    margin: 8px 4px 0 4px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    background: #fff;
+    border: 1px solid #000;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .btn:hover { background: #f0f0f0; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+  .btn:disabled { color: #999; cursor: not-allowed; background: #fff; border: 1px solid #ccc; box-shadow: 3px 3px 0 #ccc; transform: none; }
+
+  #patterns {
+    max-width: 540px;
+    margin: 20px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  /* РЎС‚РёР»Рё РєРЅРѕРїРѕРє РїР°С‚С‚РµСЂРЅРѕРІ, Р°РґР°РїС‚РёСЂРѕРІР°РЅРЅС‹Рµ РїРѕРґ СЃС‚РёР»СЊ РЅР°РІРёРіР°С†РёРѕРЅРЅС‹С… РєРЅРѕРїРѕРє (.dash-tab) */
+  .pattern-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 10px;
+    min-height: 64px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 14px;
+    color: #333;
+    text-shadow: 0 1px 0 #fff;
+    user-select: none;
+    cursor: pointer;
+    border: 1px solid #aaa;
+    border-bottom: 1px solid #888;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #f8f8f8 0%, #ededed 45%, #d6d6d6 48%, #f5f5f5 100%);
+    box-shadow: none;
+    transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.18s;
+    will-change: transform;
+  }
+  .pattern-btn:hover {
+    transform: translateY(-4px) scale(1.04);
+    z-index: 2;
+    filter: brightness(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+    background: linear-gradient(to bottom, #fff, #e2e2e2 50%, #fafafa);
+  }
+  .pattern-btn:active {
+    transform: translateY(0) scale(1);
+  }
+  .pattern-btn.selected,
+  .pattern-btn.selected:hover {
+    transform: none;
+    filter: none;
+    background: linear-gradient(to bottom, #4a4a4a 0%, #2a2a2a 45%, #1a1a1a 48%, #333333 100%);
+    color: #fff;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+    border: 1px solid #222;
+  }
+  .pattern-btn .title {
+    font-size: 14px;
+    display: block;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .pattern-btn .desc {
+    font-size: 11px;
+    display: block;
+    line-height: 1.3;
+    opacity: 0.85;
+    white-space: normal;
+    text-align: center;
+  }
+  .pattern-btn.selected .desc {
+    opacity: 1;
+  }
+
+  #advlinks {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  #advlinks a { color: #000; text-decoration: underline; display: inline-block; padding: 0 4px; }
+
+  #footer {
+    text-align: center;
+    margin-top: 150px;
+    font-size: 13px;
+    color: #666;
+  }
+  #footer a { color: #444; text-decoration: underline; }
+  #footer .copy { margin-top: 12px; font-size: 12px; color: #666; }
+
+  #status {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #666;
+    min-height: 16px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #000;
+    margin-right: 6px;
+    vertical-align: middle;
+    image-rendering: pixelated;
+  }
+
+  #results {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  .result-item {
+    margin-bottom: 20px;
+    animation: slideIn 0.4s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-json {
+    background: #f5f5f5;
+    border: 1px solid #000;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    animation: fadeIn 0.5s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #log {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 10px;
+    background: #f9f9f9;
+    border: 1px solid #000;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .log-entry { margin: 2px 0; }
+  .log-entry.ok { color: #009000; }
+  .log-entry.err { color: #c61800; }
+  .log-entry.info { color: #1a73e8; }
+
+  #authRequired {
+    text-align: center;
+    margin-top: 100px;
+    animation: fadeIn 0.5s;
+  }
+  #authRequired h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    font-weight: normal;
+  }
+  #authRequired p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  .no-results {
+    font-size: 14px;
+    color: #000;
+    margin: 30px 0;
+    text-align: center;
+  }
+  .no-results b {
+    font-weight: bold;
+  }
+
+  #mainInterface {
+    animation: fadeIn 0.6s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lang-switch">
+  <button id="langRu" class="active" onclick="setLang('ru')">RU</button>
+  <span class="sep">|</span>
+  <button id="langEn" onclick="setLang('en')">EN</button>
+</div>
+
+<div id="authRequired" class="hidden">
+  <div id="logo">DROPSHOP</div>
+  <h2 data-i18n="authTitle">Р’РѕР№РґРёС‚Рµ РІ DROP</h2>
+  <p data-i18n-html="authDesc">Р§С‚РѕР±С‹ РїСЂРѕС‚РµСЃС‚РёСЂРѕРІР°С‚СЊ РёРЅС‚РµРіСЂР°С†РёСЋ, РЅСѓР¶РЅРѕ Р±С‹С‚СЊ Р°РІС‚РѕСЂРёР·РѕРІР°РЅРЅС‹Рј РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј DROP.<br>РћС‚РєСЂРѕР№С‚Рµ <a href="/">DROP</a> РІ РЅРѕРІРѕР№ РІРєР»Р°РґРєРµ, РІРѕР№РґРёС‚Рµ РёР»Рё Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ, Р·Р°С‚РµРј РІРµСЂРЅРёС‚РµСЃСЊ СЃСЋРґР°.</p>
+  <a href="/" class="btn" style="text-decoration:none;display:inline-block;" data-i18n="authBtn">РћС‚РєСЂС‹С‚СЊ DROP в†’</a>
+</div>
+
+<div id="mainInterface" class="hidden">
+  <div id="logo">DROPSHOP</div>
+  <div class="tagline" data-i18n-html="tagline">Р‘РµР·РѕРїР°СЃРЅС‹Р№ РѕР±РјРµРЅ РґР°РЅРЅС‹РјРё С‡РµСЂРµР· <a href="/" target="_blank">DROP</a></div>
+
+  <form id="searchform" onsubmit="return false;">
+    <input id="searchbox" type="text" placeholder="Р’С‹Р±РµСЂРёС‚Рµ РїР°С‚С‚РµСЂРЅ РґР°РЅРЅС‹С… РЅРёР¶Рµ..." readonly><br>
+    <input class="btn" type="button" id="requestBtn" value="Р—Р°РїСЂРѕСЃРёС‚СЊ РґР°РЅРЅС‹Рµ" disabled>
+    <input class="btn" type="button" value="РћС‡РёСЃС‚РёС‚СЊ" onclick="resetResults()" data-i18n="clearBtn">
+  </form>
+
+  <div id="patterns">
+    <div class="pattern-btn" data-pattern="receipt" onclick="selectPattern(this)">
+      <span class="title">Р§РµРє</span>
+      <span class="desc">email, РёРјСЏ вЂ” РґР»СЏ РѕС‚РїСЂР°РІРєРё С‡РµРєР°</span>
+    </div>
+    <div class="pattern-btn" data-pattern="delivery" onclick="selectPattern(this)">
+      <span class="title">Р”РѕСЃС‚Р°РІРєР°</span>
+      <span class="desc">РёРјСЏ, Р°РґСЂРµСЃ, РіРѕСЂРѕРґ вЂ” РґР»СЏ РґРѕСЃС‚Р°РІРєРё</span>
+    </div>
+    <div class="pattern-btn" data-pattern="contact" onclick="selectPattern(this)">
+      <span class="title">РљРѕРЅС‚Р°РєС‚</span>
+      <span class="desc">email, С‚РµР»РµС„РѕРЅ вЂ” РґР»СЏ СЃРІСЏР·Рё</span>
+    </div>
+    <div class="pattern-btn" data-pattern="full" onclick="selectPattern(this)">
+      <span class="title">РџРѕР»РЅС‹Р№ РїСЂРѕС„РёР»СЊ</span>
+      <span class="desc">РІСЃРµ РїРѕР»СЏ вЂ” РїРѕР»РЅС‹Р№ РїСЂРѕС„РёР»СЊ</span>
+    </div>
+  </div>
+
+  <div id="status">
+    <span class="status-dot" id="wsDot"></span>
+    <span id="wsStatus" data-i18n="statusInit">РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ...</span>
+  </div>
+
+  <div id="results"></div>
+  <div id="log" class="hidden"></div>
+
+  <div id="advlinks">
+    <a href="#" onclick="toggleLog(); return false;" data-i18n="showLog">РџРѕРєР°Р·Р°С‚СЊ Р¶СѓСЂРЅР°Р» СЃРѕР±С‹С‚РёР№</a>
+  </div>
+
+  <div id="footer">
+    <a href="#">Advertising Programs</a> - <a href="#">Business Solutions</a> - <a href="#">About DROP</a>
+    <div class="copy">&copy;2009 - <a href="#">Privacy</a></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/centrifuge@5.0.0/dist/centrifuge.min.js"></script>
+<script>
+const i18n = {
+  lang: localStorage.getItem('dropshop_lang') || 'ru',
+  dict: {
+    ru: {
+      authTitle: 'Р’РѕР№РґРёС‚Рµ РІ DROP',
+      authDesc: 'Р§С‚РѕР±С‹ РїСЂРѕС‚РµСЃС‚РёСЂРѕРІР°С‚СЊ РёРЅС‚РµРіСЂР°С†РёСЋ, РЅСѓР¶РЅРѕ Р±С‹С‚СЊ Р°РІС‚РѕСЂРёР·РѕРІР°РЅРЅС‹Рј РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј DROP.<br>РћС‚РєСЂРѕР№С‚Рµ <a href="/">DROP</a> РІ РЅРѕРІРѕР№ РІРєР»Р°РґРєРµ, РІРѕР№РґРёС‚Рµ РёР»Рё Р·Р°СЂРµРіРёСЃС‚СЂРёСЂСѓР№С‚РµСЃСЊ, Р·Р°С‚РµРј РІРµСЂРЅРёС‚РµСЃСЊ СЃСЋРґР°.',
+      authBtn: 'РћС‚РєСЂС‹С‚СЊ DROP в†’',
+      tagline: 'Р‘РµР·РѕРїР°СЃРЅС‹Р№ РѕР±РјРµРЅ РґР°РЅРЅС‹РјРё С‡РµСЂРµР· <a href="/" target="_blank">DROP</a>',
+      searchPlaceholder: 'Р’С‹Р±РµСЂРёС‚Рµ РїР°С‚С‚РµСЂРЅ РґР°РЅРЅС‹С… РЅРёР¶Рµ...',
+      requestBtn: 'Р—Р°РїСЂРѕСЃРёС‚СЊ РґР°РЅРЅС‹Рµ',
+      requestBtnSending: 'РћС‚РїСЂР°РІРєР°...',
+      clearBtn: 'РћС‡РёСЃС‚РёС‚СЊ',
+      statusInit: 'РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ...',
+      statusOnline: 'Online',
+      statusWaiting: 'РћР¶РёРґР°РЅРёРµ РѕС‚РІРµС‚Р° РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ...',
+      statusTokenErr: 'РћС€РёР±РєР° С‚РѕРєРµРЅР°',
+      showLog: 'РџРѕРєР°Р·Р°С‚СЊ Р¶СѓСЂРЅР°Р» СЃРѕР±С‹С‚РёР№',
+      hideLog: 'РЎРєСЂС‹С‚СЊ Р¶СѓСЂРЅР°Р» СЃРѕР±С‹С‚РёР№',
+      noResults: 'РџРѕ Р·Р°РїСЂРѕСЃСѓ <b>"DROPSHOP в†’ DROP"</b> РЅРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ.<br><br><span style="color:#555;font-size:13px;">вЂў РЈР±РµРґРёС‚РµСЃСЊ, С‡С‚Рѕ РІСЃРµ СЃР»РѕРІР° РЅР°РїРёСЃР°РЅС‹ РїСЂР°РІРёР»СЊРЅРѕ.<br>вЂў РќР°Р¶РјРёС‚Рµ РєРЅРѕРїРєСѓ "Р—Р°РїСЂРѕСЃРёС‚СЊ РґР°РЅРЅС‹Рµ" РІС‹С€Рµ, С‡С‚РѕР±С‹ РѕС‚РїСЂР°РІРёС‚СЊ Р·Р°РїСЂРѕСЃ РїРѕР»СЊР·РѕРІР°С‚РµР»СЋ DROP.<br>вЂў РџРѕРїСЂРѕР±СѓР№С‚Рµ РґСЂСѓРіРёРµ РїРѕР»СЏ.</span>',
+      noResultsClear: 'РџРѕ Р·Р°РїСЂРѕСЃСѓ <b>"DROPSHOP в†’ DROP"</b> РЅРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ.<br><br><span style="color:#555;font-size:13px;">РќР°Р¶РјРёС‚Рµ РєРЅРѕРїРєСѓ "Р—Р°РїСЂРѕСЃРёС‚СЊ РґР°РЅРЅС‹Рµ" РІС‹С€Рµ, С‡С‚РѕР±С‹ РѕС‚РїСЂР°РІРёС‚СЊ Р·Р°РїСЂРѕСЃ.</span>',
+      waitingUser: 'РћР¶РёРґР°РЅРёРµ РѕС‚РІРµС‚Р° РѕС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">РџРµСЂРµР№РґРёС‚Рµ РІРѕ РІРєР»Р°РґРєСѓ DROP Рё РѕС‚РІРµС‚СЊС‚Рµ РЅР° Р·Р°РїСЂРѕСЃ.</span>',
+      selectPattern: 'Р’С‹Р±РµСЂРёС‚Рµ РїР°С‚С‚РµСЂРЅ',
+      selectField: 'Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ РїРѕР»Рµ',
+      logSession: 'РџСЂРѕРІРµСЂРєР° СЃРµСЃСЃРёРё...',
+      logSessionOk: 'OK: {email}',
+      logSessionErr: 'РћС€РёР±РєР° СЃРµСЃСЃРёРё',
+      logSiteFind: 'РџРѕРёСЃРє/СЂРµРіРёСЃС‚СЂР°С†РёСЏ СЃР°Р№С‚Р°...',
+      logSiteFound: 'РЎР°Р№С‚ РЅР°Р№РґРµРЅ РІ Р‘Р”',
+      logSiteCreate: 'РЎРѕР·РґР°РµРј РЅРѕРІС‹Р№ СЃР°Р№С‚...',
+      logSiteOk: 'РЎР°Р№С‚ СѓСЃРїРµС€РЅРѕ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅ',
+      logSiteErr: 'РћС€РёР±РєР° СЃР°Р№С‚Р°: {msg}',
+      logToken: 'Р—Р°РїСЂРѕСЃ WS С‚РѕРєРµРЅР°...',
+      logTokenOk: 'РўРѕРєРµРЅ РїРѕР»СѓС‡РµРЅ',
+      logTokenErr: 'РћС€РёР±РєР° С‚РѕРєРµРЅР°: {msg}',
+      logWs: 'РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ Centrifuge...',
+      logWsConn: 'WS: Connected!',
+      logWsDisc: 'WS disconnected: {msg}',
+      logWsErr: 'WS error: {msg}',
+      logSub: 'РџРѕРґРїРёСЃРєР° РЅР° РєР°РЅР°Р»...',
+      logSubOk: 'Sub: subscribed!',
+      logSubConfirm: 'WS: РЎРѕРµРґРёРЅРµРЅРёРµ РїРѕРґС‚РІРµСЂР¶РґРµРЅРѕ С‡РµСЂРµР· СѓСЃРїРµС€РЅСѓСЋ РїРѕРґРїРёСЃРєСѓ',
+      logSubErr: 'Sub error: {msg}',
+      logWait: 'РћР¶РёРґР°РµРј РѕС‚РІРµС‚Р° СЃРµСЂРІРµСЂР°...',
+      logData: 'РџРѕР»СѓС‡РµРЅС‹ РґР°РЅРЅС‹Рµ!',
+      logReqSent: 'Р—Р°РїСЂРѕСЃ РѕС‚РїСЂР°РІР»РµРЅ. РџР°С‚С‚РµСЂРЅ: {pat}',
+      logReqErr: 'РћС€РёР±РєР°: {msg}',
+      logVerifyOk: 'вњ“ РџРѕРґРїРёСЃСЊ СѓСЃРїРµС€РЅРѕ РІРµСЂРёС„РёС†РёСЂРѕРІР°РЅР°!',
+      logVerifyFail: 'вњ— РџРѕРґРїРёСЃСЊ РЅРµ РїСЂРѕС€Р»Р° РІРµСЂРёС„РёРєР°С†РёСЋ',
+      logVerifyErr: 'РћС€РёР±РєР° РІРµСЂРёС„РёРєР°С†РёРё: {msg}',
+      logCrit: 'РљСЂРёС‚РёС‡РµСЃРєР°СЏ РѕС€РёР±РєР°: {msg}',
+    },
+    en: {
+      authTitle: 'Sign in to DROP',
+      authDesc: 'To test the integration, you need to be logged in to DROP.<br>Open <a href="/">DROP</a> in a new tab, sign in or create an account, then come back here.',
+      authBtn: 'Open DROP в†’',
+      tagline: 'Secure data exchange via <a href="/" target="_blank">DROP</a>',
+      searchPlaceholder: 'Select a data pattern below...',
+      requestBtn: 'Request Data',
+      requestBtnSending: 'Sending...',
+      clearBtn: 'Clear',
+      statusInit: 'Initializing...',
+      statusOnline: 'Online',
+      statusWaiting: 'Waiting for user response...',
+      statusTokenErr: 'Token error',
+      showLog: 'Show event log',
+      hideLog: 'Hide event log',
+      noResults: 'No results found for <b>"DROPSHOP в†’ DROP"</b>.<br><br><span style="color:#555;font-size:13px;">вЂў Make sure all words are spelled correctly.<br>вЂў Click "Request Data" above to send a request to the DROP user.<br>вЂў Try different fields.</span>',
+      noResultsClear: 'No results found for <b>"DROPSHOP в†’ DROP"</b>.<br><br><span style="color:#555;font-size:13px;">Click "Request Data" above to send a request.</span>',
+      waitingUser: 'Waiting for response from user <b>{email}</b>...<br><br><span style="color:#555;font-size:13px;">Switch to the DROP tab and answer the request.</span>',
+      selectPattern: 'Please select a pattern',
+      selectField: 'Select at least one field',
+      logSession: 'Checking session...',
+      logSessionOk: 'OK: {email}',
+      logSessionErr: 'Session error',
+      logSiteFind: 'Finding/registering site...',
+      logSiteFound: 'Site found in DB',
+      logSiteCreate: 'Creating new site...',
+      logSiteOk: 'Site registered',
+      logSiteErr: 'Site error: {msg}',
+      logToken: 'Requesting WS token...',
+      logTokenOk: 'Token received',
+      logTokenErr: 'Token error: {msg}',
+      logWs: 'Initializing Centrifuge...',
+      logWsConn: 'WS: Connected!',
+      logWsDisc: 'WS disconnected: {msg}',
+      logWsErr: 'WS error: {msg}',
+      logSub: 'Subscribing to channel...',
+      logSubOk: 'Sub: subscribed!',
+      logSubConfirm: 'WS: Connection confirmed via subscription',
+      logSubErr: 'Sub error: {msg}',
+      logWait: 'Waiting for server response...',
+      logData: 'Data received!',
+      logReqSent: 'Request sent. Pattern: {pat}',
+      logReqErr: 'Error: {msg}',
+      logVerifyOk: 'вњ“ Signature verified!',
+      logVerifyFail: 'вњ— Signature verification failed',
+      logVerifyErr: 'Verification error: {msg}',
+      logCrit: 'Critical error: {msg}',
+    }
+  },
+  t(key, params = {}) {
+    let s = this.dict[this.lang][key] ?? this.dict.en[key] ?? key;
+    for (const [k, v] of Object.entries(params)) {
+      s = s.replaceAll(`{${k}}`, String(v));
+    }
+    return s;
+  },
+  apply() {
+    document.querySelectorAll('[data-i18n], [data-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html');
+      if (!key) return;
+      if (el.tagName === 'INPUT' && el.type !== 'button') {
+        // skip
+      } else if (el.tagName === 'A' || el.dataset.i18nHtml) {
+        el.innerHTML = this.t(key);
+      } else {
+        el.textContent = this.t(key);
+      }
+    });
+    const searchbox = document.getElementById('searchbox');
+    if (searchbox) searchbox.placeholder = this.t('searchPlaceholder');
+    const reqBtn = document.getElementById('requestBtn');
+    if (reqBtn && !reqBtn.disabled) reqBtn.value = this.t('requestBtn');
+    const langRu = document.getElementById('langRu');
+    const langEn = document.getElementById('langEn');
+    if (langRu) langRu.classList.toggle('active', this.lang === 'ru');
+    if (langEn) langEn.classList.toggle('active', this.lang === 'en');
+    document.documentElement.lang = this.lang;
+  }
+};
+
+function setLang(lang) {
+  i18n.lang = lang;
+  localStorage.setItem('dropshop_lang', lang);
+  i18n.apply();
+  if (typeof selectedPattern !== 'undefined' && selectedPattern) {
+    const btn = document.querySelector(`.pattern-btn[data-pattern="${selectedPattern}"]`);
+    if (btn) selectPattern(btn);
+  }
+}
+
+const log = (msg, type = '') => {
+    const box = document.getElementById('log');
+    if (!box) return;
+    const time = new Date().toLocaleTimeString();
+    box.innerHTML += `<div class="log-entry ${type}">[${time}] ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+};
+
+const setState = (state, text) => {
+    const dot = document.getElementById('wsDot');
+    const status = document.getElementById('wsStatus');
+    if (dot) dot.className = 'status-dot ' + state;
+    if (status) status.textContent = text;
+};
+
+function toggleLog() {
+    const box = document.getElementById('log');
+    const link = document.querySelector('#advlinks a');
+    if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        if (link) link.textContent = i18n.t('hideLog');
+    } else {
+        box.classList.add('hidden');
+        if (link) link.textContent = i18n.t('showLog');
+    }
+}
+
+function resetResults() {
+    const resDiv = document.getElementById('results');
+    if (resDiv) resDiv.innerHTML = `<div class="no-results">${i18n.t('noResultsClear')}</div>`;
+    document.querySelectorAll('.pattern-btn').forEach(btn => btn.classList.remove('selected'));
+    const searchbox = document.getElementById('searchbox');
+    if (searchbox) searchbox.value = '';
+    selectedPattern = null;
+}
+
+let sitePubKeyB64 = null;
+let wsClient = null;
+let currentUser = null;
+let SITE_NAME = 'DROPSHOP';
+let selectedPattern = null;
+
+const patterns = {
+    receipt: ['email', 'firstName'],
+    delivery: ['firstName', 'address', 'city'],
+    contact: ['email', 'phone'],
+    full: ['email', 'firstName', 'phone', 'address', 'city']
+};
+
+function selectPattern(btn) {
+    document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPattern = btn.dataset.pattern;
+    const searchbox = document.getElementById('searchbox');
+    if (searchbox) searchbox.value = btn.querySelector('.title').textContent;
+}
+
+function enableUI() {
+    setState('online', i18n.t('statusOnline'));
+    const btn = document.getElementById('requestBtn');
+    if (btn && btn.disabled) {
+        btn.disabled = false;
+        btn.value = i18n.t('requestBtn');
+    }
+}
+
+async function init() {
+    log(i18n.t('logSession'), 'info');
+    try {
+        const res = await fetch('/validate', { credentials: 'include' });
+        if (!res.ok) throw new Error('not authenticated');
+        currentUser = await res.json();
+        log(i18n.t('logSessionOk', { email: currentUser.email }), 'ok');
+        SITE_NAME = 'DROPSHOP_User' + currentUser.id;
+    } catch (e) {
+        log(i18n.t('logSessionErr'), 'err');
+        document.getElementById('authRequired').classList.remove('hidden');
+        document.getElementById('mainInterface').classList.add('hidden');
+        return;
+    }
+
+    document.getElementById('authRequired').classList.add('hidden');
+    document.getElementById('mainInterface').classList.remove('hidden');
+
+    log(i18n.t('logSiteFind'), 'info');
+    try {
+        const sitesRes = await fetch('/api/sites', { credentials: 'include' });
+        const sitesData = await sitesRes.json();
+        const existing = (sitesData.sites || []).find(s => s.title === SITE_NAME);
+
+        if (existing) {
+            sitePubKeyB64 = existing.publicSiteKey;
+            log(i18n.t('logSiteFound'), 'ok');
+        } else {
+            log(i18n.t('logSiteCreate'), 'info');
+            const kp = nacl.sign.keyPair();
+            sitePubKeyB64 = nacl.util.encodeBase64(kp.publicKey);
+            const regRes = await fetch('/api/newSiteConnection', {
+                method: 'POST', credentials: 'include',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ Title: SITE_NAME, PublicSiteKey: Array.from(kp.publicKey) })
+            });
+            if (!regRes.ok) throw new Error('failed to register site');
+            log(i18n.t('logSiteOk'), 'ok');
+        }
+    } catch (e) {
+        log(i18n.t('logSiteErr', { msg: e.message }), 'err');
+        return;
+    }
+
+    log(i18n.t('logToken'), 'info');
+    let wsToken;
+    try {
+        const tokRes = await fetch('/api/ws-token', {
+            method: 'POST', credentials: 'include',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({type: 'site'})
+        });
+        if (!tokRes.ok) {
+            const errData = await tokRes.json().catch(() => ({}));
+            throw new Error(errData.error || 'status ' + tokRes.status);
+        }
+        const data = await tokRes.json();
+        wsToken = data.wsToken;
+        if (!wsToken) throw new Error('empty token');
+        log(i18n.t('logTokenOk'), 'ok');
+    } catch (e) {
+        log(i18n.t('logTokenErr', { msg: e.message }), 'err');
+        setState('offline', i18n.t('statusTokenErr'));
+        return;
+    }
+
+    log(i18n.t('logWs'), 'info');
+    try {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = proto + '//' + location.host + '/ws?token=' + encodeURIComponent(wsToken);
+
+        wsClient = new Centrifuge(wsUrl);
+
+        wsClient.on('connecting', () => {});
+        wsClient.on('connect', () => {
+            log(i18n.t('logWsConn'), 'ok');
+            enableUI();
+        });
+        wsClient.on('disconnected', (ctx) => {
+            log(i18n.t('logWsDisc', { msg: ctx.reason || 'unknown' }), 'err');
+        });
+        wsClient.on('error', (ctx) => log(i18n.t('logWsErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
+
+        const channel = 'site:' + sitePubKeyB64;
+        log(i18n.t('logSub'), 'info');
+
+        const sub = wsClient.newSubscription(channel);
+
+        sub.on('subscribing', () => {});
+        sub.on('subscribed', () => {
+            log(i18n.t('logSubOk'), 'ok');
+            if (document.getElementById('requestBtn').disabled) {
+                log(i18n.t('logSubConfirm'), 'ok');
+                enableUI();
+            }
+        });
+        sub.on('error', (ctx) => log(i18n.t('logSubErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
+        sub.on('unsubscribed', (ctx) => {});
+
+        sub.on('publication', (ctx) => {
+            log(i18n.t('logData'), 'ok');
+            handleResponse(ctx.data);
+        });
+
+        sub.subscribe();
+        wsClient.connect();
+        log(i18n.t('logWait'), 'info');
+    } catch (e) {
+        log(i18n.t('logCrit', { msg: e.message }), 'err');
+    }
+}
+
+async function requestData() {
+    if (!selectedPattern) {
+        log(i18n.t('selectPattern'), 'err');
+        return;
+    }
+
+    const fields = patterns[selectedPattern];
+    if (fields.length === 0) { log(i18n.t('selectField'), 'err'); return; }
+
+    const btn = document.getElementById('requestBtn');
+    btn.disabled = true;
+    btn.value = i18n.t('requestBtnSending');
+    document.getElementById('results').innerHTML = `<div class="no-results">${i18n.t('waitingUser', { email: currentUser.email })}</div>`;
+    setState('waiting', i18n.t('statusWaiting'));
+
+    try {
+        const res = await fetch('/request-data', {
+            method: 'POST', credentials: 'include',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                SitePublicKey: Array.from(nacl.util.decodeBase64(sitePubKeyB64)),
+                fields: fields
+            })
+        });
+        if (!res.ok) throw new Error((await res.json()).error || 'request failed');
+        log(i18n.t('logReqSent', { pat: selectedPattern }), 'info');
+    } catch (e) {
+        log(i18n.t('logReqErr', { msg: e.message }), 'err');
+        btn.disabled = false;
+        btn.value = i18n.t('requestBtn');
+        setState('online', i18n.t('statusOnline'));
+    }
+}
+
+function handleResponse(data) {
+    const btn = document.getElementById('requestBtn');
+    btn.disabled = false;
+    btn.value = i18n.t('requestBtn');
+    setState('online', i18n.t('statusOnline'));
+
+    let payload = data.payload;
+    if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch(e) {}
+    }
+
+    // Р’С‹РІРѕРґРёРј С‚РѕР»СЊРєРѕ JSON-РѕС‚РІРµС‚ Р±РµР· Р»РёС€РЅРёС… Р·Р°РіРѕР»РѕРІРєРѕРІ Рё СЃРїРёСЃРєРѕРІ
+    const html = `
+        <div class="result-item">
+            <div class="result-json">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
+        </div>
+    `;
+
+    document.getElementById('results').innerHTML = html;
+
+    verifySignature(data);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function verifySignature(data) {
+    try {
+        const pkRes = await fetch(`/api/getPublicKey?email=${encodeURIComponent(currentUser.email)}`, { credentials: 'include' });
+        const pkData = await pkRes.json();
+
+        if (!pkData || !pkData.PublicKey) {
+            throw new Error('Failed to get user public key');
+        }
+
+        const payloadObj = typeof data.payload === 'string' ? JSON.parse(data.payload) : data.payload;
+
+        const messageToVerify = {
+            payload:       payloadObj,
+            requestId:     data.requestId,
+            sitePublicKey: sitePubKeyB64
+        };
+
+        const messageBytes = nacl.util.decodeUTF8(JSON.stringify(messageToVerify));
+        const signatureBytes = nacl.util.decodeBase64(data.signature);
+        const userPubKeyBytes = nacl.util.decodeBase64(pkData.PublicKey);
+
+        const isValid = nacl.sign.detached.verify(messageBytes, signatureBytes, userPubKeyBytes);
+
+        if (isValid) {
+            log(i18n.t('logVerifyOk'), 'ok');
+        } else {
+            log(i18n.t('logVerifyFail'), 'err');
+        }
+    } catch (e) {
+        log(i18n.t('logVerifyErr', { msg: e.message }), 'err');
+    }
+}
+
+document.getElementById('requestBtn').addEventListener('click', requestData);
+i18n.apply();
+init();
+</script>
+</body>
+</html>
+
+
+========== main.go ==========
+
+package main
+
+import (
+	"drop/controllers"
+	"drop/initializers"
+	"drop/middleware"
+	"drop/models"
+	"encoding/json"
+	"net/http"
+	"time"
+
+	"github.com/centrifugal/centrifuge"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+)
+
+func init() {
+	initializers.LoadEnvVariables()
+	initializers.ConnectToDb()
+	initializers.SyncDatabse()
+}
+
+func ClearOldFulfilledReq(db *gorm.DB) {
+	oneMonthAgo := time.Now().AddDate(0, 0, -30)
+	res := db.Where("state = ? AND updated_at <= ?", models.Fulfilled, oneMonthAgo).Delete(&models.Request{})
+	if res.Error != nil {
+		return
+	}
+
+}
+
+func main() {
+	go func() {
+		ClearOldFulfilledReq(initializers.DB)
+		ticker := time.NewTicker(24 * time.Hour)
+		defer ticker.Stop()
+		for range ticker.C {
+			ClearOldFulfilledReq(initializers.DB)
+		}
+	}()
+	router := gin.Default()
+
+	node, err := centrifuge.New(centrifuge.Config{})
+	if err != nil {
+		panic(err)
+	}
+
+	node.OnConnect(func(client *centrifuge.Client) {
+		var data map[string]string
+
+		if err := json.Unmarshal(client.Info(), &data); err != nil {
+			return
+		}
+
+		role := data["role"]
+		pubKey := data["pubKey"]
+
+		client.OnSubscribe(func(
+			e centrifuge.SubscribeEvent,
+			cb centrifuge.SubscribeCallback,
+		) {
+			var expectedChannel string
+
+			switch role {
+			case "site":
+				expectedChannel = "site:" + pubKey
+
+			case "user":
+				expectedChannel = "user:" + pubKey
+
+			default:
+				cb(
+					centrifuge.SubscribeReply{},
+					centrifuge.ErrorPermissionDenied,
+				)
+				return
+			}
+
+			if e.Channel != expectedChannel {
+				cb(
+					centrifuge.SubscribeReply{},
+					centrifuge.ErrorPermissionDenied,
+				)
+				return
+			}
+
+			cb(centrifuge.SubscribeReply{}, nil)
+		})
+	})
+
+	if err := node.Run(); err != nil {
+		panic(err)
+	}
+
+	wsHandler := centrifuge.NewWebsocketHandler(
+		node,
+		centrifuge.WebsocketConfig{
+			CheckOrigin: func(r *http.Request) bool {
+				return true
+			},
+			/*
+				РќР°РґРѕ Р±СѓРґРµС‚ РїСЂРё РїРѕРєСѓРїРєРµ РґРѕРјРµРЅР° РґРѕР±Р°РІРёС‚СЊ РїСЂРѕРІСЂРµРЅРєСѓ РѕСЂРёРґР¶РёРЅР°
+				CheckOrigin: func(r *http.Request) bool {
+					return r.Header.Get("Origin") == "https://drop.example"
+				}
+					С‚Р°Рє РїСЂРёРјРµСЂРЅРѕ
+			*/
+		},
+	)
+
+	router.GET(
+		"/ws",
+		middleware.WsAuthMiddleware,
+		gin.WrapH(wsHandler),
+	)
+	router.GET("/site-demo", func(c *gin.Context) {
+       c.HTML(http.StatusOK, "site-demo.html", gin.H{})
+    })
+	router.LoadHTMLGlob("templates/*")
+
+	router.Static("/static", "./static")
+	router.GET("/", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", gin.H{})
+	})
+	router.POST("/forgot-password", controllers.ForgotPassword)
+	router.POST("/reset-password", controllers.CheckEmailCodeAndChangePassword)
+	router.POST("/signup", controllers.SignUp)
+	router.POST("/login", controllers.Login)
+	router.GET(
+		"/validate",
+		middleware.RequireAuth,
+		controllers.Validate,
+	)
+
+	authorized := router.Group("/api")
+	authorized.Use(middleware.RequireAuth)
+	authorized.POST("/ws-token", controllers.GetWsToken)
+	authorized.POST(
+		"/newSiteConnection",
+		controllers.NewSite,
+	)
+	authorized.GET("/getPublicKey", controllers.GetPublicKey)
+	authorized.POST("logout", controllers.LogOut)
+
+	router.POST(
+		"/request-data",
+		middleware.RequireAuth,
+		func(c *gin.Context) {
+			controllers.RequestData(c, node)
+		},
+	)
+
+	router.POST(
+		"/provide-data",
+		middleware.RequireAuth,
+		func(c *gin.Context) {
+			controllers.ProvideData(c, node)
+		},
+	)
+	authorized.GET("/profile", controllers.GetUserProfile)
+	authorized.POST("/profile/create", controllers.CreateUserProfile)
+	authorized.POST("/profile/update", controllers.UpdateUserProfile)
+	authorized.GET("/sites", controllers.GetSites)
+
+	if err := router.Run(); err != nil {
+		panic(err)
+	}
+}

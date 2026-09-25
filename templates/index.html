@@ -13,313 +13,280 @@
 <link rel="stylesheet" href="/static/css/dashboard.css">
 </head>
 <body>
-
 <div class="bg"></div>
-
 <header>
-  <a class="logo" href="#">
-    <img class="mark" src="/static/images/moon-logo.png" alt="DROP" width="32" height="32">
-    <span class="word">DROP</span>
-  </a>
-  <button class="help" id="helpBtn" title="Справка">?</button>
+<a class="logo" href="#">
+<img class="mark" src="/static/images/moon-logo.png" alt="DROP" width="32" height="32">
+<span class="word">DROP</span>
+</a>
+<button class="help" id="helpBtn" title="Справка">?</button>
 </header>
-
 <main>
-
-  <div id="view-login" class="view-wrap">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBox" title="Close"></div>
-        <div class="title-text" id="winTitle" data-i18n="welcome">Log In to DROP</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-
-        <h2 class="head"><span class="star">◆</span><span data-i18n="welcome">Welcome to DROP</span></h2>
-        <p class="p" data-i18n-html="loginHint">Enter your email and password to access your <b>DROP</b> account.</p>
-
-        <form id="loginForm" novalidate>
-          <div class="field" id="fEmail">
-            <label for="rEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="rEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <div class="field" id="fPass">
-            <label for="rPass" data-i18n="password">PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="rPass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:26px">
-              <button type="button" class="eye" id="eyeBtn" aria-label="Показать пароль">
-                <svg id="eyeOpen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>
-                <svg id="eyeShut" style="display:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 4l16 16"/></svg>
-              </button>
-            </div>
-            <span class="err" data-i18n="errPassword">Please enter your password.</span>
-          </div>
-          <a class="forgot" id="forgotLink" data-i18n="forgot">Forgot password?</a>
-          <button class="primary" type="submit" id="submitBtn" data-i18n="signIn">Sign In</button>
-        </form>
-
-        <div class="rule"></div>
-        <p class="switch"><span data-i18n="newToDrop">New to DROP?</span><a id="toSignup" data-i18n="createAccount">Create an account</a></p>
-        <div class="rule"></div>
-        <p class="legal" data-i18n-html="legal">By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.</p>
-
-      </div>
-    </div>
+<div id="view-login" class="view-wrap">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBox" title="Close"></div>
+<div class="title-text" id="winTitle" data-i18n="welcome">Log In to DROP</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<h2 class="head"><span class="star">◆</span><span data-i18n="welcome">Welcome to DROP</span></h2>
+<p class="p" data-i18n-html="loginHint">Enter your email and password to access your <b>DROP</b> account.</p>
+<form id="loginForm" novalidate>
+<div class="field" id="fEmail">
+<label for="rEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="rEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<div class="field" id="fPass">
+<label for="rPass" data-i18n="password">PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="rPass" type="password" placeholder="Password" autocomplete="current-password" style="padding-right:26px">
+<button type="button" class="eye" id="eyeBtn" aria-label="Показать пароль">
+<svg id="eyeOpen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>
+<svg id="eyeShut" style="display:none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 4l16 16"/></svg>
+</button>
+</div>
+<span class="err" data-i18n="errPassword">Please enter your password.</span>
+</div>
+<a class="forgot" id="forgotLink" data-i18n="forgot">Forgot password?</a>
+<button class="primary" type="submit" id="submitBtn" data-i18n="signIn">Sign In</button>
+</form>
+<div class="rule"></div>
+<p class="switch"><span data-i18n="newToDrop">New to DROP?</span><a id="toSignup" data-i18n="createAccount">Create an account</a></p>
+<div class="rule"></div>
+<p class="legal" data-i18n-html="legal">By continuing you accept the <a>DROP Account Agreement</a> and the Privacy Policy.</p>
+</div>
+</div>
+</div>
+<div id="view-forgot" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxForgot" title="Close"></div>
+<div class="title-text" data-i18n="recoveryTitle">Reset Password</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromForgot" data-i18n="back">◀ Back</button>
+<h2 class="head"><span class="star">◆</span><span data-i18n="recovery">Password Recovery</span></h2>
+<p class="p" data-i18n-html="recoveryHint">Enter your email and we'll send you a <b>6-digit code</b>.</p>
+<form id="forgotForm" novalidate>
+<div class="field" id="fForgotEmail">
+<label for="forgotEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="forgotEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<button class="primary" type="submit" id="forgotBtn" data-i18n="sendCode">Send Code</button>
+</form>
+<div class="rule"></div>
+<p class="legal" data-i18n="spamHint">Check your spam folder if you don't see the email.</p>
+</div>
+</div>
+</div>
+<div id="view-reset" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxReset" title="Close"></div>
+<div class="title-text" data-i18n="resetTitle">New Password</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromReset" data-i18n="back">◀ Back</button>
+<h2 class="head"><span class="star">◆</span><span data-i18n="resetPassword">Reset password</span></h2>
+<p class="p" data-i18n-html="resetHint">Enter the <b>6-digit code</b> from your email and your new password.</p>
+<form id="resetForm" novalidate>
+<div class="field" id="fResetEmail">
+<label for="resetEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="resetEmail" type="email" readonly style="background:#ececec">
+</div>
+</div>
+<div class="field" id="fResetCode">
+<label for="resetCode" data-i18n="code">CODE</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetCode" type="text" placeholder="123456" autocomplete="one-time-code" maxlength="6">
+</div>
+<span class="err" data-i18n="errCode">Please enter the code from email.</span>
+</div>
+<div class="field" id="fResetPass">
+<label for="resetPass" data-i18n="newPassword">NEW PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+</div>
+<div class="field" id="fResetConfirm">
+<label for="resetConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="resetConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+</div>
+<button class="primary" type="submit" id="resetBtn" data-i18n="resetBtn">Reset Password</button>
+</form>
+</div>
+</div>
+</div>
+<div id="view-signup" class="view-wrap" style="display:none">
+<div class="window">
+<div class="titlebar">
+<div class="close-box" id="closeBoxSignup" title="Close"></div>
+<div class="title-text" data-i18n="createAccTitle">Create DROP Account</div>
+<div style="width:12px"></div>
+</div>
+<div class="wcontent">
+<button class="back" id="backFromSignup" data-i18n="back">◀ Back</button>
+<h2 class="head"><span class="star">◆</span><span data-i18n="createAccount">Create account</span></h2>
+<p class="p" data-i18n-html="signupHint">Join <b>DROP</b> to start secure data exchange.</p>
+<form id="signupForm" novalidate>
+<div class="field" id="sfEmail">
+<label for="sEmail" data-i18n="email">EMAIL</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+<input id="sEmail" type="email" placeholder="you@company.com" autocomplete="email">
+</div>
+<span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
+</div>
+<div class="field" id="sfPass">
+<label for="sPass" data-i18n="password">PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="sPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
+</div>
+<div class="field" id="sfConfirm">
+<label for="sConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
+<div class="pwrap">
+<span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+<input id="sConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
+</div>
+<span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
+</div>
+<button class="primary" type="submit" id="signupBtn" data-i18n="createAccountBtn">Create account</button>
+</form>
+</div>
+</div>
+</div>
+<div id="view-dashboard" class="view-wrap" style="display:none">
+<div class="dash-window">
+<div class="dash-tabs">
+<button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
+<img src="/static/images/moon-logo.png" alt="DROP">
+</button>
+<button class="dash-tab" data-tab="requests">
+<span data-i18n="requests">Requests</span>
+<span class="tab-badge" id="reqBadge">!</span>
+</button>
+<button class="dash-tab" data-tab="profile"><span data-i18n="profile">Profile</span></button>
+<button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
+<button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
+</div>
+<div class="dash-nav" id="dashNav">
+<h2 data-i18n="welcomeNav">Welcome</h2>
+<span id="dashEmail" class="dash-user">user@drop.local</span>
+</div>
+<div class="dash-hero" id="dashHero">
+  <div class="dash-hero-title">
+    <span data-i18n="heroTitle1">Your privacy.</span>
+    <span data-i18n="heroTitle2">Our mission.</span>
   </div>
-
-  <div id="view-forgot" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxForgot" title="Close"></div>
-        <div class="title-text" data-i18n="recoveryTitle">Reset Password</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromForgot" data-i18n="back">◀ Back</button>
-        <h2 class="head"><span class="star">◆</span><span data-i18n="recovery">Password Recovery</span></h2>
-        <p class="p" data-i18n-html="recoveryHint">Enter your email and we'll send you a <b>6-digit code</b>.</p>
-
-        <form id="forgotForm" novalidate>
-          <div class="field" id="fForgotEmail">
-            <label for="forgotEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="forgotEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <button class="primary" type="submit" id="forgotBtn" data-i18n="sendCode">Send Code</button>
-        </form>
-
-        <div class="rule"></div>
-        <p class="legal" data-i18n="spamHint">Check your spam folder if you don't see the email.</p>
-      </div>
-    </div>
+  <p class="dash-hero-desc" data-i18n="heroDesc">DROP helps you stay anonymous, secure, and in control.</p>
+  <div class="dash-hero-moon">
+    <img src="/static/images/moon-logo.png" alt="DROP">
   </div>
-
-  <div id="view-reset" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxReset" title="Close"></div>
-        <div class="title-text" data-i18n="resetTitle">New Password</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromReset" data-i18n="back">◀ Back</button>
-        <h2 class="head"><span class="star">◆</span><span data-i18n="resetPassword">Reset password</span></h2>
-        <p class="p" data-i18n-html="resetHint">Enter the <b>6-digit code</b> from your email and your new password.</p>
-
-        <form id="resetForm" novalidate>
-          <div class="field" id="fResetEmail">
-            <label for="resetEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="resetEmail" type="email" readonly style="background:#ececec">
-            </div>
-          </div>
-          <div class="field" id="fResetCode">
-            <label for="resetCode" data-i18n="code">CODE</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetCode" type="text" placeholder="123456" autocomplete="one-time-code" maxlength="6">
-            </div>
-            <span class="err" data-i18n="errCode">Please enter the code from email.</span>
-          </div>
-          <div class="field" id="fResetPass">
-            <label for="resetPass" data-i18n="newPassword">NEW PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
-          </div>
-          <div class="field" id="fResetConfirm">
-            <label for="resetConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="resetConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
-          </div>
-          <button class="primary" type="submit" id="resetBtn" data-i18n="resetBtn">Reset Password</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-signup" class="view-wrap" style="display:none">
-    <div class="window">
-      <div class="titlebar">
-        <div class="close-box" id="closeBoxSignup" title="Close"></div>
-        <div class="title-text" data-i18n="createAccTitle">Create DROP Account</div>
-        <div style="width:12px"></div>
-      </div>
-      <div class="wcontent">
-        <button class="back" id="backFromSignup" data-i18n="back">◀ Back</button>
-        <h2 class="head"><span class="star">◆</span><span data-i18n="createAccount">Create account</span></h2>
-        <p class="p" data-i18n-html="signupHint">Join <b>DROP</b> to start secure data exchange.</p>
-
-        <form id="signupForm" novalidate>
-          <div class="field" id="sfEmail">
-            <label for="sEmail" data-i18n="email">EMAIL</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
-              <input id="sEmail" type="email" placeholder="you@company.com" autocomplete="email">
-            </div>
-            <span class="err" data-i18n="errEmail">Please enter a valid email address.</span>
-          </div>
-          <div class="field" id="sfPass">
-            <label for="sPass" data-i18n="password">PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="sPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMin">Password must be at least 6 characters.</span>
-          </div>
-          <div class="field" id="sfConfirm">
-            <label for="sConfirm" data-i18n="confirmPassword">CONFIRM PASSWORD</label>
-            <div class="pwrap">
-              <span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-              <input id="sConfirm" type="password" placeholder="Repeat password" autocomplete="new-password">
-            </div>
-            <span class="err" data-i18n="errPassMatch">Passwords do not match.</span>
-          </div>
-          <button class="primary" type="submit" id="signupBtn" data-i18n="createAccountBtn">Create account</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-dashboard" class="view-wrap" style="display:none">
-    <div class="dash-window">
-
-      <div class="dash-tabs">
-        <button class="dash-tab dash-tab-logo" id="tabLogo" title="Home">
-          <img src="/static/images/moon-logo.png" alt="DROP">
-        </button>
-        <button class="dash-tab" data-tab="requests">
-          <span data-i18n="requests">Requests</span>
-          <span class="tab-badge" id="reqBadge">!</span>
-        </button>
-        <button class="dash-tab" data-tab="profile"><span data-i18n="profile">Profile</span></button>
-        <button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
-        <button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
-      </div>
-
-      <div class="dash-nav" id="dashNav">
-        <h2 data-i18n="welcomeNav">Welcome</h2>
-        <span id="dashEmail" class="dash-user">user@drop.local</span>
-      </div>
-
-      <div class="dash-hero" id="dashHero">
-        <div class="dash-hero-title">DROP</div>
-        <div class="dash-hero-sub" data-i18n="heroSub">change your life</div>
-      </div>
-
-      <div class="dash-panels">
-
-        <div class="dash-panel active" data-panel="requests">
-          <h3 class="requests-title" data-i18n="incomingRequests">Incoming Requests</h3>
-          <div id="requestsList"><p class="empty" data-i18n="noPendingRequests">No pending requests</p></div>
-        </div>
-
-        <div class="dash-panel" data-panel="profile">
-          <form id="profileForm" novalidate>
-            <div class="id-scene" id="idScene">
-              <div class="id-card3d" id="idCard">
-
-                <div class="id3d-field id3d-firstname">
-                  <label for="pFirstName" data-i18n="firstName">FIRST NAME</label>
-                  <input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
-                </div>
-
-                <div class="id3d-field id3d-lastname">
-                  <label for="pLastName" data-i18n="lastName">LAST NAME</label>
-                  <input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
-                </div>
-
-                <div class="id3d-field id3d-email">
-                  <label for="pEmail" data-i18n="email">EMAIL</label>
-                  <input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
-                </div>
-
-                <div class="id3d-field id3d-phone">
-                  <label for="pPhone" data-i18n="phone">PHONE</label>
-                  <input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
-                </div>
-
-                <div class="id3d-field id3d-country">
-                  <label for="pCountry" data-i18n="country">COUNTRY</label>
-                  <input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
-                </div>
-
-                <div class="id3d-field id3d-city">
-                  <label for="pCity" data-i18n="city">CITY</label>
-                  <input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
-                </div>
-
-                <div class="id3d-field id3d-birth">
-                  <label for="pBirthDate" data-i18n="birthDate">BIRTH DATE</label>
-                  <input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
-                </div>
-
-                <div class="id3d-field id3d-address">
-                  <label for="pAddress" data-i18n="address">ADDRESS</label>
-                  <input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
-                </div>
-
-                <div class="id3d-serial" id="cardSerial">ID:000000</div>
-
-              </div>
-            </div>
-            <div class="profile-actions">
-              <button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="dash-panel" data-panel="sites">
-          <h3 class="requests-title" data-i18n="yourSites">Your Sites</h3>
-          <p class="sites-count" id="sitesCount">0 registered</p>
-          <div id="sitesList" style="margin-top:12px">
-            <p class="empty" data-i18n="noSites">No sites connected yet.</p>
-          </div>
-        </div>
-
-        <div class="dash-panel" data-panel="settings">
-          <div class="dash-card">
-            <h3 data-i18n="account">Account</h3>
-            <p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
-            <button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
-          </div>
-          <div class="dash-card" style="margin-top: 14px;">
-            <h3 data-i18n="language">Language</h3>
-            <div class="lang-switcher">
-              <button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
-              <button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
+</div>
+<div class="dash-panels">
+<div class="dash-panel active" data-panel="requests">
+<h3 class="requests-title" data-i18n="incomingRequests">Incoming Requests</h3>
+<div id="requestsList"><p class="empty" data-i18n="noPendingRequests">No pending requests</p></div>
+</div>
+<div class="dash-panel" data-panel="profile">
+<form id="profileForm" novalidate>
+<div class="id-scene" id="idScene">
+<div class="id-card3d" id="idCard">
+<div class="id3d-field id3d-firstname">
+<label for="pFirstName" data-i18n="firstName">FIRST NAME</label>
+<input type="text" id="pFirstName" placeholder="John" autocomplete="given-name">
+</div>
+<div class="id3d-field id3d-lastname">
+<label for="pLastName" data-i18n="lastName">LAST NAME</label>
+<input type="text" id="pLastName" placeholder="Doe" autocomplete="family-name">
+</div>
+<div class="id3d-field id3d-email">
+<label for="pEmail" data-i18n="email">EMAIL</label>
+<input type="email" id="pEmail" placeholder="john@example.com" autocomplete="email">
+</div>
+<div class="id3d-field id3d-phone">
+<label for="pPhone" data-i18n="phone">PHONE</label>
+<input type="tel" id="pPhone" placeholder="+1 234 567 890" autocomplete="tel">
+</div>
+<div class="id3d-field id3d-country">
+<label for="pCountry" data-i18n="country">COUNTRY</label>
+<input type="text" id="pCountry" placeholder="RUSSIA" autocomplete="country-name">
+</div>
+<div class="id3d-field id3d-city">
+<label for="pCity" data-i18n="city">CITY</label>
+<input type="text" id="pCity" placeholder="Moscow" autocomplete="address-level2">
+</div>
+<div class="id3d-field id3d-birth">
+<label for="pBirthDate" data-i18n="birthDate">BIRTH DATE</label>
+<input type="text" id="pBirthDate" placeholder="01.01.2000" maxlength="10">
+</div>
+<div class="id3d-field id3d-address">
+<label for="pAddress" data-i18n="address">ADDRESS</label>
+<input type="text" id="pAddress" placeholder="Red Square 1" autocomplete="street-address">
+</div>
+<div class="id3d-serial" id="cardSerial">ID:000000</div>
+</div>
+</div>
+<div class="profile-actions">
+<button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
+</div>
+</form>
+</div>
+<div class="dash-panel" data-panel="sites">
+<h3 class="requests-title" data-i18n="yourSites">Your Sites</h3>
+<p class="sites-count" id="sitesCount">0 registered</p>
+<div id="sitesList" style="margin-top:12px">
+<p class="empty" data-i18n="noSites">No sites connected yet.</p>
+</div>
+</div>
+<div class="dash-panel" data-panel="settings">
+<div class="dash-card">
+<h3 data-i18n="account">Account</h3>
+<p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
+<button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
+</div>
+<div class="dash-card" style="margin-top: 14px;">
+<h3 data-i18n="language">Language</h3>
+<div class="lang-switcher">
+<button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
+<button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </main>
-
 <footer>
-  <div class="f-left">
-    <span data-i18n="footerCopyright">© 2000–2026 DROP</span>
-  </div>
+<div class="f-left">
+<span data-i18n="footerCopyright">© 2000–2026 DROP</span>
+</div>
 </footer>
-
 <div id="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/centrifuge@5.0.0/dist/centrifuge.min.js"></script>
@@ -337,6 +304,5 @@
 <script src="/static/js/ui/dashboard.js"></script>
 <script src="/static/js/background.js"></script>
 <script src="/static/js/app.js"></script>
-
 </body>
 </html>
