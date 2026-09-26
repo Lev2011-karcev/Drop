@@ -494,7 +494,7 @@ width: 640px;
 max-width: 100%;
 margin: 0 auto;
 aspect-ratio: 1.586;
-background: url("/static/images/idcard.jpg") center/cover no-repeat;
+background: url("/static/images/idcard.jpg?v=2") center/cover no-repeat;
 border: 2px solid #000;
 border-radius: 10px;
 overflow: hidden;
