@@ -724,18 +724,26 @@ gap: 12px;
 flex-shrink: 0;
 }
 .site-request-state {
-font-family: 'Geist Mono', monospace;
-font-size: 10px;
+font-family: Georgia, 'Times New Roman', serif;
+font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.3px;
-filter: grayscale(100%);
+padding: 3px 10px;
+background: #fff;
+border: 1px solid #000;
+box-shadow: 2px 2px 0 #000;
+display: inline-block;
+line-height: 1.2;
 }
 .site-request-row.fulfilled .site-request-state {
-color: #555;
+color: #000;
+background: #fff;
 }
 .site-request-row.pending .site-request-state {
-color: #888;
-font-style: italic;
+color: #000;
+background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
+border-style: dashed;
+box-shadow: 2px 2px 0 #666;
 }
 .site-request-date {
 font-family: 'Geist Mono', monospace;
@@ -859,4 +867,5 @@ letter-spacing: 0;
 .site-key-value { width: 100%; }
 .site-request-row { flex-direction: column; align-items: flex-start; }
 .site-request-fields { text-align: left; width: 100%; }
+.site-request-state { font-size: 10px; padding: 2px 8px; box-shadow: 1px 1px 0 #000; }
 }
