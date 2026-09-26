@@ -360,6 +360,8 @@ logVerifyOk: '✓ Подпись успешно верифицирована!',
 logVerifyFail: '✗ Подпись не прошла верификацию',
 logVerifyErr: 'Ошибка верификации: {msg}',
 logCrit: 'Критическая ошибка: {msg}',
+logDeclined: 'Запрос #{id} отклонён пользователем',
+declinedByUser: 'Пользователь отклонил запрос.'
 },
 en: {
 authTitle: 'Sign in to DROP',
@@ -408,6 +410,8 @@ logVerifyOk: '✓ Signature verified!',
 logVerifyFail: '✗ Signature verification failed',
 logVerifyErr: 'Verification error: {msg}',
 logCrit: 'Critical error: {msg}',
+logDeclined: 'Request #{id} declined by user',
+declinedByUser: 'User declined the request.'
 }
 },
 t(key, params = {}) {
@@ -580,7 +584,7 @@ enableUI();
 });
 wsClient.on('disconnected', async (ctx) => {
 log(i18n.t('logWsDisc', { msg: ctx.reason || 'unknown' }), 'err');
-// Если токен истек или неавторизован, пробуем получить новый
+// Автоматическое обновление токена при истечении срока
 if (ctx.reason === 'token expired' || ctx.reason === 'unauthorized' || ctx.code === 401) {
 log('Обновление WS токена...', 'info');
 try {
@@ -617,10 +621,28 @@ enableUI();
 });
 sub.on('error', (ctx) => log(i18n.t('logSubErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
 sub.on('unsubscribed', (ctx) => {});
+
+// === ГЛАВНОЕ ИЗМЕНЕНИЕ: ОБРАБОТКА ОТКЛОНЕНИЯ ===
 sub.on('publication', (ctx) => {
+const data = ctx.data;
+if (data && data.type === 'decline_response') {
+log(i18n.t('logDeclined', { id: data.requestId }), 'err');
+const btn = document.getElementById('requestBtn');
+if (btn) {
+btn.disabled = false;
+btn.value = i18n.t('requestBtn');
+}
+setState('online', i18n.t('statusOnline'));
+const resDiv = document.getElementById('results');
+if (resDiv) {
+resDiv.innerHTML = `<div class="no-results">${i18n.t('declinedByUser')}</div>`;
+}
+return; // Прерываем выполнение, чтобы не вызывать handleResponse
+}
 log(i18n.t('logData'), 'ok');
-handleResponse(ctx.data);
+handleResponse(data);
 });
+
 sub.subscribe();
 wsClient.connect();
 log(i18n.t('logWait'), 'info');

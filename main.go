@@ -26,7 +26,6 @@ func ClearOldFulfilledReq(db *gorm.DB) {
 	if res.Error != nil {
 		return
 	}
-
 }
 
 func main() {
@@ -38,6 +37,7 @@ func main() {
 			ClearOldFulfilledReq(initializers.DB)
 		}
 	}()
+
 	router := gin.Default()
 
 	node, err := centrifuge.New(centrifuge.Config{})
@@ -47,7 +47,6 @@ func main() {
 
 	node.OnConnect(func(client *centrifuge.Client) {
 		var data map[string]string
-
 		if err := json.Unmarshal(client.Info(), &data); err != nil {
 			return
 		}
@@ -60,27 +59,18 @@ func main() {
 			cb centrifuge.SubscribeCallback,
 		) {
 			var expectedChannel string
-
 			switch role {
 			case "site":
 				expectedChannel = "site:" + pubKey
-
 			case "user":
 				expectedChannel = "user:" + pubKey
-
 			default:
-				cb(
-					centrifuge.SubscribeReply{},
-					centrifuge.ErrorPermissionDenied,
-				)
+				cb(centrifuge.SubscribeReply{}, centrifuge.ErrorPermissionDenied)
 				return
 			}
 
 			if e.Channel != expectedChannel {
-				cb(
-					centrifuge.SubscribeReply{},
-					centrifuge.ErrorPermissionDenied,
-				)
+				cb(centrifuge.SubscribeReply{}, centrifuge.ErrorPermissionDenied)
 				return
 			}
 
@@ -98,13 +88,6 @@ func main() {
 			CheckOrigin: func(r *http.Request) bool {
 				return true
 			},
-			/*
-				Надо будет при покупке домена добавить провренку ориджина
-				CheckOrigin: func(r *http.Request) bool {
-					return r.Header.Get("Origin") == "https://drop.example"
-				}
-					так примерно
-			*/
 		},
 	)
 
@@ -114,14 +97,15 @@ func main() {
 		gin.WrapH(wsHandler),
 	)
 	router.GET("/site-demo", func(c *gin.Context) {
-       c.HTML(http.StatusOK, "site-demo.html", gin.H{})
-    })
+		c.HTML(http.StatusOK, "site-demo.html", gin.H{})
+	})
 	router.LoadHTMLGlob("templates/*")
 
 	router.Static("/static", "./static")
 	router.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{})
 	})
+
 	router.POST("/forgot-password", controllers.ForgotPassword)
 	router.POST("/reset-password", controllers.CheckEmailCodeAndChangePassword)
 	router.POST("/signup", controllers.SignUp)
@@ -132,15 +116,21 @@ func main() {
 		controllers.Validate,
 	)
 
+	// === НОВЫЙ РОУТ ДЛЯ ОТКЛОНЕНИЯ ЗАПРОСА ===
+	router.POST(
+		"/decline-request",
+		middleware.RequireAuth,
+		func(c *gin.Context) {
+			controllers.DeclineRequest(c, node)
+		},
+	)
+
 	authorized := router.Group("/api")
 	authorized.Use(middleware.RequireAuth)
 	authorized.POST("/ws-token", controllers.GetWsToken)
-	authorized.POST(
-		"/newSiteConnection",
-		controllers.NewSite,
-	)
+	authorized.POST("/newSiteConnection", controllers.NewSite)
 	authorized.GET("/getPublicKey", controllers.GetPublicKey)
-	authorized.POST("logout", controllers.LogOut)
+	authorized.POST("/logout", controllers.LogOut)
 
 	router.POST(
 		"/request-data",
@@ -157,6 +147,7 @@ func main() {
 			controllers.ProvideData(c, node)
 		},
 	)
+
 	authorized.GET("/profile", controllers.GetUserProfile)
 	authorized.POST("/profile/create", controllers.CreateUserProfile)
 	authorized.POST("/profile/update", controllers.UpdateUserProfile)

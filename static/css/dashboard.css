@@ -717,6 +717,9 @@ background: #fafafa;
 background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
 border-style: dashed;
 }
+.site-request-row.declined {
+background: #fafafa;
+}
 .site-request-left {
 display: flex;
 align-items: center;
@@ -744,6 +747,10 @@ color: #000;
 background: repeating-linear-gradient(45deg, #f0f0f0 0 2px, #fff 2px 4px);
 border-style: dashed;
 box-shadow: 2px 2px 0 #666;
+}
+.site-request-row.declined .site-request-state {
+color: #000;
+background: #fff;
 }
 .site-request-date {
 font-family: 'Geist Mono', monospace;
