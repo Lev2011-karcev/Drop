@@ -836,43 +836,333 @@ outline: none;
 background: #000 !important;
 color: #fff !important;
 }
-@media (max-width: 600px) {
-.id-scene { padding: 12px 0 24px; }
-.id-card3d { transform-style: flat; }
-.id3d-field { transform: none; }
-.id3d-serial { transform: none; }
-.id3d-field label { display: none; }
-.id3d-field input {
-height: 22px;
-font-size: 11px;
-box-shadow: 2px 2px 0 #000;
-padding: 0 5px;
+
+/* ==================================================================
+MOBILE / TABLET  (единый брейкпоинт 768px)
+================================================================== */
+@media (max-width: 768px) {
+#view-dashboard {
+padding-top: 14px;
 }
+.dash-window {
+max-width: none;
+min-height: auto;
+padding: 12px;
+box-shadow: 4px 4px 0 #000;
+border-width: 1px;
+}
+/* --- табы: горизонтальный скролл, крупные тач-таргеты --- */
 .dash-tabs {
-grid-template-columns: 38px repeat(4, 1fr);
-margin: -21px -21px 26px;
+display: flex;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+margin: -13px -13px 16px;
+}
+.dash-tabs::-webkit-scrollbar {
+display: none;
+}
+.dash-tabs::after {
+display: none;
 }
 .dash-tab {
-font-size: 10px;
-height: 28px;
-padding: 0 4px;
+flex: 0 0 auto;
+min-width: 96px;
+height: 48px;
+font-size: 14px;
+padding: 0 14px;
+}
+.dash-tab:hover {
+transform: none;
+box-shadow: none;
+}
+.dash-tab-logo {
+min-width: 48px;
+flex: 0 0 48px;
+}
+.dash-tab-logo img {
+height: 22px;
+width: 22px;
+}
+.tab-badge {
+right: 8px;
+top: 6px;
+margin-top: 0;
+font-size: 14px;
+}
+/* --- шапка --- */
+.dash-nav {
+margin-bottom: 14px;
+padding-bottom: 10px;
+}
+.dash-nav h2 {
+font-size: 15px;
+}
+.dash-user {
+font-size: 14px;
+margin-right: 0;
+word-break: break-all;
+text-align: right;
+}
+/* --- hero --- */
+.dash-hero {
+min-height: auto;
+padding: 32px 8px 24px;
+}
+.dash-hero-title {
+font-size: 38px;
 letter-spacing: 0;
 }
-.dash-tab-logo img { height: 16px; width: 16px; }
-.tab-badge { right: 3px; font-size: 11px; }
-.dash-hero { padding: 40px 20px 30px; }
-.dash-hero-title { font-size: 48px; letter-spacing: 0; }
-.dash-hero-desc { font-size: 13px; margin-bottom: 28px; max-width: 280px; }
-.dash-hero-moon { width: 320px; height: 320px; }
-.req-card { box-shadow: 6px 6px 0 #000; }
-.req-title-text { font-size: 9px; }
-.req-site-icon { width: 12px; height: 12px; font-size: 8px; }
-.site-card { box-shadow: 6px 6px 0 #000; }
-.site-title-text { font-size: 9px; }
-.site-icon { width: 12px; height: 12px; font-size: 8px; }
-.site-key-row { flex-direction: column; align-items: stretch; }
-.site-key-value { width: 100%; }
-.site-request-row { flex-direction: column; align-items: flex-start; }
-.site-request-fields { text-align: left; width: 100%; }
-.site-request-state { font-size: 10px; padding: 2px 8px; box-shadow: 1px 1px 0 #000; }
+.dash-hero-desc {
+font-size: 15px;
+max-width: 100%;
+margin-bottom: 24px;
+}
+.dash-hero-moon {
+width: 200px;
+height: 200px;
+}
+/* --- общие тексты --- */
+.requests-title {
+font-size: 15px;
+margin-bottom: 14px;
+}
+.dash-panel .empty {
+font-size: 14px;
+}
+.dash-card {
+padding: 16px;
+box-shadow: 3px 3px 0 #000;
+}
+.dash-card h3 {
+font-size: 13px;
+margin-bottom: 10px;
+}
+.dash-card p {
+font-size: 14px;
+}
+.dash-btn {
+height: 46px;
+font-size: 14px;
+padding: 0 20px;
+}
+/* --- карточка запроса --- */
+.req-card {
+box-shadow: 4px 4px 0 #000;
+margin-bottom: 18px;
+}
+.req-titlebar {
+height: 26px;
+}
+.req-title-text {
+font-size: 12px;
+max-width: 90%;
+}
+.req-site-icon {
+width: 18px;
+height: 18px;
+font-size: 11px;
+}
+.req-body {
+padding: 14px;
+}
+.req-section-title {
+font-size: 11px;
+margin-bottom: 12px;
+}
+/* строка поля: значение переносится под название */
+.req-field-row {
+height: auto;
+min-height: 56px;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px 10px;
+padding: 10px 12px;
+}
+.req-field-left {
+min-width: 0;
+}
+.req-field-checkbox {
+width: 22px;
+height: 22px;
+}
+.req-field-name {
+font-size: 13px;
+}
+.req-field-value {
+flex-basis: 100%;
+max-width: none;
+text-align: left;
+font-size: 15px;
+white-space: normal;
+word-break: break-word;
+}
+.req-field-value.missing-text {
+font-size: 12px;
+}
+.req-missing-banner {
+font-size: 13px;
+padding: 12px;
+flex-wrap: wrap;
+}
+.req-missing-banner .link-btn {
+min-height: 44px;
+display: inline-flex;
+align-items: center;
+}
+/* кнопки запроса */
+.req-actions-new {
+flex-direction: column;
+gap: 10px;
+padding: 0 14px 14px;
+}
+.req-btn-decline,
+.req-btn-send {
+width: 100%;
+height: 52px;
+font-size: 15px;
+}
+/* --- ID-карточка профиля на телефоне --- */
+.id-scene {
+padding: 24px 0 36px;
+perspective: 1400px;
+display: flex;
+justify-content: center;
+overflow: visible;
+}
+.id-card3d {
+width: min(88vw, 400px);
+max-width: none;
+margin: 0;
+aspect-ratio: 0.72;
+background: url("/static/images/mobilecard.jpg") center/cover no-repeat;
+border: 2px solid #222;
+border-radius: 20px;
+padding: 0;
+}
+.id3d-field {
+position: absolute;
+transform: translateZ(30px);
+min-height: 48px;
+}
+.id3d-field label {
+display: none !important;
+}
+.id3d-field input {
+height: 44px;
+font-size: 16px;
+padding: 0 12px;
+box-shadow: 3px 3px 0 rgba(255,255,255,0.35);
+}
+/* ПОЛЯ ОПУЩЕНЫ НИЖЕ */
+.id3d-firstname { top: 22%; left: 10%; width: 80%; }
+.id3d-lastname  { top: 32%; left: 10%; width: 80%; }
+.id3d-email     { top: 42%; left: 10%; width: 80%; }
+.id3d-phone     { top: 52%; left: 10%; width: 80%; }
+.id3d-country   { top: 63%; left: 10%; width: 37%; }
+.id3d-city      { top: 63%; left: 53%; width: 37%; }
+.id3d-birth     { top: 74%; left: 10%; width: 37%; }
+.id3d-address   { top: 74%; left: 53%; width: 37%; }
+/* ID-НОМЕР: ЧЁРНЫЙ, В ЛЕВОМ НИЖНЕМ УГЛУ */
+.id3d-serial {
+position: absolute;
+bottom: 4%;
+left: 6%;
+top: auto;
+right: auto;
+transform: translateZ(30px);
+text-align: left;
+font-size: 13px;
+color: #000;
+z-index: 1;
+}
+.profile-actions {
+margin-top: 8px;
+}
+#btnSaveProfile {
+width: 100%;
+height: 52px;
+font-size: 15px;
+}
+/* --- сайты --- */
+.sites-count {
+font-size: 15px;
+margin-bottom: 14px;
+}
+.site-card {
+box-shadow: 4px 4px 0 #000;
+margin-bottom: 18px;
+}
+.site-titlebar {
+height: 26px;
+}
+.site-title-text {
+font-size: 12px;
+max-width: 90%;
+}
+.site-icon {
+width: 18px;
+height: 18px;
+font-size: 11px;
+}
+.site-body {
+padding: 14px;
+}
+.site-key-row {
+flex-direction: column;
+align-items: stretch;
+gap: 8px;
+padding: 12px;
+}
+.site-key-label {
+font-size: 11px;
+}
+.site-key-value {
+width: 100%;
+font-size: 12px;
+padding: 10px 8px;
+word-break: break-all;
+white-space: normal;
+}
+.site-copy-btn {
+width: 100%;
+height: 46px;
+font-size: 13px;
+}
+.site-requests-title {
+font-size: 11px;
+}
+.site-empty {
+font-size: 13px;
+}
+.site-request-row {
+flex-direction: column;
+align-items: stretch;
+gap: 8px;
+padding: 12px;
+}
+.site-request-left {
+justify-content: space-between;
+}
+.site-request-state {
+font-size: 13px;
+padding: 6px 12px;
+}
+.site-request-date {
+font-size: 12px;
+}
+.site-request-fields {
+text-align: left;
+width: 100%;
+font-size: 14px;
+white-space: normal;
+word-break: break-word;
+}
+/* --- настройки: язык --- */
+.lang-switcher .lang-btn {
+flex: 1;
+height: 48px;
+font-size: 15px;
+padding: 0 16px;
+}
 }

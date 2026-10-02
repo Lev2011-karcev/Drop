@@ -8,6 +8,7 @@
 html{
 scrollbar-width:none;
 -ms-overflow-style:none;
+-webkit-text-size-adjust:100%;
 }
 html::-webkit-scrollbar{
 display:none;
@@ -68,11 +69,27 @@ position:fixed;left:50%;bottom:64px;transform:translate3d(-50%,16px,0);opacity:0
 background:#000;color:#fff;font-family:var(--mono);font-size:13px;font-weight:700;
 padding:10px 20px;border:2px solid #fff;box-shadow:6px 6px 0 rgba(0,0,0,.6);
 transition:.3s;pointer-events:none;
+max-width:min(90vw,480px);
+text-align:center;
 }
 #toast.show{opacity:1;transform:translate3d(-50%,0,0)}
-@media (max-width:760px){
-:root{--pad:28px}
-main{justify-content:center;padding-top:32px}
+
+/* ===== TABLET / MOBILE ===== */
+@media (max-width:768px){
+:root{--pad:16px}
+header{height:56px;padding:0 14px}
+.logo .mark{width:28px;height:28px}
+.logo .word{font-size:24px}
+main{padding:20px 14px 32px}
+footer{font-size:12px;padding:12px 14px 16px}
+#toast{
+left:14px;right:14px;bottom:20px;
+transform:translate3d(0,16px,0);
+max-width:none;
+font-size:14px;
+padding:13px 16px;
+}
+#toast.show{transform:translate3d(0,0,0)}
 }
 @media (prefers-reduced-motion:reduce){
 }

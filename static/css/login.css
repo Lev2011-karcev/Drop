@@ -149,6 +149,7 @@
   text-decoration:underline;
   margin:-2px 0 16px;
   color:#000;
+  padding:6px 0;
 }
 .forgot:hover{background:#000;color:#fff}
 
@@ -174,8 +175,56 @@
 .spin::after{left:4px;top:1px;width:1px;height:7px}
 @keyframes rot{to{transform:rotate(360deg)}}
 
-@media (max-width:760px){
-  .window{box-shadow:7px 7px 0 #000}
+/* ===== TABLET / MOBILE ===== */
+@media (max-width:768px){
+  .window{
+    width:100%;
+    margin:0 4px;
+    box-shadow:5px 5px 0 #000;
+  }
+  .titlebar{height:26px}
+  .close-box{
+    width:18px;height:18px;
+  }
+  .title-text{font-size:12px}
+  .wcontent{padding:20px 16px 22px}
+  .head{font-size:20px;margin-bottom:12px}
+  .p{font-size:15px;margin-bottom:20px}
+  .rule{margin:18px 0}
+  .back{
+    font-size:14px;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    padding:0 8px;
+    margin-left:-8px;
+  }
+  .field{margin-bottom:18px}
+  .field label{font-size:13px;margin-bottom:8px}
+  .pwrap .fic{width:44px}
+  .pwrap .fic svg{width:18px;height:18px}
+  .field input{
+    height:50px;
+    padding:0 12px 0 52px;
+    font-size:16px; /* >=16px — не даём Safari зумить страницу при фокусе */
+    box-shadow:3px 3px 0 #000;
+  }
+  .field input::placeholder{font-size:16px}
+  .eye{width:44px}
+  .eye svg{width:18px;height:18px}
+  .err{font-size:13px;margin-top:8px}
+  .forgot{font-size:14px;margin:0 0 20px}
+  .primary{
+    height:54px;
+    font-size:17px;
+    border-width:3px;
+    box-shadow:4px 4px 0 #000;
+  }
+  .switch{font-size:14px}
+  .legal{font-size:13px}
+  .spin{width:14px;height:14px;vertical-align:-3px}
+  .spin::before{left:2px;top:6px;width:8px;height:2px}
+  .spin::after{left:6px;top:2px;width:2px;height:8px}
 }
 @media (prefers-reduced-motion:reduce){
   .window{animation:none!important;opacity:1;transform:none}
