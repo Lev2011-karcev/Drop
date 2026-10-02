@@ -499,7 +499,6 @@ border: 2px solid #000;
 border-radius: 10px;
 overflow: hidden;
 transform-style: preserve-3d;
-transition: transform 0.15s ease;
 }
 .id3d-field {
 position: absolute;
@@ -837,9 +836,6 @@ background: #000 !important;
 color: #fff !important;
 }
 
-/* ==================================================================
-MOBILE / TABLET  (единый брейкпоинт 768px)
-================================================================== */
 @media (max-width: 768px) {
 #view-dashboard {
 padding-top: 14px;
@@ -851,46 +847,39 @@ padding: 12px;
 box-shadow: 4px 4px 0 #000;
 border-width: 1px;
 }
-/* --- табы: горизонтальный скролл, крупные тач-таргеты --- */
 .dash-tabs {
 display: flex;
-overflow-x: auto;
--webkit-overflow-scrolling: touch;
-scrollbar-width: none;
 margin: -13px -13px 16px;
-}
-.dash-tabs::-webkit-scrollbar {
-display: none;
 }
 .dash-tabs::after {
 display: none;
 }
 .dash-tab {
-flex: 0 0 auto;
-min-width: 96px;
-height: 48px;
-font-size: 14px;
-padding: 0 14px;
+flex: 1;
+min-width: 0;
+height: 44px;
+font-size: 11px;
+padding: 0 6px;
 }
 .dash-tab:hover {
 transform: none;
 box-shadow: none;
 }
 .dash-tab-logo {
-min-width: 48px;
-flex: 0 0 48px;
+flex: 0 0 44px;
+min-width: 44px;
+padding: 0;
 }
 .dash-tab-logo img {
 height: 22px;
 width: 22px;
 }
 .tab-badge {
-right: 8px;
-top: 6px;
+right: 4px;
+top: 4px;
 margin-top: 0;
-font-size: 14px;
+font-size: 12px;
 }
-/* --- шапка --- */
 .dash-nav {
 margin-bottom: 14px;
 padding-bottom: 10px;
@@ -904,7 +893,6 @@ margin-right: 0;
 word-break: break-all;
 text-align: right;
 }
-/* --- hero --- */
 .dash-hero {
 min-height: auto;
 padding: 32px 8px 24px;
@@ -922,7 +910,6 @@ margin-bottom: 24px;
 width: 200px;
 height: 200px;
 }
-/* --- общие тексты --- */
 .requests-title {
 font-size: 15px;
 margin-bottom: 14px;
@@ -946,7 +933,6 @@ height: 46px;
 font-size: 14px;
 padding: 0 20px;
 }
-/* --- карточка запроса --- */
 .req-card {
 box-shadow: 4px 4px 0 #000;
 margin-bottom: 18px;
@@ -970,7 +956,6 @@ padding: 14px;
 font-size: 11px;
 margin-bottom: 12px;
 }
-/* строка поля: значение переносится под название */
 .req-field-row {
 height: auto;
 min-height: 56px;
@@ -1010,7 +995,6 @@ min-height: 44px;
 display: inline-flex;
 align-items: center;
 }
-/* кнопки запроса */
 .req-actions-new {
 flex-direction: column;
 gap: 10px;
@@ -1022,7 +1006,6 @@ width: 100%;
 height: 52px;
 font-size: 15px;
 }
-/* --- ID-карточка профиля на телефоне --- */
 .id-scene {
 padding: 24px 0 36px;
 perspective: 1400px;
@@ -1054,7 +1037,6 @@ font-size: 16px;
 padding: 0 12px;
 box-shadow: 3px 3px 0 rgba(255,255,255,0.35);
 }
-/* ПОЛЯ ОПУЩЕНЫ НИЖЕ */
 .id3d-firstname { top: 22%; left: 10%; width: 80%; }
 .id3d-lastname  { top: 32%; left: 10%; width: 80%; }
 .id3d-email     { top: 42%; left: 10%; width: 80%; }
@@ -1063,7 +1045,6 @@ box-shadow: 3px 3px 0 rgba(255,255,255,0.35);
 .id3d-city      { top: 63%; left: 53%; width: 37%; }
 .id3d-birth     { top: 74%; left: 10%; width: 37%; }
 .id3d-address   { top: 74%; left: 53%; width: 37%; }
-/* ID-НОМЕР: ЧЁРНЫЙ, В ЛЕВОМ НИЖНЕМ УГЛУ */
 .id3d-serial {
 position: absolute;
 bottom: 4%;
@@ -1084,7 +1065,6 @@ width: 100%;
 height: 52px;
 font-size: 15px;
 }
-/* --- сайты --- */
 .sites-count {
 font-size: 15px;
 margin-bottom: 14px;
@@ -1158,7 +1138,6 @@ font-size: 14px;
 white-space: normal;
 word-break: break-word;
 }
-/* --- настройки: язык --- */
 .lang-switcher .lang-btn {
 flex: 1;
 height: 48px;

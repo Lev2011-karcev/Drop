@@ -14,28 +14,94 @@ const scene = $('idScene');
 const card = $('idCard');
 if (!scene || !card) return;
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-if (window.matchMedia('(pointer: coarse)').matches) return;
+
+const isMobile = window.matchMedia('(pointer: coarse)').matches;
 let rx = 0, ry = 0, tx = 0, ty = 0;
-(function tick() {
+let animating = false;
+
+function update() {
 rx += (tx - rx) * 0.12;
 ry += (ty - ry) * 0.12;
+
 card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-requestAnimationFrame(tick);
-})();
+
+if (Math.abs(tx - rx) > 0.01 || Math.abs(ty - ry) > 0.01) {
+requestAnimationFrame(update);
+} else {
+animating = false;
+}
+}
+
+function startAnim() {
+if (!animating) {
+animating = true;
+requestAnimationFrame(update);
+}
+}
+
+if (isMobile) {
+if (window.DeviceOrientationEvent) {
+if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+scene.addEventListener('click', () => {
+DeviceOrientationEvent.requestPermission().then(response => {
+if (response === 'granted') {
+window.addEventListener('deviceorientation', handleOrientation);
+}
+}).catch(() => {});
+}, { once: true });
+} else {
+window.addEventListener('deviceorientation', handleOrientation);
+}
+}
+
+function handleOrientation(e) {
+if (e.gamma == null || e.beta == null) return;
+const maxTilt = 20;
+ty = Math.max(-maxTilt, Math.min(maxTilt, e.gamma / 2));
+tx = Math.max(-maxTilt, Math.min(maxTilt, (e.beta - 45) / 2));
+card.style.transition = 'none';
+card.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.3)';
+startAnim();
+}
+
+scene.addEventListener('touchstart', () => {
+card.style.transition = 'none';
+card.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.3)';
+startAnim();
+});
+
+scene.addEventListener('touchend', () => {
+tx = 0;
+ty = 0;
+card.style.transition = 'transform 0.5s ease, box-shadow 0.3s ease';
+card.style.boxShadow = 'none';
+startAnim();
+});
+} else {
+scene.addEventListener('mouseenter', () => {
+card.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease';
+card.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.25)';
+startAnim();
+});
+
 scene.addEventListener('mousemove', (e) => {
 const rect = scene.getBoundingClientRect();
 const px = (e.clientX - rect.left) / rect.width;
 const py = (e.clientY - rect.top) / rect.height;
 ty = (px - 0.5) * 22;
 tx = -(py - 0.5) * 22;
+card.style.transition = 'none';
+startAnim();
 });
-scene.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
-scene.addEventListener('mousedown', () => {
-card.style.transition = 'transform .08s';
+
+scene.addEventListener('mouseleave', () => {
+tx = 0;
+ty = 0;
+card.style.transition = 'transform 0.5s ease, box-shadow 0.3s ease';
+card.style.boxShadow = 'none';
+startAnim();
 });
-scene.addEventListener('mouseup', () => {
-card.style.transition = 'transform .15s ease';
-});
+}
 },
 initInputMasks() {
 const filter = (id, regex) => {
@@ -52,11 +118,11 @@ el.setSelectionRange(newPos, newPos);
 }
 });
 };
-filter('pFirstName', /[^A-Za-zА-Яа-яЁёЇїІіЄєҐґ\s\-']/g);
-filter('pLastName', /[^A-Za-zА-Яа-яЁёЇїІіЄєҐґ\s\-']/g);
-filter('pCountry', /[^A-Za-zА-Яа-яЁёЇїІіЄєҐґ\s\-]/g);
-filter('pCity', /[^A-Za-zА-Яа-яЁёЇїІіЄєҐґ\s\-]/g);
-filter('pAddress', /[^A-Za-zА-Яа-яЁёЇїІіЄєҐґ0-9\s.,\-\/]/g);
+filter('pFirstName', /[^A-Za-zА-Яа-яЁёЄєІіЇїҐґ\s\-']/g);
+filter('pLastName', /[^A-Za-zА-Яа-яЁёЄєІіїҐґ\s\-']/g);
+filter('pCountry', /[^A-Za-zА-Яа-яЁёЄєІіїҐґ\s\-]/g);
+filter('pCity', /[^A-Za-zА-Яа-яЁёЄєІіїҐґ\s\-]/g);
+filter('pAddress', /[^A-Za-zА-Яа-яЁёЄєІіЇїҐ0-9\s.,\-\/]/g);
 filter('pEmail', /[^A-Za-z0-9@._\-]/g);
 const phone = $('pPhone');
 if (phone) {
