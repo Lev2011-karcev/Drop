@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/static/images/moon-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Geist+Pixel&family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Geist+Pixel&family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/base.css">
 <link rel="stylesheet" href="/static/css/login.css">
 <link rel="stylesheet" href="/static/css/dashboard.css">
@@ -193,7 +193,6 @@
 <button class="dash-tab" data-tab="sites"><span data-i18n="sites">Sites</span></button>
 <button class="dash-tab" data-tab="settings"><span data-i18n="settings">Settings</span></button>
 </div>
-<!-- Чёрная линия-разделитель оставлена, текст удалён -->
 <div class="dash-nav" id="dashNav"></div>
 <div class="dash-hero" id="dashHero">
 <div class="dash-hero-title">
@@ -250,7 +249,7 @@
 </div>
 </div>
 <div class="profile-actions">
-<button type="submit" class="dash-btn" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
+<button type="submit" class="dash-btn apple-garamond-text" id="btnSaveProfile" data-i18n="saveProfile">Save Profile</button>
 </div>
 </form>
 </div>
@@ -264,14 +263,14 @@
 <div class="dash-panel" data-panel="settings">
 <div class="dash-card">
 <h3 data-i18n="account">Account</h3>
-<p style="margin-bottom:10px"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
-<button class="dash-btn" id="btnLogoutSettings" data-i18n="logout">Logout</button>
+<p style="margin-bottom:10px" class="settings-info"><span data-i18n="signedInAs">Signed in as</span> <b id="settingsEmail">user@drop.local</b></p>
+<button class="dash-btn apple-garamond-text" id="btnLogoutSettings" data-i18n="logout">Logout</button>
 </div>
 <div class="dash-card" style="margin-top: 14px;">
 <h3 data-i18n="language">Language</h3>
 <div class="lang-switcher">
-<button type="button" class="lang-btn" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
-<button type="button" class="lang-btn" data-lang="en" onclick="i18n.setLang('en')">EN</button>
+<button type="button" class="lang-btn apple-garamond-text" data-lang="ru" onclick="i18n.setLang('ru')">RU</button>
+<button type="button" class="lang-btn apple-garamond-text" data-lang="en" onclick="i18n.setLang('en')">EN</button>
 </div>
 </div>
 </div>

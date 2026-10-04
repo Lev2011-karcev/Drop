@@ -157,8 +157,8 @@ ${missingBanner}
 ${fieldsHtml}
 </div>
 <div class="req-actions-new">
-<button class="req-btn-decline" id="req-reject-${id}">${i18n.t('decline')}</button>
-<button class="req-btn-send" id="req-submit-${id}">${i18n.t('sendData')}</button>
+<button class="req-btn-decline apple-garamond-text" id="req-reject-${id}">${i18n.t('decline')}</button>
+<button class="req-btn-send apple-garamond-text" id="req-submit-${id}">${i18n.t('sendData')}</button>
 </div>
 </div>
 `;
@@ -299,7 +299,7 @@ ${this.escapeHtml(site.title)}
 <div class="site-key-row">
 <span class="site-key-label">${i18n.t('publicKey')}</span>
 <code class="site-key-value">${this.escapeHtml(site.publicSiteKey)}</code>
-<button class="site-copy-btn" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
+<button class="site-copy-btn apple-garamond-text" onclick="navigator.clipboard.writeText('${site.publicSiteKey}'); toast('${i18n.t('keyCopied')}')">${i18n.t('copy')}</button>
 </div>
 <div class="site-requests-title">${i18n.t('requestHistory')}</div>
 <div class="site-requests-list">

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DROPSHOP</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/images/dropshop-icon.png">
+<link rel="apple-touch-icon" href="/static/images/dropshop-icon.png">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -426,7 +428,6 @@ document.querySelectorAll('[data-i18n], [data-i18n-html]').forEach(el => {
 const key = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html');
 if (!key) return;
 if (el.tagName === 'INPUT' && el.type !== 'button') {
-// skip
 } else if (el.tagName === 'A' || el.dataset.i18nHtml) {
 el.innerHTML = this.t(key);
 } else {
@@ -444,6 +445,7 @@ if (langEn) langEn.classList.toggle('active', this.lang === 'en');
 document.documentElement.lang = this.lang;
 }
 };
+
 function setLang(lang) {
 i18n.lang = lang;
 localStorage.setItem('dropshop_lang', lang);
@@ -453,6 +455,7 @@ const btn = document.querySelector(`.pattern-btn[data-pattern="${selectedPattern
 if (btn) selectPattern(btn);
 }
 }
+
 const log = (msg, type = '') => {
 const box = document.getElementById('log');
 if (!box) return;
@@ -460,12 +463,14 @@ const time = new Date().toLocaleTimeString();
 box.innerHTML += `<div class="log-entry ${type}">[${time}] ${msg}</div>`;
 box.scrollTop = box.scrollHeight;
 };
+
 const setState = (state, text) => {
 const dot = document.getElementById('wsDot');
 const status = document.getElementById('wsStatus');
 if (dot) dot.className = 'status-dot ' + state;
 if (status) status.textContent = text;
 };
+
 function toggleLog() {
 const box = document.getElementById('log');
 const link = document.querySelector('#advlinks a');
@@ -477,6 +482,7 @@ box.classList.add('hidden');
 if (link) link.textContent = i18n.t('showLog');
 }
 }
+
 function resetResults() {
 const resDiv = document.getElementById('results');
 if (resDiv) resDiv.innerHTML = `<div class="no-results">${i18n.t('noResultsClear')}</div>`;
@@ -485,17 +491,20 @@ const searchbox = document.getElementById('searchbox');
 if (searchbox) searchbox.value = '';
 selectedPattern = null;
 }
+
 let sitePubKeyB64 = null;
 let wsClient = null;
 let currentUser = null;
 let SITE_NAME = 'DROPSHOP';
 let selectedPattern = null;
+
 const patterns = {
 receipt: ['email', 'firstName'],
 delivery: ['firstName', 'address', 'city'],
 contact: ['email', 'phone'],
 full: ['email', 'firstName', 'phone', 'address', 'city']
 };
+
 function selectPattern(btn) {
 document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('selected'));
 btn.classList.add('selected');
@@ -503,6 +512,7 @@ selectedPattern = btn.dataset.pattern;
 const searchbox = document.getElementById('searchbox');
 if (searchbox) searchbox.value = btn.querySelector('.title').textContent;
 }
+
 function enableUI() {
 setState('online', i18n.t('statusOnline'));
 const btn = document.getElementById('requestBtn');
@@ -511,6 +521,7 @@ btn.disabled = false;
 btn.value = i18n.t('requestBtn');
 }
 }
+
 async function init() {
 log(i18n.t('logSession'), 'info');
 try {
@@ -527,6 +538,7 @@ return;
 }
 document.getElementById('authRequired').classList.add('hidden');
 document.getElementById('mainInterface').classList.remove('hidden');
+
 log(i18n.t('logSiteFind'), 'info');
 try {
 const sitesRes = await fetch('/api/sites', { credentials: 'include' });
@@ -551,6 +563,7 @@ log(i18n.t('logSiteOk'), 'ok');
 log(i18n.t('logSiteErr', { msg: e.message }), 'err');
 return;
 }
+
 log(i18n.t('logToken'), 'info');
 let wsToken;
 try {
@@ -572,11 +585,13 @@ log(i18n.t('logTokenErr', { msg: e.message }), 'err');
 setState('offline', i18n.t('statusTokenErr'));
 return;
 }
+
 log(i18n.t('logWs'), 'info');
 try {
 const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const wsUrl = proto + '//' + location.host + '/ws?token=' + encodeURIComponent(wsToken);
 wsClient = new Centrifuge(wsUrl, { debug: false });
+
 wsClient.on('connecting', () => {});
 wsClient.on('connect', () => {
 log(i18n.t('logWsConn'), 'ok');
@@ -584,7 +599,6 @@ enableUI();
 });
 wsClient.on('disconnected', async (ctx) => {
 log(i18n.t('logWsDisc', { msg: ctx.reason || 'unknown' }), 'err');
-// Автоматическое обновление токена при истечении срока
 if (ctx.reason === 'token expired' || ctx.reason === 'unauthorized' || ctx.code === 401) {
 log('Обновление WS токена...', 'info');
 try {
@@ -608,9 +622,11 @@ log('Ошибка обновления токена: ' + e.message, 'err');
 }
 });
 wsClient.on('error', (ctx) => log(i18n.t('logWsErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
+
 const channel = 'site:' + sitePubKeyB64;
 log(i18n.t('logSub'), 'info');
 const sub = wsClient.newSubscription(channel);
+
 sub.on('subscribing', () => {});
 sub.on('subscribed', () => {
 log(i18n.t('logSubOk'), 'ok');
@@ -622,7 +638,6 @@ enableUI();
 sub.on('error', (ctx) => log(i18n.t('logSubErr', { msg: ctx.message || JSON.stringify(ctx) }), 'err'));
 sub.on('unsubscribed', (ctx) => {});
 
-// === ГЛАВНОЕ ИЗМЕНЕНИЕ: ОБРАБОТКА ОТКЛОНЕНИЯ ===
 sub.on('publication', (ctx) => {
 const data = ctx.data;
 if (data && data.type === 'decline_response') {
@@ -637,7 +652,7 @@ const resDiv = document.getElementById('results');
 if (resDiv) {
 resDiv.innerHTML = `<div class="no-results">${i18n.t('declinedByUser')}</div>`;
 }
-return; // Прерываем выполнение, чтобы не вызывать handleResponse
+return;
 }
 log(i18n.t('logData'), 'ok');
 handleResponse(data);
@@ -650,6 +665,7 @@ log(i18n.t('logWait'), 'info');
 log(i18n.t('logCrit', { msg: e.message }), 'err');
 }
 }
+
 async function requestData() {
 if (!selectedPattern) {
 log(i18n.t('selectPattern'), 'err');
@@ -657,11 +673,13 @@ return;
 }
 const fields = patterns[selectedPattern];
 if (fields.length === 0) { log(i18n.t('selectField'), 'err'); return; }
+
 const btn = document.getElementById('requestBtn');
 btn.disabled = true;
 btn.value = i18n.t('requestBtnSending');
 document.getElementById('results').innerHTML = `<div class="no-results">${i18n.t('waitingUser', { email: currentUser.email })}</div>`;
 setState('waiting', i18n.t('statusWaiting'));
+
 try {
 const res = await fetch('/request-data', {
 method: 'POST', credentials: 'include',
@@ -680,15 +698,18 @@ btn.value = i18n.t('requestBtn');
 setState('online', i18n.t('statusOnline'));
 }
 }
+
 function handleResponse(data) {
 const btn = document.getElementById('requestBtn');
 btn.disabled = false;
 btn.value = i18n.t('requestBtn');
 setState('online', i18n.t('statusOnline'));
+
 let payload = data.payload;
 if (typeof payload === 'string') {
 try { payload = JSON.parse(payload); } catch(e) {}
 }
+
 const html = `
 <div class="result-item">
 <div class="result-json">${escapeHtml(JSON.stringify(payload, null, 2))}</div>
@@ -697,11 +718,13 @@ const html = `
 document.getElementById('results').innerHTML = html;
 verifySignature(data);
 }
+
 function escapeHtml(text) {
 const div = document.createElement('div');
 div.textContent = text;
 return div.innerHTML;
 }
+
 async function verifySignature(data) {
 try {
 const pkRes = await fetch(`/api/getPublicKey?email=${encodeURIComponent(currentUser.email)}`, { credentials: 'include' });
@@ -728,6 +751,7 @@ log(i18n.t('logVerifyFail'), 'err');
 log(i18n.t('logVerifyErr', { msg: e.message }), 'err');
 }
 }
+
 document.getElementById('requestBtn').addEventListener('click', requestData);
 i18n.apply();
 init();

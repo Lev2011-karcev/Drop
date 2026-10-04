@@ -73,8 +73,6 @@ max-width:min(90vw,480px);
 text-align:center;
 }
 #toast.show{opacity:1;transform:translate3d(-50%,0,0)}
-
-/* ===== TABLET / MOBILE ===== */
 @media (max-width:768px){
 :root{--pad:16px}
 header{height:56px;padding:0 14px}
@@ -92,4 +90,20 @@ padding:13px 16px;
 #toast.show{transform:translate3d(0,0,0)}
 }
 @media (prefers-reduced-motion:reduce){
+}
+.apple-garamond-text {
+font-family: 'EB Garamond', 'Cormorant Garamond', 'Garamond', 'Times New Roman', serif !important;
+font-weight: 500;
+letter-spacing: -0.04em;
+transform: scaleX(0.85);
+transform-origin: left center;
+display: inline-block;
+vertical-align: middle;
+}
+button.apple-garamond-text,
+.apple-garamond-text.dash-btn,
+.apple-garamond-text.lang-btn {
+transform: none;
+letter-spacing: -0.02em;
+font-weight: 600;
 }
